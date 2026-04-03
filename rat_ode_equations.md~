@@ -1,0 +1,13 @@
+# Rat ODE equations.
+
+A system of equation is need to define how the compartmental model for the rats and fleas should be structured. For a given node $n$, there will be 9 compartments:
+  - Susceptible rats $R_S$,
+  - Infected rats $R_I$,
+  - Recovered rats (immune, so not yet returned to Susceptible compartment) $R_R$,
+  - Dead rats $R_D$,
+  - Susceptible fleas hosted on rats $H_S$,
+  - Infected fleas hosted on rats $H_I$,
+  - Free fleas, not attached to rat, that susceptible $F_S$,
+  - Free fleas that are infected $F_I$,
+  - Dead fleas $F_D$.
+
