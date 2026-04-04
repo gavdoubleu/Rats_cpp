@@ -24,20 +24,39 @@ def compute_accessible_rats(living_rats, adj, modifier_cross_node):
     return accessible_rats
 
 
-def compute_attachment_flux(state, flea_compartment_idx, accessible_rats, adj, modifier_cross_node):
+def compute_attachment_flux_saturating(state, flea_compartment_idx, accessible_rats, adj,
+                                       modifier_cross_node, flea_attachment_half_saturation):
     """
-    Attachment flux factor K_f for free-flea compartment flea_compartment_idx.  Shape: (N,)
+    Saturating attachment flux for free-flea compartment flea_compartment_idx.  Shape: (N,)
 
-    K_f[n] = F_f[n]/R_A[n]  +  modifier_cross_node * sum_{m in N(n)} F_f[m]/R_A[m]
+    K_f[n] = F_f[n]/(R_A[n]+R_h)  +  modifier_cross_node * sum_{m in N(n)} F_f[m]/(R_A[m]+R_h)
+
+    where R_h = flea_attachment_half_saturation.  The (R_A + R_h) denominator replaces the old
+    R_A denominator: it is always >= R_h > 0, so no near-zero clamp is needed.
+
+    Used in the h-burden source terms as:
+        dh_XY[n]/dt |_attach = alpha * K_f[n]
+
+    Conservation proof (network-wide, attachment terms only):
+    ─────────────────────────────────────────────────────────
+    Total F drain = Σ_n  alpha * R_A[n]/(R_A[n]+R_h) * F[n]
+
+    Total h gain  = Σ_n [alpha * F[n]/(R_A[n]+R_h) * R_total[n]
+                        + alpha*mod * Σ_m F[m]/(R_A[m]+R_h) * R_total[n]]
+                  = Σ_n  alpha * F[n]/(R_A[n]+R_h) * [R_total[n] + mod*Σ_m R_total[m]]
+                  = Σ_n  alpha * F[n] * R_A[n]/(R_A[n]+R_h)
+                  = Total F drain  ✓
+
+    The cross-node h gain at n (from F[m]) is matched by F[m] draining at node m —
+    no fleas are spontaneously created.
     """
-    near_zero = 1e-12
-    safe_accessible_rats = np.maximum(accessible_rats, near_zero)
-    attachment_flux = state[:, flea_compartment_idx] / safe_accessible_rats
+    denom = accessible_rats + flea_attachment_half_saturation
+    attachment_flux = state[:, flea_compartment_idx] / denom
     for node_idx in range(len(adj)):
         for neighbour_idx in adj[node_idx]:
             attachment_flux[node_idx] += (
                 modifier_cross_node * state[neighbour_idx, flea_compartment_idx]
-                / safe_accessible_rats[neighbour_idx]
+                / denom[neighbour_idx]
             )
     return attachment_flux
 
@@ -47,12 +66,16 @@ def compute_network_quantities(state, adj, params):
     Pre-compute all network-level quantities for one dydt call.
     Returns living_rats, accessible_rats, attach_flux_s, attach_flux_e, attach_flux_i.
     """
-    modifier_cross_node = params['modifier_cross_node']
+    modifier_cross_node             = params['modifier_cross_node']
+    flea_attachment_half_saturation = params['flea_attachment_half_saturation']
     living_rats     = compute_living_rats(state)
     accessible_rats = compute_accessible_rats(living_rats, adj, modifier_cross_node)
-    attach_flux_s   = compute_attachment_flux(state, _C.FS, accessible_rats, adj, modifier_cross_node)
-    attach_flux_e   = compute_attachment_flux(state, _C.FE, accessible_rats, adj, modifier_cross_node)
-    attach_flux_i   = compute_attachment_flux(state, _C.FI, accessible_rats, adj, modifier_cross_node)
+    attach_flux_s   = compute_attachment_flux_saturating(
+        state, _C.FS, accessible_rats, adj, modifier_cross_node, flea_attachment_half_saturation)
+    attach_flux_e   = compute_attachment_flux_saturating(
+        state, _C.FE, accessible_rats, adj, modifier_cross_node, flea_attachment_half_saturation)
+    attach_flux_i   = compute_attachment_flux_saturating(
+        state, _C.FI, accessible_rats, adj, modifier_cross_node, flea_attachment_half_saturation)
     return living_rats, accessible_rats, attach_flux_s, attach_flux_e, attach_flux_i
 
 
@@ -210,12 +233,17 @@ def dh_J_dt(node_state, params, attach_flux_s, attach_flux_e, attach_flux_i,
     ])
 
 
-def dfree_flea_dt(node_state, params, J_total):
+def dfree_flea_dt(node_state, params, J_total, accessible_rats_n):
     """
     d/dt [F_S, F_E, F_I]  — free flea absolute counts
 
     J_total: sum of all juvenile sub-stages, pre-computed in dydt_node.
+    accessible_rats_n: R_A at this node (local + modifier * neighbour rats), pre-computed.
     Larval emergence: from the last L sub-stage at rate _C.N_LARVAL_STAGES * larval_maturation_rate.
+
+    Attachment drain uses Michaelis-Menten saturation:
+        drain = alpha * R_A / (R_A + R_half) * F
+    Goes to zero as R_A → 0 (plague-driven extinction); saturates at alpha as R_A → ∞.
     """
     flea_detachment_rate            = params['flea_detachment_rate']
     flea_attachment_rate            = params['flea_attachment_rate']
@@ -226,6 +254,11 @@ def dfree_flea_dt(node_state, params, J_total):
     rat_natural_death_rate          = params['rat_natural_death_rate']
     free_flea_death_rate            = params['free_flea_death_rate']
     larval_maturation_rate          = params['larval_maturation_rate']
+    flea_attachment_half_saturation = params['flea_attachment_half_saturation']
+
+    saturation_factor   = accessible_rats_n / (accessible_rats_n + flea_attachment_half_saturation)
+    attach_rate_eff     = flea_attachment_rate            * saturation_factor
+    attach_rate_i_eff   = infectious_flea_attachment_rate * saturation_factor
 
     total_detach_s = (node_state[_C.hSS]*node_state[_C.RS]
                       + node_state[_C.hSI]*node_state[_C.RI]
@@ -257,18 +290,18 @@ def dfree_flea_dt(node_state, params, J_total):
         + rat_death_rate * node_state[_C.hSI]*node_state[_C.RI]
         + natural_release_s
         + larval_emergence
-        - (flea_attachment_rate + free_flea_death_rate) * node_state[_C.FS],
+        - (attach_rate_eff + free_flea_death_rate) * node_state[_C.FS],
 
         flea_detachment_rate * total_detach_e
         + rat_death_rate * node_state[_C.hEI]*node_state[_C.RI]
         + natural_release_e
-        - (flea_progression_rate + flea_attachment_rate + free_flea_death_rate) * node_state[_C.FE],
+        - (flea_progression_rate + attach_rate_eff + free_flea_death_rate) * node_state[_C.FE],
 
         flea_detachment_rate * total_detach_i
         + rat_death_rate * node_state[_C.hII]*node_state[_C.RI]
         + natural_release_i
         + flea_progression_rate * node_state[_C.FE]
-        - (infectious_flea_attachment_rate + infectious_flea_death_rate) * node_state[_C.FI],
+        - (attach_rate_i_eff + infectious_flea_death_rate) * node_state[_C.FI],
     ])
 
 
@@ -298,7 +331,8 @@ def dlarval_chain_dt(node_state, params, flea_birth_rate_eff, larval_competition
 
 # -- Layer 3: Single-node full derivative -------------------------------------
 
-def dydt_node(node_state, params, attach_flux_s, attach_flux_e, attach_flux_i, t=0.0):
+def dydt_node(node_state, params, attach_flux_s, attach_flux_e, attach_flux_i,
+              accessible_rats_n, t=0.0):
     """
     d/dt of all _C.N_COMPS compartments for one node.
 
@@ -307,6 +341,7 @@ def dydt_node(node_state, params, attach_flux_s, attach_flux_e, attach_flux_i, t
     node_state                              : array (_C.N_COMPS,)
     params                                  : dict
     attach_flux_s, attach_flux_e, attach_flux_i : float  pre-computed for this node
+    accessible_rats_n                       : float  R_A at this node, pre-computed
     t                                       : float  current time in days
 
     Returns
@@ -404,7 +439,7 @@ def dydt_node(node_state, params, attach_flux_s, attach_flux_e, attach_flux_i, t
     node_deriv[_C.hSR : _C.hIR + 1] = dh_R_dt(node_state, eff_params,
                                           attach_flux_s, attach_flux_e, attach_flux_i,
                                           recovery_dilution, rho_eff_r)
-    node_deriv[_C.FS  : _C.FI  + 1] = dfree_flea_dt(node_state, eff_params, J_total)
+    node_deriv[_C.FS  : _C.FI  + 1] = dfree_flea_dt(node_state, eff_params, J_total, accessible_rats_n)
     node_deriv[_C.J_stages]       = djuv_chain_dt(node_state, eff_params, foi_j_per_stage, birth_flux)
     node_deriv[_C.hSJ : _C.hIJ + 1] = dh_J_dt(node_state, eff_params,
                                           attach_flux_s, attach_flux_e, attach_flux_i,
@@ -419,13 +454,14 @@ def dydt_node(node_state, params, attach_flux_s, attach_flux_e, attach_flux_i, t
 
 def dydt(state, params, adj, t=0.0):
     """d(state)/dt for the full rat-flea network."""
-    _, _, attach_flux_s, attach_flux_e, attach_flux_i = compute_network_quantities(
-        state, adj, params
+    _, accessible_rats, attach_flux_s, attach_flux_e, attach_flux_i = (
+        compute_network_quantities(state, adj, params)
     )
     state_deriv = np.empty_like(state)
     for node_idx in range(len(adj)):
         state_deriv[node_idx] = dydt_node(
             state[node_idx], params,
-            attach_flux_s[node_idx], attach_flux_e[node_idx], attach_flux_i[node_idx], t
+            attach_flux_s[node_idx], attach_flux_e[node_idx], attach_flux_i[node_idx],
+            accessible_rats[node_idx], t
         )
     return state_deriv
