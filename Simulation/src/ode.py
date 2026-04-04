@@ -324,18 +324,37 @@ def dydt_node(node_state, params, attach_flux_s, attach_flux_e, attach_flux_i, t
 
     # ── Seasonal rate multipliers  (1 + A*sin(2π*(t-φ)/365)) ─────────────────
     _TWO_PI_OVER_365 = 6.283185307179586 / 365.0
-    rat_birth_rate_eff = (
-        params['rat_birth_rate']
-        * (1.0 + params['rat_birth_seasonality_amplitude']
-           * np.sin(_TWO_PI_OVER_365 * (t - params['rat_birth_seasonality_phase']))))
-    flea_birth_rate_eff = (
-        params['flea_birth_rate']
-        * (1.0 + params['flea_birth_seasonality_amplitude']
-           * np.sin(_TWO_PI_OVER_365 * (t - params['flea_birth_seasonality_phase']))))
-    larval_competition_rate_eff = (
-        params['larval_competition_rate']
-        * (1.0 + params['larval_competition_seasonality_amplitude']
-           * np.sin(_TWO_PI_OVER_365 * (t - params['larval_competition_seasonality_phase']))))
+    _seasonal = lambda base, amp_key, phase_key: (
+        base * (1.0 + params[amp_key] * np.sin(_TWO_PI_OVER_365 * (t - params[phase_key])))
+    )
+    rat_birth_rate_eff = _seasonal(
+        params['rat_birth_rate'],
+        'rat_birth_seasonality_amplitude', 'rat_birth_seasonality_phase')
+    flea_birth_rate_eff = _seasonal(
+        params['flea_birth_rate'],
+        'flea_birth_seasonality_amplitude', 'flea_birth_seasonality_phase')
+    larval_competition_rate_eff = _seasonal(
+        params['larval_competition_rate'],
+        'larval_competition_seasonality_amplitude', 'larval_competition_seasonality_phase')
+    rat_natural_death_rate_eff = _seasonal(
+        params['rat_natural_death_rate'],
+        'rat_natural_death_seasonality_amplitude', 'rat_natural_death_seasonality_phase')
+    free_flea_death_rate_eff = _seasonal(
+        params['free_flea_death_rate'],
+        'free_flea_death_seasonality_amplitude', 'free_flea_death_seasonality_phase')
+    infectious_flea_death_rate_eff = _seasonal(
+        params['infectious_flea_death_rate'],
+        'infectious_flea_death_seasonality_amplitude', 'infectious_flea_death_seasonality_phase')
+    larval_death_rate_eff = _seasonal(
+        params['larval_death_rate'],
+        'larval_death_seasonality_amplitude', 'larval_death_seasonality_phase')
+
+    # Build effective-params dict with seasonal death rates substituted in
+    eff_params = params.copy()
+    eff_params['rat_natural_death_rate']    = rat_natural_death_rate_eff
+    eff_params['free_flea_death_rate']      = free_flea_death_rate_eff
+    eff_params['infectious_flea_death_rate'] = infectious_flea_death_rate_eff
+    eff_params['larval_death_rate']         = larval_death_rate_eff
 
     # ── Logistic birth flux (enters _C.J_stages[0]) ──────────────────────────────
     birth_flux = (rat_birth_rate_eff * healthy_adult_rats
@@ -375,22 +394,22 @@ def dydt_node(node_state, params, attach_flux_s, attach_flux_e, attach_flux_i, t
     larval_capacity = params['fleas_per_rat'] * max(living_rats, near_zero)
 
     node_deriv = np.empty(_C.N_COMPS)
-    node_deriv[_C.RS  : _C.RR  + 1] = drat_dt(node_state, params, foi_j_total)
-    node_deriv[_C.hSS : _C.hIS + 1] = dh_S_dt(node_state, params,
+    node_deriv[_C.RS  : _C.RR  + 1] = drat_dt(node_state, eff_params, foi_j_total)
+    node_deriv[_C.hSS : _C.hIS + 1] = dh_S_dt(node_state, eff_params,
                                           attach_flux_s, attach_flux_e, attach_flux_i,
                                           rho_eff_s, maturation_dilution, waning_dilution)
-    node_deriv[_C.hSI : _C.hII + 1] = dh_I_dt(node_state, params,
+    node_deriv[_C.hSI : _C.hII + 1] = dh_I_dt(node_state, eff_params,
                                           attach_flux_s, attach_flux_e, attach_flux_i,
                                           infection_dilution, rho_eff_i)
-    node_deriv[_C.hSR : _C.hIR + 1] = dh_R_dt(node_state, params,
+    node_deriv[_C.hSR : _C.hIR + 1] = dh_R_dt(node_state, eff_params,
                                           attach_flux_s, attach_flux_e, attach_flux_i,
                                           recovery_dilution, rho_eff_r)
-    node_deriv[_C.FS  : _C.FI  + 1] = dfree_flea_dt(node_state, params, J_total)
-    node_deriv[_C.J_stages]       = djuv_chain_dt(node_state, params, foi_j_per_stage, birth_flux)
-    node_deriv[_C.hSJ : _C.hIJ + 1] = dh_J_dt(node_state, params,
+    node_deriv[_C.FS  : _C.FI  + 1] = dfree_flea_dt(node_state, eff_params, J_total)
+    node_deriv[_C.J_stages]       = djuv_chain_dt(node_state, eff_params, foi_j_per_stage, birth_flux)
+    node_deriv[_C.hSJ : _C.hIJ + 1] = dh_J_dt(node_state, eff_params,
                                           attach_flux_s, attach_flux_e, attach_flux_i,
                                           rho_eff_j, birth_dilution)
-    node_deriv[_C.L_stages]       = dlarval_chain_dt(node_state, params,
+    node_deriv[_C.L_stages]       = dlarval_chain_dt(node_state, eff_params,
                                           flea_birth_rate_eff, larval_competition_rate_eff,
                                           hosted_total, larval_capacity)
     return node_deriv
