@@ -426,7 +426,7 @@ def dydt_node(node_state, params, attach_flux_s, attach_flux_e, attach_flux_i,
       + (node_state[_C.hSR] + node_state[_C.hER] + node_state[_C.hIR]) * node_state[_C.RR]
       + (node_state[_C.hSJ] + node_state[_C.hEJ] + node_state[_C.hIJ]) * J_total
     )
-    larval_capacity = params['fleas_per_rat'] * max(living_rats, near_zero)
+    larval_capacity = params['fleas_per_rat'] * max(living_rats, near_zero)  # C_f^n = c * R_L
 
     node_deriv = np.empty(_C.N_COMPS)
     node_deriv[_C.RS  : _C.RR  + 1] = drat_dt(node_state, eff_params, foi_j_total)
