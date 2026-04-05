@@ -31,7 +31,8 @@ add_library(plague_rats STATIC
     src/ode.cpp
     src/network.cpp
     src/state_io.cpp
-    src/output_writer.cpp)
+    src/output_writer.cpp
+    src/ic_generator.cpp)
 
 target_include_directories(plague_rats PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -104,3 +105,26 @@ target_include_directories(test_integration PRIVATE
     ${HDF5_INCLUDE_DIRS})
 
 target_link_libraries(test_integration PRIVATE plague_rats)
+
+# ---------------------------------------------------------------------------
+# Test binary: test_ic_generator (Phase 5 — IC generator correctness)
+# ---------------------------------------------------------------------------
+add_executable(test_ic_generator
+    tests/test_ic_generator.cpp)
+
+target_include_directories(test_ic_generator PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+
+target_link_libraries(test_ic_generator PRIVATE plague_rats)
+
+# ---------------------------------------------------------------------------
+# Tool: gen_initial_state
+# ---------------------------------------------------------------------------
+add_executable(gen_initial_state tools/gen_initial_state.cpp)
+target_link_libraries(gen_initial_state PRIVATE plague_rats)
+
+# ---------------------------------------------------------------------------
+# Benchmark: benchmark
+# ---------------------------------------------------------------------------
+add_executable(benchmark benchmarks/benchmark.cpp)
+target_link_libraries(benchmark PRIVATE plague_rats)
