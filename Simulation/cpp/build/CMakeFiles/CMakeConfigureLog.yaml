@@ -2543,3 +2543,49 @@ events:
         
       exitCode: 0
 ...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/home/gavin/.conda/envs/claudepp/share/cmake-4.1/Modules/FindHDF5.cmake:454 (try_compile)"
+      - "/home/gavin/.conda/envs/claudepp/share/cmake-4.1/Modules/FindHDF5.cmake:781 (_HDF5_test_regular_compiler_CXX)"
+      - "CMakeLists.txt:14 (find_package)"
+    directories:
+      source: "/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-MMUsnv"
+      binary: "/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-MMUsnv"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "-O0"
+      CMAKE_CXX_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: ""
+    buildResult:
+      variable: "HDF5_CXX_COMPILER_NO_INTERROGATE"
+      cached: true
+      stdout: |
+        Change Dir: '/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-MMUsnv'
+        
+        Run Build Command(s): /home/gavin/.conda/envs/claudepp/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_c2a64/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_c2a64.dir/build.make CMakeFiles/cmTC_c2a64.dir/build
+        gmake[1]: Entering directory '/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-MMUsnv'
+        Building CXX object CMakeFiles/cmTC_c2a64.dir/cmake_hdf5_test.cxx.o
+        /home/gavin/.conda/envs/claudepp/bin/c++   -O0  -std=gnu++17 -o CMakeFiles/cmTC_c2a64.dir/cmake_hdf5_test.cxx.o -c /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/hdf5/cmake_hdf5_test.cxx
+        Linking CXX executable cmTC_c2a64
+        /home/gavin/.conda/envs/claudepp/bin/cmake -E cmake_link_script CMakeFiles/cmTC_c2a64.dir/link.txt --verbose=1
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: CMakeFiles/cmTC_c2a64.dir/cmake_hdf5_test.cxx.o: warning: relocation against `_ZN2H515FileAccPropList7DEFAULTE' in read-only section `.text'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: CMakeFiles/cmTC_c2a64.dir/cmake_hdf5_test.cxx.o: in function `main':
+        cmake_hdf5_test.cxx:(.text+0x4c): undefined reference to `H5::FileAccPropList::DEFAULT'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text+0x53): undefined reference to `H5::FileCreatPropList::DEFAULT'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text+0x67): undefined reference to `H5check_version'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text+0x6c): undefined reference to `H5open'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text+0x8a): undefined reference to `H5::H5File::H5File(char const*, unsigned int, H5::FileCreatPropList const&, H5::FileAccPropList const&)'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text+0x9b): undefined reference to `H5::H5File::~H5File()'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: warning: creating DT_TEXTREL in a PIE
+        collect2: error: ld returned 1 exit status
+        /home/gavin/.conda/envs/claudepp/bin/c++ -O0  CMakeFiles/cmTC_c2a64.dir/cmake_hdf5_test.cxx.o -o cmTC_c2a64
+        gmake[1]: *** [CMakeFiles/cmTC_c2a64.dir/build.make:102: cmTC_c2a64] Error 1
+        gmake[1]: Leaving directory '/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-MMUsnv'
+        gmake: *** [Makefile:134: cmTC_c2a64/fast] Error 2
+        
+      exitCode: 2
+...

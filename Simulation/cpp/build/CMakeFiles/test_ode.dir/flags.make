@@ -6,5 +6,5 @@ CXX_DEFINES =
 
 CXX_INCLUDES = -I/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/tests -I/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/include
 
-CXX_FLAGS = -g -std=gnu++17 -fopenmp
+CXX_FLAGS = -O0 -g -std=gnu++17 -fopenmp
 

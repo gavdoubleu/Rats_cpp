@@ -1,0 +1,1 @@
+/home/gavin/.conda/envs/claudepp/bin/c++ -O0 -g -Wl,--dependency-file=CMakeFiles/test_network.dir/link.d CMakeFiles/test_network.dir/tests/test_network.cpp.o -o test_network  libplague_rats.a /home/gavin/.conda/envs/claudepp/lib/gcc/x86_64-conda-linux-gnu/15.2.0/libgomp.so /home/gavin/.conda/envs/claudepp/x86_64-conda-linux-gnu/sysroot/lib/libpthread.a

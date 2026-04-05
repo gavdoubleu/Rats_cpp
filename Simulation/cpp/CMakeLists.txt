@@ -38,7 +38,7 @@ target_link_libraries(plague_rats PUBLIC
     OpenMP::OpenMP_CXX)
 
 # ---------------------------------------------------------------------------
-# Test binary: test_ode (Phase 1 — no I/O dependencies)
+# Test binary: test_ode (Phase 1 — single-node ODE correctness)
 # ---------------------------------------------------------------------------
 add_executable(test_ode
     tests/test_ode.cpp)
@@ -47,3 +47,14 @@ target_include_directories(test_ode PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/tests)
 
 target_link_libraries(test_ode PRIVATE plague_rats)
+
+# ---------------------------------------------------------------------------
+# Test binary: test_network (Phase 2 — network / cross-node terms)
+# ---------------------------------------------------------------------------
+add_executable(test_network
+    tests/test_network.cpp)
+
+target_include_directories(test_network PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+
+target_link_libraries(test_network PRIVATE plague_rats)

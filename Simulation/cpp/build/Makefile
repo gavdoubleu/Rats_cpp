@@ -142,6 +142,19 @@ test_ode/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_ode.dir/build.make CMakeFiles/test_ode.dir/build
 .PHONY : test_ode/fast
 
+#=============================================================================
+# Target rules for targets named test_network
+
+# Build rule for target.
+test_network: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 test_network
+.PHONY : test_network
+
+# fast build rule for target.
+test_network/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_network.dir/build.make CMakeFiles/test_network.dir/build
+.PHONY : test_network/fast
+
 src/ode.o: src/ode.cpp.o
 .PHONY : src/ode.o
 
@@ -165,6 +178,30 @@ src/ode.s: src/ode.cpp.s
 src/ode.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/plague_rats.dir/build.make CMakeFiles/plague_rats.dir/src/ode.cpp.s
 .PHONY : src/ode.cpp.s
+
+tests/test_network.o: tests/test_network.cpp.o
+.PHONY : tests/test_network.o
+
+# target to build an object file
+tests/test_network.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_network.dir/build.make CMakeFiles/test_network.dir/tests/test_network.cpp.o
+.PHONY : tests/test_network.cpp.o
+
+tests/test_network.i: tests/test_network.cpp.i
+.PHONY : tests/test_network.i
+
+# target to preprocess a source file
+tests/test_network.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_network.dir/build.make CMakeFiles/test_network.dir/tests/test_network.cpp.i
+.PHONY : tests/test_network.cpp.i
+
+tests/test_network.s: tests/test_network.cpp.s
+.PHONY : tests/test_network.s
+
+# target to generate assembly for a file
+tests/test_network.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_network.dir/build.make CMakeFiles/test_network.dir/tests/test_network.cpp.s
+.PHONY : tests/test_network.cpp.s
 
 tests/test_ode.o: tests/test_ode.cpp.o
 .PHONY : tests/test_ode.o
@@ -199,10 +236,14 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... plague_rats"
+	@echo "... test_network"
 	@echo "... test_ode"
 	@echo "... src/ode.o"
 	@echo "... src/ode.i"
 	@echo "... src/ode.s"
+	@echo "... tests/test_network.o"
+	@echo "... tests/test_network.i"
+	@echo "... tests/test_network.s"
 	@echo "... tests/test_ode.o"
 	@echo "... tests/test_ode.i"
 	@echo "... tests/test_ode.s"

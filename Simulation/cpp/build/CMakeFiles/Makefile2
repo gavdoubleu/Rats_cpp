@@ -65,11 +65,13 @@ CMAKE_BINARY_DIR = /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build
 # The main recursive "all" target.
 all: CMakeFiles/plague_rats.dir/all
 all: CMakeFiles/test_ode.dir/all
+all: CMakeFiles/test_network.dir/all
 .PHONY : all
 
 # The main recursive "codegen" target.
 codegen: CMakeFiles/plague_rats.dir/codegen
 codegen: CMakeFiles/test_ode.dir/codegen
+codegen: CMakeFiles/test_network.dir/codegen
 .PHONY : codegen
 
 # The main recursive "preinstall" target.
@@ -79,6 +81,7 @@ preinstall:
 # The main recursive "clean" target.
 clean: CMakeFiles/plague_rats.dir/clean
 clean: CMakeFiles/test_ode.dir/clean
+clean: CMakeFiles/test_network.dir/clean
 .PHONY : clean
 
 #=============================================================================
@@ -120,7 +123,7 @@ CMakeFiles/plague_rats.dir/clean:
 CMakeFiles/test_ode.dir/all: CMakeFiles/plague_rats.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_ode.dir/build.make CMakeFiles/test_ode.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_ode.dir/build.make CMakeFiles/test_ode.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles --progress-num=3,4 "Built target test_ode"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles --progress-num=5,6 "Built target test_ode"
 .PHONY : CMakeFiles/test_ode.dir/all
 
 # Build rule for subdir invocation for target.
@@ -137,13 +140,45 @@ test_ode: CMakeFiles/test_ode.dir/rule
 # codegen rule for target.
 CMakeFiles/test_ode.dir/codegen:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_ode.dir/build.make CMakeFiles/test_ode.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles --progress-num=3,4 "Finished codegen for target test_ode"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles --progress-num=5,6 "Finished codegen for target test_ode"
 .PHONY : CMakeFiles/test_ode.dir/codegen
 
 # clean rule for target.
 CMakeFiles/test_ode.dir/clean:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_ode.dir/build.make CMakeFiles/test_ode.dir/clean
 .PHONY : CMakeFiles/test_ode.dir/clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/test_network.dir
+
+# All Build rule for target.
+CMakeFiles/test_network.dir/all: CMakeFiles/plague_rats.dir/all
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_network.dir/build.make CMakeFiles/test_network.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_network.dir/build.make CMakeFiles/test_network.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles --progress-num=3,4 "Built target test_network"
+.PHONY : CMakeFiles/test_network.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/test_network.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles 4
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/test_network.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles 0
+.PHONY : CMakeFiles/test_network.dir/rule
+
+# Convenience name for target.
+test_network: CMakeFiles/test_network.dir/rule
+.PHONY : test_network
+
+# codegen rule for target.
+CMakeFiles/test_network.dir/codegen:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_network.dir/build.make CMakeFiles/test_network.dir/codegen
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles --progress-num=3,4 "Finished codegen for target test_network"
+.PHONY : CMakeFiles/test_network.dir/codegen
+
+# clean rule for target.
+CMakeFiles/test_network.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_network.dir/build.make CMakeFiles/test_network.dir/clean
+.PHONY : CMakeFiles/test_network.dir/clean
 
 #=============================================================================
 # Special targets to cleanup operation of make.
