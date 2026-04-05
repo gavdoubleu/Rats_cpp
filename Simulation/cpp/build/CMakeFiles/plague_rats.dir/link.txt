@@ -1,0 +1,2 @@
+/usr/bin/ar qc libplague_rats.a CMakeFiles/plague_rats.dir/src/ode.cpp.o
+/usr/bin/ranlib libplague_rats.a
