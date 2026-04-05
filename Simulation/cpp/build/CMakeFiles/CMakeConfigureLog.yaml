@@ -2589,3 +2589,187 @@ events:
         
       exitCode: 2
 ...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/home/gavin/.conda/envs/claudepp/share/cmake-4.1/Modules/FindHDF5.cmake:454 (try_compile)"
+      - "/home/gavin/.conda/envs/claudepp/share/cmake-4.1/Modules/FindHDF5.cmake:781 (_HDF5_test_regular_compiler_CXX)"
+      - "CMakeLists.txt:14 (find_package)"
+    directories:
+      source: "/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-1n2cOf"
+      binary: "/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-1n2cOf"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "-O0"
+      CMAKE_CXX_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: ""
+    buildResult:
+      variable: "HDF5_CXX_COMPILER_NO_INTERROGATE"
+      cached: true
+      stdout: |
+        Change Dir: '/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-1n2cOf'
+        
+        Run Build Command(s): /home/gavin/.conda/envs/claudepp/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_e0a20/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_e0a20.dir/build.make CMakeFiles/cmTC_e0a20.dir/build
+        gmake[1]: Entering directory '/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-1n2cOf'
+        Building CXX object CMakeFiles/cmTC_e0a20.dir/cmake_hdf5_test.cxx.o
+        /home/gavin/.conda/envs/claudepp/bin/c++   -O0  -std=gnu++17 -o CMakeFiles/cmTC_e0a20.dir/cmake_hdf5_test.cxx.o -c /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/hdf5/cmake_hdf5_test.cxx
+        Linking CXX executable cmTC_e0a20
+        /home/gavin/.conda/envs/claudepp/bin/cmake -E cmake_link_script CMakeFiles/cmTC_e0a20.dir/link.txt --verbose=1
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: CMakeFiles/cmTC_e0a20.dir/cmake_hdf5_test.cxx.o: warning: relocation against `_ZN2H515FileAccPropList7DEFAULTE' in read-only section `.text'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: CMakeFiles/cmTC_e0a20.dir/cmake_hdf5_test.cxx.o: in function `main':
+        cmake_hdf5_test.cxx:(.text+0x4c): undefined reference to `H5::FileAccPropList::DEFAULT'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text+0x53): undefined reference to `H5::FileCreatPropList::DEFAULT'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text+0x67): undefined reference to `H5check_version'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text+0x6c): undefined reference to `H5open'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text+0x8a): undefined reference to `H5::H5File::H5File(char const*, unsigned int, H5::FileCreatPropList const&, H5::FileAccPropList const&)'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text+0x9b): undefined reference to `H5::H5File::~H5File()'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: warning: creating DT_TEXTREL in a PIE
+        collect2: error: ld returned 1 exit status
+        /home/gavin/.conda/envs/claudepp/bin/c++ -O0  CMakeFiles/cmTC_e0a20.dir/cmake_hdf5_test.cxx.o -o cmTC_e0a20
+        gmake[1]: *** [CMakeFiles/cmTC_e0a20.dir/build.make:102: cmTC_e0a20] Error 1
+        gmake[1]: Leaving directory '/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-1n2cOf'
+        gmake: *** [Makefile:134: cmTC_e0a20/fast] Error 2
+        
+      exitCode: 2
+...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/home/gavin/.conda/envs/claudepp/share/cmake-4.1/Modules/FindHDF5.cmake:454 (try_compile)"
+      - "/home/gavin/.conda/envs/claudepp/share/cmake-4.1/Modules/FindHDF5.cmake:781 (_HDF5_test_regular_compiler_CXX)"
+      - "CMakeLists.txt:14 (find_package)"
+    directories:
+      source: "/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-1oDAIt"
+      binary: "/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-1oDAIt"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "-O0"
+      CMAKE_CXX_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: ""
+    buildResult:
+      variable: "HDF5_CXX_COMPILER_NO_INTERROGATE"
+      cached: true
+      stdout: |
+        Change Dir: '/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-1oDAIt'
+        
+        Run Build Command(s): /home/gavin/.conda/envs/claudepp/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_5d582/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_5d582.dir/build.make CMakeFiles/cmTC_5d582.dir/build
+        gmake[1]: Entering directory '/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-1oDAIt'
+        Building CXX object CMakeFiles/cmTC_5d582.dir/cmake_hdf5_test.cxx.o
+        /home/gavin/.conda/envs/claudepp/bin/c++   -O0  -std=gnu++17 -o CMakeFiles/cmTC_5d582.dir/cmake_hdf5_test.cxx.o -c /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/hdf5/cmake_hdf5_test.cxx
+        Linking CXX executable cmTC_5d582
+        /home/gavin/.conda/envs/claudepp/bin/cmake -E cmake_link_script CMakeFiles/cmTC_5d582.dir/link.txt --verbose=1
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: CMakeFiles/cmTC_5d582.dir/cmake_hdf5_test.cxx.o: warning: relocation against `_ZN2H515FileAccPropList7DEFAULTE' in read-only section `.text'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: CMakeFiles/cmTC_5d582.dir/cmake_hdf5_test.cxx.o: in function `main':
+        cmake_hdf5_test.cxx:(.text+0x4c): undefined reference to `H5::FileAccPropList::DEFAULT'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text+0x53): undefined reference to `H5::FileCreatPropList::DEFAULT'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text+0x67): undefined reference to `H5check_version'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text+0x6c): undefined reference to `H5open'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text+0x8a): undefined reference to `H5::H5File::H5File(char const*, unsigned int, H5::FileCreatPropList const&, H5::FileAccPropList const&)'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text+0x9b): undefined reference to `H5::H5File::~H5File()'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: warning: creating DT_TEXTREL in a PIE
+        collect2: error: ld returned 1 exit status
+        /home/gavin/.conda/envs/claudepp/bin/c++ -O0  CMakeFiles/cmTC_5d582.dir/cmake_hdf5_test.cxx.o -o cmTC_5d582
+        gmake[1]: *** [CMakeFiles/cmTC_5d582.dir/build.make:102: cmTC_5d582] Error 1
+        gmake[1]: Leaving directory '/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-1oDAIt'
+        gmake: *** [Makefile:134: cmTC_5d582/fast] Error 2
+        
+      exitCode: 2
+...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/home/gavin/.conda/envs/claudepp/share/cmake-4.1/Modules/FindHDF5.cmake:454 (try_compile)"
+      - "/home/gavin/.conda/envs/claudepp/share/cmake-4.1/Modules/FindHDF5.cmake:781 (_HDF5_test_regular_compiler_CXX)"
+      - "CMakeLists.txt:14 (find_package)"
+    directories:
+      source: "/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-Wn7GbD"
+      binary: "/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-Wn7GbD"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "-O0"
+      CMAKE_CXX_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: ""
+    buildResult:
+      variable: "HDF5_CXX_COMPILER_NO_INTERROGATE"
+      cached: true
+      stdout: |
+        Change Dir: '/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-Wn7GbD'
+        
+        Run Build Command(s): /home/gavin/.conda/envs/claudepp/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_382b7/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_382b7.dir/build.make CMakeFiles/cmTC_382b7.dir/build
+        gmake[1]: Entering directory '/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-Wn7GbD'
+        Building CXX object CMakeFiles/cmTC_382b7.dir/cmake_hdf5_test.cxx.o
+        /home/gavin/.conda/envs/claudepp/bin/c++   -O0  -std=gnu++17 -o CMakeFiles/cmTC_382b7.dir/cmake_hdf5_test.cxx.o -c /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/hdf5/cmake_hdf5_test.cxx
+        Linking CXX executable cmTC_382b7
+        /home/gavin/.conda/envs/claudepp/bin/cmake -E cmake_link_script CMakeFiles/cmTC_382b7.dir/link.txt --verbose=1
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: CMakeFiles/cmTC_382b7.dir/cmake_hdf5_test.cxx.o: warning: relocation against `_ZN2H515FileAccPropList7DEFAULTE' in read-only section `.text'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: CMakeFiles/cmTC_382b7.dir/cmake_hdf5_test.cxx.o: in function `main':
+        cmake_hdf5_test.cxx:(.text+0x4c): undefined reference to `H5::FileAccPropList::DEFAULT'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text+0x53): undefined reference to `H5::FileCreatPropList::DEFAULT'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text+0x67): undefined reference to `H5check_version'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text+0x6c): undefined reference to `H5open'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text+0x8a): undefined reference to `H5::H5File::H5File(char const*, unsigned int, H5::FileCreatPropList const&, H5::FileAccPropList const&)'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text+0x9b): undefined reference to `H5::H5File::~H5File()'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: warning: creating DT_TEXTREL in a PIE
+        collect2: error: ld returned 1 exit status
+        /home/gavin/.conda/envs/claudepp/bin/c++ -O0  CMakeFiles/cmTC_382b7.dir/cmake_hdf5_test.cxx.o -o cmTC_382b7
+        gmake[1]: *** [CMakeFiles/cmTC_382b7.dir/build.make:102: cmTC_382b7] Error 1
+        gmake[1]: Leaving directory '/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-Wn7GbD'
+        gmake: *** [Makefile:134: cmTC_382b7/fast] Error 2
+        
+      exitCode: 2
+...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/home/gavin/.conda/envs/claudepp/share/cmake-4.1/Modules/FindHDF5.cmake:454 (try_compile)"
+      - "/home/gavin/.conda/envs/claudepp/share/cmake-4.1/Modules/FindHDF5.cmake:781 (_HDF5_test_regular_compiler_CXX)"
+      - "CMakeLists.txt:14 (find_package)"
+    directories:
+      source: "/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-M87vkz"
+      binary: "/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-M87vkz"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "-O3 -march=native"
+      CMAKE_CXX_FLAGS_DEBUG: "-g"
+      CMAKE_EXE_LINKER_FLAGS: ""
+    buildResult:
+      variable: "HDF5_CXX_COMPILER_NO_INTERROGATE"
+      cached: true
+      stdout: |
+        Change Dir: '/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-M87vkz'
+        
+        Run Build Command(s): /home/gavin/.conda/envs/claudepp/bin/cmake -E env VERBOSE=1 /usr/bin/gmake -f Makefile cmTC_10eaa/fast
+        /usr/bin/gmake  -f CMakeFiles/cmTC_10eaa.dir/build.make CMakeFiles/cmTC_10eaa.dir/build
+        gmake[1]: Entering directory '/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-M87vkz'
+        Building CXX object CMakeFiles/cmTC_10eaa.dir/cmake_hdf5_test.cxx.o
+        /home/gavin/.conda/envs/claudepp/bin/c++   -O3 -march=native  -std=gnu++17 -o CMakeFiles/cmTC_10eaa.dir/cmake_hdf5_test.cxx.o -c /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/hdf5/cmake_hdf5_test.cxx
+        Linking CXX executable cmTC_10eaa
+        /home/gavin/.conda/envs/claudepp/bin/cmake -E cmake_link_script CMakeFiles/cmTC_10eaa.dir/link.txt --verbose=1
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: CMakeFiles/cmTC_10eaa.dir/cmake_hdf5_test.cxx.o: warning: relocation against `_ZN2H515FileAccPropList7DEFAULTE' in read-only section `.text.startup'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: CMakeFiles/cmTC_10eaa.dir/cmake_hdf5_test.cxx.o: in function `main':
+        cmake_hdf5_test.cxx:(.text.startup+0x15): undefined reference to `H5check_version'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text.startup+0x1a): undefined reference to `H5open'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text.startup+0x21): undefined reference to `H5::FileAccPropList::DEFAULT'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text.startup+0x2b): undefined reference to `H5::FileCreatPropList::DEFAULT'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text.startup+0x3c): undefined reference to `H5::H5File::H5File(char const*, unsigned int, H5::FileCreatPropList const&, H5::FileAccPropList const&)'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: cmake_hdf5_test.cxx:(.text.startup+0x44): undefined reference to `H5::H5File::~H5File()'
+        /home/gavin/.conda/envs/claudepp/bin/../lib/gcc/x86_64-conda-linux-gnu/15.2.0/../../../../x86_64-conda-linux-gnu/bin/ld: warning: creating DT_TEXTREL in a PIE
+        collect2: error: ld returned 1 exit status
+        /home/gavin/.conda/envs/claudepp/bin/c++ -O3 -march=native  CMakeFiles/cmTC_10eaa.dir/cmake_hdf5_test.cxx.o -o cmTC_10eaa
+        gmake[1]: *** [CMakeFiles/cmTC_10eaa.dir/build.make:102: cmTC_10eaa] Error 1
+        gmake[1]: Leaving directory '/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles/CMakeScratch/TryCompile-M87vkz'
+        gmake: *** [Makefile:134: cmTC_10eaa/fast] Error 2
+        
+      exitCode: 2
+...

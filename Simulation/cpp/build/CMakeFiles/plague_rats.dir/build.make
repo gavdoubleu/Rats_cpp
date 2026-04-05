@@ -86,17 +86,65 @@ CMakeFiles/plague_rats.dir/src/ode.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/plague_rats.dir/src/ode.cpp.s"
 	/home/gavin/.conda/envs/claudepp/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/src/ode.cpp -o CMakeFiles/plague_rats.dir/src/ode.cpp.s
 
+CMakeFiles/plague_rats.dir/src/network.cpp.o: CMakeFiles/plague_rats.dir/flags.make
+CMakeFiles/plague_rats.dir/src/network.cpp.o: /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/src/network.cpp
+CMakeFiles/plague_rats.dir/src/network.cpp.o: CMakeFiles/plague_rats.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/plague_rats.dir/src/network.cpp.o"
+	/home/gavin/.conda/envs/claudepp/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/plague_rats.dir/src/network.cpp.o -MF CMakeFiles/plague_rats.dir/src/network.cpp.o.d -o CMakeFiles/plague_rats.dir/src/network.cpp.o -c /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/src/network.cpp
+
+CMakeFiles/plague_rats.dir/src/network.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/plague_rats.dir/src/network.cpp.i"
+	/home/gavin/.conda/envs/claudepp/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/src/network.cpp > CMakeFiles/plague_rats.dir/src/network.cpp.i
+
+CMakeFiles/plague_rats.dir/src/network.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/plague_rats.dir/src/network.cpp.s"
+	/home/gavin/.conda/envs/claudepp/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/src/network.cpp -o CMakeFiles/plague_rats.dir/src/network.cpp.s
+
+CMakeFiles/plague_rats.dir/src/state_io.cpp.o: CMakeFiles/plague_rats.dir/flags.make
+CMakeFiles/plague_rats.dir/src/state_io.cpp.o: /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/src/state_io.cpp
+CMakeFiles/plague_rats.dir/src/state_io.cpp.o: CMakeFiles/plague_rats.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/plague_rats.dir/src/state_io.cpp.o"
+	/home/gavin/.conda/envs/claudepp/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/plague_rats.dir/src/state_io.cpp.o -MF CMakeFiles/plague_rats.dir/src/state_io.cpp.o.d -o CMakeFiles/plague_rats.dir/src/state_io.cpp.o -c /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/src/state_io.cpp
+
+CMakeFiles/plague_rats.dir/src/state_io.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/plague_rats.dir/src/state_io.cpp.i"
+	/home/gavin/.conda/envs/claudepp/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/src/state_io.cpp > CMakeFiles/plague_rats.dir/src/state_io.cpp.i
+
+CMakeFiles/plague_rats.dir/src/state_io.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/plague_rats.dir/src/state_io.cpp.s"
+	/home/gavin/.conda/envs/claudepp/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/src/state_io.cpp -o CMakeFiles/plague_rats.dir/src/state_io.cpp.s
+
+CMakeFiles/plague_rats.dir/src/output_writer.cpp.o: CMakeFiles/plague_rats.dir/flags.make
+CMakeFiles/plague_rats.dir/src/output_writer.cpp.o: /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/src/output_writer.cpp
+CMakeFiles/plague_rats.dir/src/output_writer.cpp.o: CMakeFiles/plague_rats.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/plague_rats.dir/src/output_writer.cpp.o"
+	/home/gavin/.conda/envs/claudepp/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/plague_rats.dir/src/output_writer.cpp.o -MF CMakeFiles/plague_rats.dir/src/output_writer.cpp.o.d -o CMakeFiles/plague_rats.dir/src/output_writer.cpp.o -c /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/src/output_writer.cpp
+
+CMakeFiles/plague_rats.dir/src/output_writer.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/plague_rats.dir/src/output_writer.cpp.i"
+	/home/gavin/.conda/envs/claudepp/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/src/output_writer.cpp > CMakeFiles/plague_rats.dir/src/output_writer.cpp.i
+
+CMakeFiles/plague_rats.dir/src/output_writer.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/plague_rats.dir/src/output_writer.cpp.s"
+	/home/gavin/.conda/envs/claudepp/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/src/output_writer.cpp -o CMakeFiles/plague_rats.dir/src/output_writer.cpp.s
+
 # Object files for target plague_rats
 plague_rats_OBJECTS = \
-"CMakeFiles/plague_rats.dir/src/ode.cpp.o"
+"CMakeFiles/plague_rats.dir/src/ode.cpp.o" \
+"CMakeFiles/plague_rats.dir/src/network.cpp.o" \
+"CMakeFiles/plague_rats.dir/src/state_io.cpp.o" \
+"CMakeFiles/plague_rats.dir/src/output_writer.cpp.o"
 
 # External object files for target plague_rats
 plague_rats_EXTERNAL_OBJECTS =
 
 libplague_rats.a: CMakeFiles/plague_rats.dir/src/ode.cpp.o
+libplague_rats.a: CMakeFiles/plague_rats.dir/src/network.cpp.o
+libplague_rats.a: CMakeFiles/plague_rats.dir/src/state_io.cpp.o
+libplague_rats.a: CMakeFiles/plague_rats.dir/src/output_writer.cpp.o
 libplague_rats.a: CMakeFiles/plague_rats.dir/build.make
 libplague_rats.a: CMakeFiles/plague_rats.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX static library libplague_rats.a"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Linking CXX static library libplague_rats.a"
 	$(CMAKE_COMMAND) -P CMakeFiles/plague_rats.dir/cmake_clean_target.cmake
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/plague_rats.dir/link.txt --verbose=$(VERBOSE)
 

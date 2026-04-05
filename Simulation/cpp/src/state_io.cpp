@@ -1,0 +1,167 @@
+#include "plague_rats/state_io.h"
+#include <H5Cpp.h>
+#include <yaml-cpp/yaml.h>
+#include <stdexcept>
+#include <string>
+#include <unordered_map>
+
+namespace plague_rats {
+
+// ── Compartment name → index ──────────────────────────────────────────────────
+
+int compartment_index_from_name(const std::string& name) {
+    // Fixed compartments
+    static const std::unordered_map<std::string, int> fixed = {
+        {"RS",  RS},  {"RI",  RI},  {"RR",  RR},
+        {"hSS", hSS}, {"hES", hES}, {"hIS", hIS},
+        {"hSI", hSI}, {"hEI", hEI}, {"hII", hII},
+        {"hSR", hSR}, {"hER", hER}, {"hIR", hIR},
+        {"FS",  FS},  {"FE",  FE},  {"FI",  FI},
+        {"hSJ", hSJ}, {"hEJ", hEJ}, {"hIJ", hIJ},
+    };
+
+    auto it = fixed.find(name);
+    if (it != fixed.end()) return it->second;
+
+    // Juvenile sub-stages: "J0".."J<N_JUV-1>"
+    if (name.size() >= 2 && name[0] == 'J' && std::isdigit(name[1])) {
+        const int idx = std::stoi(name.substr(1));
+        if (idx >= 0 && idx < N_JUV) return J_STAGE_0 + idx;
+    }
+    // Larval sub-stages: "L0".."L<N_LARV-1>"
+    if (name.size() >= 2 && name[0] == 'L' && std::isdigit(name[1])) {
+        const int idx = std::stoi(name.substr(1));
+        if (idx >= 0 && idx < N_LARV) return L_STAGE_0 + idx;
+    }
+
+    throw std::invalid_argument("Unknown compartment name: " + name);
+}
+
+// ── YAML loading ──────────────────────────────────────────────────────────────
+
+static float get_float(const YAML::Node& node, const char* key, float default_val) {
+    return node[key] ? node[key].as<float>() : default_val;
+}
+
+SimConfig load_sim_config(const std::string& yaml_path) {
+    YAML::Node root = YAML::LoadFile(yaml_path);
+    SimConfig cfg;
+
+    // model
+    if (root["model"]) {
+        const auto& m = root["model"];
+        cfg.n_juvenile_stages = m["n_juvenile_stages"] ? m["n_juvenile_stages"].as<int>() : N_JUV;
+        cfg.n_larval_stages   = m["n_larval_stages"]   ? m["n_larval_stages"].as<int>()   : N_LARV;
+        if (cfg.n_juvenile_stages != N_JUV || cfg.n_larval_stages != N_LARV)
+            throw std::runtime_error("YAML n_juvenile_stages/n_larval_stages do not match compiled N_JUV/N_LARV");
+    }
+
+    // simulation
+    if (root["simulation"]) {
+        const auto& s = root["simulation"];
+        cfg.t_end = get_float(s, "t_end", cfg.t_end);
+        cfg.dt    = get_float(s, "dt",    cfg.dt);
+    }
+
+    // input paths
+    if (root["input"]) {
+        const auto& inp = root["input"];
+        if (inp["graph_h5"])          cfg.graph_h5          = inp["graph_h5"].as<std::string>();
+        if (inp["initial_state_h5"])  cfg.initial_state_h5  = inp["initial_state_h5"].as<std::string>();
+    }
+
+    // output
+    if (root["output"]) {
+        const auto& out = root["output"];
+        if (out["directory"])               cfg.output_directory         = out["directory"].as<std::string>();
+        if (out["output_file"])             cfg.output_file              = out["output_file"].as<std::string>();
+        cfg.snapshot_interval_days = get_float(out, "snapshot_interval_days", cfg.snapshot_interval_days);
+        cfg.flush_interval_days    = get_float(out, "flush_interval_days",    cfg.flush_interval_days);
+        if (out["compartments"]) {
+            for (const auto& node : out["compartments"]) {
+                const std::string cname = node.as<std::string>();
+                cfg.output_compartment_names.push_back(cname);
+                cfg.output_compartment_indices.push_back(compartment_index_from_name(cname));
+            }
+        }
+    }
+
+    // ode_params
+    if (root["ode_params"]) {
+        const auto& p = root["ode_params"];
+        OdeParams& o = cfg.params;
+        auto gf = [&](const char* k, float d) { return get_float(p, k, d); };
+
+        o.flea_bite_transmission_rate     = gf("flea_bite_transmission_rate",     o.flea_bite_transmission_rate);
+        o.flea_exposure_rate              = gf("flea_exposure_rate",              o.flea_exposure_rate);
+        o.rat_recovery_rate               = gf("rat_recovery_rate",               o.rat_recovery_rate);
+        o.rat_waning_immunity_rate        = gf("rat_waning_immunity_rate",        o.rat_waning_immunity_rate);
+        o.rat_death_rate                  = gf("rat_death_rate",                  o.rat_death_rate);
+        o.rat_birth_rate                  = gf("rat_birth_rate",                  o.rat_birth_rate);
+        o.rat_natural_death_rate          = gf("rat_natural_death_rate",          o.rat_natural_death_rate);
+        o.rat_carrying_capacity           = gf("rat_carrying_capacity",           o.rat_carrying_capacity);
+        o.rat_maturation_rate             = gf("rat_maturation_rate",             o.rat_maturation_rate);
+        o.flea_detachment_rate            = gf("flea_detachment_rate",            o.flea_detachment_rate);
+        o.flea_attachment_rate            = gf("flea_attachment_rate",            o.flea_attachment_rate);
+        o.infectious_flea_attachment_rate = gf("infectious_flea_attachment_rate", o.infectious_flea_attachment_rate);
+        o.flea_attachment_half_saturation = gf("flea_attachment_half_saturation", o.flea_attachment_half_saturation);
+        o.flea_progression_rate           = gf("flea_progression_rate",           o.flea_progression_rate);
+        o.infectious_flea_death_rate      = gf("infectious_flea_death_rate",      o.infectious_flea_death_rate);
+        o.flea_immune_response_rate       = gf("flea_immune_response_rate",       o.flea_immune_response_rate);
+        o.flea_birth_rate                 = gf("flea_birth_rate",                 o.flea_birth_rate);
+        o.larval_maturation_rate          = gf("larval_maturation_rate",          o.larval_maturation_rate);
+        o.larval_death_rate               = gf("larval_death_rate",               o.larval_death_rate);
+        o.larval_competition_rate         = gf("larval_competition_rate",         o.larval_competition_rate);
+        o.fleas_per_rat                   = gf("fleas_per_rat",                   o.fleas_per_rat);
+        o.free_flea_death_rate            = gf("free_flea_death_rate",            o.free_flea_death_rate);
+        o.modifier_cross_node             = gf("modifier_cross_node",             o.modifier_cross_node);
+
+        o.rat_birth_seasonality_amplitude              = gf("rat_birth_seasonality_amplitude",              o.rat_birth_seasonality_amplitude);
+        o.rat_birth_seasonality_phase                  = gf("rat_birth_seasonality_phase",                  o.rat_birth_seasonality_phase);
+        o.flea_birth_seasonality_amplitude             = gf("flea_birth_seasonality_amplitude",             o.flea_birth_seasonality_amplitude);
+        o.flea_birth_seasonality_phase                 = gf("flea_birth_seasonality_phase",                 o.flea_birth_seasonality_phase);
+        o.larval_competition_seasonality_amplitude     = gf("larval_competition_seasonality_amplitude",     o.larval_competition_seasonality_amplitude);
+        o.larval_competition_seasonality_phase         = gf("larval_competition_seasonality_phase",         o.larval_competition_seasonality_phase);
+        o.rat_natural_death_seasonality_amplitude      = gf("rat_natural_death_seasonality_amplitude",      o.rat_natural_death_seasonality_amplitude);
+        o.rat_natural_death_seasonality_phase          = gf("rat_natural_death_seasonality_phase",          o.rat_natural_death_seasonality_phase);
+        o.free_flea_death_seasonality_amplitude        = gf("free_flea_death_seasonality_amplitude",        o.free_flea_death_seasonality_amplitude);
+        o.free_flea_death_seasonality_phase            = gf("free_flea_death_seasonality_phase",            o.free_flea_death_seasonality_phase);
+        o.infectious_flea_death_seasonality_amplitude  = gf("infectious_flea_death_seasonality_amplitude",  o.infectious_flea_death_seasonality_amplitude);
+        o.infectious_flea_death_seasonality_phase      = gf("infectious_flea_death_seasonality_phase",      o.infectious_flea_death_seasonality_phase);
+        o.larval_death_seasonality_amplitude           = gf("larval_death_seasonality_amplitude",           o.larval_death_seasonality_amplitude);
+        o.larval_death_seasonality_phase               = gf("larval_death_seasonality_phase",               o.larval_death_seasonality_phase);
+    }
+
+    return cfg;
+}
+
+// ── HDF5 initial state ────────────────────────────────────────────────────────
+
+std::vector<float> load_initial_state_hdf5(const std::string& h5_path, int n_nodes) {
+    H5::H5File file(h5_path, H5F_ACC_RDONLY);
+    H5::DataSet ds = file.openDataSet("/initial_state");
+
+    hsize_t dims[2];
+    const int rank = ds.getSpace().getSimpleExtentDims(dims);
+    if (rank != 2 || static_cast<int>(dims[0]) != n_nodes || static_cast<int>(dims[1]) != N_COMPS)
+        throw std::runtime_error("initial_state shape mismatch: expected ["
+            + std::to_string(n_nodes) + ", " + std::to_string(N_COMPS) + "]");
+
+    std::vector<float> state(n_nodes * N_COMPS);
+    ds.read(state.data(), H5::PredType::NATIVE_FLOAT);
+    return state;
+}
+
+void write_initial_state_hdf5(const std::string& h5_path,
+                               const float* state,
+                               int n_nodes) {
+    H5::H5File file(h5_path, H5F_ACC_TRUNC);
+    hsize_t dims[2] = {static_cast<hsize_t>(n_nodes),
+                       static_cast<hsize_t>(N_COMPS)};
+    H5::DataSpace dsp(2, dims);
+    H5::DataSet ds = file.createDataSet("/initial_state",
+                                        H5::PredType::NATIVE_FLOAT, dsp);
+    ds.write(state, H5::PredType::NATIVE_FLOAT);
+}
+
+}  // namespace plague_rats

@@ -1,0 +1,56 @@
+#pragma once
+#include "plague_rats/ode_params.h"
+#include "plague_rats/compartments.h"
+#include <string>
+#include <vector>
+
+namespace plague_rats {
+
+// ── Simulation configuration loaded from YAML ─────────────────────────────────
+struct SimConfig {
+    // model
+    int   n_juvenile_stages = N_JUV;
+    int   n_larval_stages   = N_LARV;
+
+    // simulation
+    float t_end = 365.0f;
+    float dt    = 0.5f;
+
+    // input paths
+    std::string graph_h5;
+    std::string initial_state_h5;
+
+    // output
+    std::string output_directory  = "results/";
+    std::string output_file       = "state.bin";
+    float snapshot_interval_days  = 1.0f;
+    float flush_interval_days     = 7.0f;
+    std::vector<int>         output_compartment_indices;  // indices into [0, N_COMPS)
+    std::vector<std::string> output_compartment_names;
+
+    // ODE params
+    OdeParams params;
+};
+
+/// Map a compartment name string to its flat index.
+/// Supports: "RS","RI","RR", "hSS".."hIR", "FS","FE","FI",
+///           "J0".."J<N_JUV-1>", "hSJ","hEJ","hIJ",
+///           "L0".."L<N_LARV-1>"
+/// Throws std::invalid_argument on unknown name.
+int compartment_index_from_name(const std::string& name);
+
+/// Load full SimConfig (params + simulation settings) from a YAML file.
+SimConfig load_sim_config(const std::string& yaml_path);
+
+/// Load initial state from HDF5 file.
+/// Dataset path: /initial_state, shape [n_nodes, N_COMPS], dtype float32.
+/// Returns flat vector of size n_nodes * N_COMPS (row-major).
+std::vector<float> load_initial_state_hdf5(const std::string& h5_path, int n_nodes);
+
+/// Write initial state to HDF5 file (used by notebook via a helper script, documented here).
+/// Dataset path: /initial_state, shape [n_nodes, N_COMPS], dtype float32.
+void write_initial_state_hdf5(const std::string& h5_path,
+                               const float* state,
+                               int n_nodes);
+
+}  // namespace plague_rats

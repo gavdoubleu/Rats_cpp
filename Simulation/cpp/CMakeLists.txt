@@ -28,14 +28,25 @@ endif()
 # Core library
 # ---------------------------------------------------------------------------
 add_library(plague_rats STATIC
-    src/ode.cpp)
+    src/ode.cpp
+    src/network.cpp
+    src/state_io.cpp
+    src/output_writer.cpp)
 
 target_include_directories(plague_rats PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${HDF5_INCLUDE_DIRS})
 
 target_link_libraries(plague_rats PUBLIC
-    OpenMP::OpenMP_CXX)
+    OpenMP::OpenMP_CXX
+    ${HDF5_CXX_LIBRARIES}
+    ${HDF5_LIBRARIES})
+
+if(TARGET yaml-cpp::yaml-cpp)
+  target_link_libraries(plague_rats PUBLIC yaml-cpp::yaml-cpp)
+else()
+  target_link_libraries(plague_rats PUBLIC yaml-cpp)
+endif()
 
 # ---------------------------------------------------------------------------
 # Test binary: test_ode (Phase 1 — single-node ODE correctness)
@@ -58,3 +69,38 @@ target_include_directories(test_network PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/tests)
 
 target_link_libraries(test_network PRIVATE plague_rats)
+
+# ---------------------------------------------------------------------------
+# Test binary: test_io (Phase 3 — YAML / HDF5 I/O + output writer)
+# ---------------------------------------------------------------------------
+set(MEDIEVAL_H5 "/home/gavin/Documents/MAY2/june_zero/rat_ode_medieval.h5"
+    CACHE PATH "Path to rat_ode_medieval.h5 for graph loader test")
+
+add_executable(test_io
+    tests/test_io.cpp)
+
+target_include_directories(test_io PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+
+target_compile_definitions(test_io PRIVATE
+    MEDIEVAL_H5_PATH="${MEDIEVAL_H5}")
+
+target_link_libraries(test_io PRIVATE plague_rats)
+
+# ---------------------------------------------------------------------------
+# Main binary: plague_rats_cpp
+# ---------------------------------------------------------------------------
+add_executable(plague_rats_cpp main.cpp)
+target_link_libraries(plague_rats_cpp PRIVATE plague_rats)
+
+# ---------------------------------------------------------------------------
+# Test binary: test_integration (Phase 4 — end-to-end + regression)
+# ---------------------------------------------------------------------------
+add_executable(test_integration
+    tests/test_integration.cpp)
+
+target_include_directories(test_integration PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests
+    ${HDF5_INCLUDE_DIRS})
+
+target_link_libraries(test_integration PRIVATE plague_rats)

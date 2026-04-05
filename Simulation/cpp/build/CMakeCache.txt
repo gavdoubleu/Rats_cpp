@@ -22,7 +22,7 @@ CMAKE_AR:FILEPATH=/usr/bin/ar
 
 //Choose the type of build, options are: None Debug Release RelWithDebInfo
 // MinSizeRel ...
-CMAKE_BUILD_TYPE:STRING=Debug
+CMAKE_BUILD_TYPE:STRING=Release
 
 //Enable/Disable color output during build.
 CMAKE_COLOR_MAKEFILE:BOOL=ON
@@ -39,7 +39,7 @@ CMAKE_CXX_COMPILER_AR:FILEPATH=/home/gavin/.conda/envs/claudepp/bin/gcc-ar
 CMAKE_CXX_COMPILER_RANLIB:FILEPATH=/home/gavin/.conda/envs/claudepp/bin/gcc-ranlib
 
 //Flags used by the CXX compiler during all build types.
-CMAKE_CXX_FLAGS:STRING=-O0
+CMAKE_CXX_FLAGS:STRING=-O3 -march=native
 
 //Flags used by the CXX compiler during DEBUG builds.
 CMAKE_CXX_FLAGS_DEBUG:STRING=-g
@@ -228,6 +228,9 @@ HDF5_DIFF_EXECUTABLE:FILEPATH=/home/gavin/.conda/envs/claudepp/bin/h5diff
 
 //The directory containing a CMake configuration file for HDF5.
 HDF5_DIR:PATH=HDF5_DIR-NOTFOUND
+
+//Path to rat_ode_medieval.h5 for graph loader test
+MEDIEVAL_H5:PATH=/home/gavin/Documents/MAY2/june_zero/rat_ode_medieval.h5
 
 //CXX compiler flags for OpenMP parallelization
 OpenMP_CXX_FLAGS:STRING=-fopenmp

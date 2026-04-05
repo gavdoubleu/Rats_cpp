@@ -155,6 +155,93 @@ test_network/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_network.dir/build.make CMakeFiles/test_network.dir/build
 .PHONY : test_network/fast
 
+#=============================================================================
+# Target rules for targets named test_io
+
+# Build rule for target.
+test_io: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 test_io
+.PHONY : test_io
+
+# fast build rule for target.
+test_io/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_io.dir/build.make CMakeFiles/test_io.dir/build
+.PHONY : test_io/fast
+
+#=============================================================================
+# Target rules for targets named plague_rats_cpp
+
+# Build rule for target.
+plague_rats_cpp: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 plague_rats_cpp
+.PHONY : plague_rats_cpp
+
+# fast build rule for target.
+plague_rats_cpp/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/plague_rats_cpp.dir/build.make CMakeFiles/plague_rats_cpp.dir/build
+.PHONY : plague_rats_cpp/fast
+
+#=============================================================================
+# Target rules for targets named test_integration
+
+# Build rule for target.
+test_integration: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 test_integration
+.PHONY : test_integration
+
+# fast build rule for target.
+test_integration/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_integration.dir/build.make CMakeFiles/test_integration.dir/build
+.PHONY : test_integration/fast
+
+main.o: main.cpp.o
+.PHONY : main.o
+
+# target to build an object file
+main.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/plague_rats_cpp.dir/build.make CMakeFiles/plague_rats_cpp.dir/main.cpp.o
+.PHONY : main.cpp.o
+
+main.i: main.cpp.i
+.PHONY : main.i
+
+# target to preprocess a source file
+main.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/plague_rats_cpp.dir/build.make CMakeFiles/plague_rats_cpp.dir/main.cpp.i
+.PHONY : main.cpp.i
+
+main.s: main.cpp.s
+.PHONY : main.s
+
+# target to generate assembly for a file
+main.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/plague_rats_cpp.dir/build.make CMakeFiles/plague_rats_cpp.dir/main.cpp.s
+.PHONY : main.cpp.s
+
+src/network.o: src/network.cpp.o
+.PHONY : src/network.o
+
+# target to build an object file
+src/network.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/plague_rats.dir/build.make CMakeFiles/plague_rats.dir/src/network.cpp.o
+.PHONY : src/network.cpp.o
+
+src/network.i: src/network.cpp.i
+.PHONY : src/network.i
+
+# target to preprocess a source file
+src/network.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/plague_rats.dir/build.make CMakeFiles/plague_rats.dir/src/network.cpp.i
+.PHONY : src/network.cpp.i
+
+src/network.s: src/network.cpp.s
+.PHONY : src/network.s
+
+# target to generate assembly for a file
+src/network.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/plague_rats.dir/build.make CMakeFiles/plague_rats.dir/src/network.cpp.s
+.PHONY : src/network.cpp.s
+
 src/ode.o: src/ode.cpp.o
 .PHONY : src/ode.o
 
@@ -178,6 +265,102 @@ src/ode.s: src/ode.cpp.s
 src/ode.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/plague_rats.dir/build.make CMakeFiles/plague_rats.dir/src/ode.cpp.s
 .PHONY : src/ode.cpp.s
+
+src/output_writer.o: src/output_writer.cpp.o
+.PHONY : src/output_writer.o
+
+# target to build an object file
+src/output_writer.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/plague_rats.dir/build.make CMakeFiles/plague_rats.dir/src/output_writer.cpp.o
+.PHONY : src/output_writer.cpp.o
+
+src/output_writer.i: src/output_writer.cpp.i
+.PHONY : src/output_writer.i
+
+# target to preprocess a source file
+src/output_writer.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/plague_rats.dir/build.make CMakeFiles/plague_rats.dir/src/output_writer.cpp.i
+.PHONY : src/output_writer.cpp.i
+
+src/output_writer.s: src/output_writer.cpp.s
+.PHONY : src/output_writer.s
+
+# target to generate assembly for a file
+src/output_writer.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/plague_rats.dir/build.make CMakeFiles/plague_rats.dir/src/output_writer.cpp.s
+.PHONY : src/output_writer.cpp.s
+
+src/state_io.o: src/state_io.cpp.o
+.PHONY : src/state_io.o
+
+# target to build an object file
+src/state_io.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/plague_rats.dir/build.make CMakeFiles/plague_rats.dir/src/state_io.cpp.o
+.PHONY : src/state_io.cpp.o
+
+src/state_io.i: src/state_io.cpp.i
+.PHONY : src/state_io.i
+
+# target to preprocess a source file
+src/state_io.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/plague_rats.dir/build.make CMakeFiles/plague_rats.dir/src/state_io.cpp.i
+.PHONY : src/state_io.cpp.i
+
+src/state_io.s: src/state_io.cpp.s
+.PHONY : src/state_io.s
+
+# target to generate assembly for a file
+src/state_io.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/plague_rats.dir/build.make CMakeFiles/plague_rats.dir/src/state_io.cpp.s
+.PHONY : src/state_io.cpp.s
+
+tests/test_integration.o: tests/test_integration.cpp.o
+.PHONY : tests/test_integration.o
+
+# target to build an object file
+tests/test_integration.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_integration.dir/build.make CMakeFiles/test_integration.dir/tests/test_integration.cpp.o
+.PHONY : tests/test_integration.cpp.o
+
+tests/test_integration.i: tests/test_integration.cpp.i
+.PHONY : tests/test_integration.i
+
+# target to preprocess a source file
+tests/test_integration.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_integration.dir/build.make CMakeFiles/test_integration.dir/tests/test_integration.cpp.i
+.PHONY : tests/test_integration.cpp.i
+
+tests/test_integration.s: tests/test_integration.cpp.s
+.PHONY : tests/test_integration.s
+
+# target to generate assembly for a file
+tests/test_integration.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_integration.dir/build.make CMakeFiles/test_integration.dir/tests/test_integration.cpp.s
+.PHONY : tests/test_integration.cpp.s
+
+tests/test_io.o: tests/test_io.cpp.o
+.PHONY : tests/test_io.o
+
+# target to build an object file
+tests/test_io.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_io.dir/build.make CMakeFiles/test_io.dir/tests/test_io.cpp.o
+.PHONY : tests/test_io.cpp.o
+
+tests/test_io.i: tests/test_io.cpp.i
+.PHONY : tests/test_io.i
+
+# target to preprocess a source file
+tests/test_io.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_io.dir/build.make CMakeFiles/test_io.dir/tests/test_io.cpp.i
+.PHONY : tests/test_io.cpp.i
+
+tests/test_io.s: tests/test_io.cpp.s
+.PHONY : tests/test_io.s
+
+# target to generate assembly for a file
+tests/test_io.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_io.dir/build.make CMakeFiles/test_io.dir/tests/test_io.cpp.s
+.PHONY : tests/test_io.cpp.s
 
 tests/test_network.o: tests/test_network.cpp.o
 .PHONY : tests/test_network.o
@@ -236,11 +419,32 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... plague_rats"
+	@echo "... plague_rats_cpp"
+	@echo "... test_integration"
+	@echo "... test_io"
 	@echo "... test_network"
 	@echo "... test_ode"
+	@echo "... main.o"
+	@echo "... main.i"
+	@echo "... main.s"
+	@echo "... src/network.o"
+	@echo "... src/network.i"
+	@echo "... src/network.s"
 	@echo "... src/ode.o"
 	@echo "... src/ode.i"
 	@echo "... src/ode.s"
+	@echo "... src/output_writer.o"
+	@echo "... src/output_writer.i"
+	@echo "... src/output_writer.s"
+	@echo "... src/state_io.o"
+	@echo "... src/state_io.i"
+	@echo "... src/state_io.s"
+	@echo "... tests/test_integration.o"
+	@echo "... tests/test_integration.i"
+	@echo "... tests/test_integration.s"
+	@echo "... tests/test_io.o"
+	@echo "... tests/test_io.i"
+	@echo "... tests/test_io.s"
 	@echo "... tests/test_network.o"
 	@echo "... tests/test_network.i"
 	@echo "... tests/test_network.s"

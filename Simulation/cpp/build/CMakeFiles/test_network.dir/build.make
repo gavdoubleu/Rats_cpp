@@ -99,6 +99,25 @@ test_network: CMakeFiles/test_network.dir/compiler_depend.ts
 test_network: libplague_rats.a
 test_network: /home/gavin/.conda/envs/claudepp/lib/gcc/x86_64-conda-linux-gnu/15.2.0/libgomp.so
 test_network: /home/gavin/.conda/envs/claudepp/x86_64-conda-linux-gnu/sysroot/lib/libpthread.a
+test_network: /home/gavin/.conda/envs/claudepp/lib/libhdf5_cpp.so
+test_network: /home/gavin/.conda/envs/claudepp/lib/libhdf5.so
+test_network: /home/gavin/.conda/envs/claudepp/lib/libcrypto.so
+test_network: /home/gavin/.conda/envs/claudepp/lib/libcurl.so
+test_network: /home/gavin/.conda/envs/claudepp/x86_64-conda-linux-gnu/sysroot/usr/lib/libpthread.a
+test_network: /home/gavin/.conda/envs/claudepp/lib/libsz.so
+test_network: /home/gavin/.conda/envs/claudepp/lib/libz.so
+test_network: /home/gavin/.conda/envs/claudepp/x86_64-conda-linux-gnu/sysroot/usr/lib/libdl.a
+test_network: /home/gavin/.conda/envs/claudepp/x86_64-conda-linux-gnu/sysroot/usr/lib/libm.so
+test_network: /home/gavin/.conda/envs/claudepp/lib/libhdf5_cpp.so
+test_network: /home/gavin/.conda/envs/claudepp/lib/libhdf5.so
+test_network: /home/gavin/.conda/envs/claudepp/lib/libcrypto.so
+test_network: /home/gavin/.conda/envs/claudepp/lib/libcurl.so
+test_network: /home/gavin/.conda/envs/claudepp/x86_64-conda-linux-gnu/sysroot/usr/lib/libpthread.a
+test_network: /home/gavin/.conda/envs/claudepp/lib/libsz.so
+test_network: /home/gavin/.conda/envs/claudepp/lib/libz.so
+test_network: /home/gavin/.conda/envs/claudepp/x86_64-conda-linux-gnu/sysroot/usr/lib/libdl.a
+test_network: /home/gavin/.conda/envs/claudepp/x86_64-conda-linux-gnu/sysroot/usr/lib/libm.so
+test_network: /home/gavin/.conda/envs/claudepp/lib/libyaml-cpp.so.0.8.0
 test_network: CMakeFiles/test_network.dir/link.txt
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/gavin/Documents/Black_Death/Rats/Simulation/cpp/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX executable test_network"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/test_network.dir/link.txt --verbose=$(VERBOSE)

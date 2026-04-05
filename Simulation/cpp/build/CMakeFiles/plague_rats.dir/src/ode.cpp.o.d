@@ -113,6 +113,7 @@ CMakeFiles/plague_rats.dir/src/ode.cpp.o: \
  /home/gavin/.conda/envs/claudepp/x86_64-conda-linux-gnu/sysroot/usr/include/bits/struct_mutex.h \
  /home/gavin/.conda/envs/claudepp/x86_64-conda-linux-gnu/sysroot/usr/include/bits/struct_rwlock.h \
  /home/gavin/.conda/envs/claudepp/x86_64-conda-linux-gnu/sysroot/usr/include/alloca.h \
+ /home/gavin/.conda/envs/claudepp/x86_64-conda-linux-gnu/sysroot/usr/include/bits/stdlib-bsearch.h \
  /home/gavin/.conda/envs/claudepp/x86_64-conda-linux-gnu/sysroot/usr/include/bits/stdlib-float.h \
  /home/gavin/.conda/envs/claudepp/lib/gcc/x86_64-conda-linux-gnu/15.2.0/include/c++/bits/specfun.h \
  /home/gavin/.conda/envs/claudepp/lib/gcc/x86_64-conda-linux-gnu/15.2.0/include/c++/limits \
