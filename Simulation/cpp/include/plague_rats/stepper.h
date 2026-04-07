@@ -5,6 +5,15 @@
 
 namespace plague_rats {
 
+/// Accumulated wall-clock seconds for each sub-phase of the stepper.
+struct StepperDiagnostics {
+    double living_rats_seconds     = 0.0;
+    double accessible_rats_seconds = 0.0;
+    double compute_rhs_seconds     = 0.0;
+    double state_update_seconds    = 0.0;
+    long   rhs_eval_count          = 0;   ///< #times eval_rhs_internal was called
+};
+
 /// Pre-allocated ODE stepper for a network of nodes.
 ///
 /// Eliminates per-step heap allocation by owning all scratch buffers.
@@ -48,6 +57,9 @@ public:
               float            dt,
               HaloExchangeFn   halo_fn = nullptr);
 
+    /// Accumulated timing for each sub-phase across all steps.
+    const StepperDiagnostics& diagnostics() const { return diagnostics_; }
+
     /// Capacity of the internal RHS scratch buffer (floats). Useful for verifying
     /// no reallocation occurs across steps (see test_stepper Slice 6.4).
     size_t scratch_rhs_capacity()        const { return rhs_.capacity(); }
@@ -82,6 +94,8 @@ private:
     // RK4-only scratch (empty for Euler)
     std::vector<float> state_temp_;       // [n_local * N_COMPS]
     std::vector<float> k_accum_;          // [n_local * N_COMPS]
+
+    StepperDiagnostics diagnostics_;
 };
 
 }  // namespace plague_rats

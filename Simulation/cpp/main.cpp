@@ -32,7 +32,7 @@ int main(int argc, char* argv[]) {
                   << graph.col_idx.size() << " edges\n";
 
         auto t_mark = std::chrono::high_resolution_clock::now();
-	std::cout << "Loading graph took " << std::chrono::duration<double>(t_mark - t_start).count() << " s";
+	std::cout << "Loading graph took " << std::chrono::duration<double>(t_mark - t_start).count() << " s\n";
 
         std::vector<float> state = plague_rats::load_initial_state_hdf5(
             cfg.initial_state_h5, graph.n_nodes);
@@ -62,12 +62,18 @@ int main(int argc, char* argv[]) {
         plague_rats::Stepper stepper(graph.n_nodes, 0, method);
 
         t_mark = std::chrono::high_resolution_clock::now();	
-	std::cout << "Full setup took " << std::chrono::duration<double>(t_mark - t_start).count() << " s";	
+	std::cout << "Full setup took " << std::chrono::duration<double>(t_mark - t_start).count() << " s\n";	
 
         const int n_steps = static_cast<int>(std::lround(cfg.t_end / cfg.dt));
+        double writer_seconds = 0.0;
         for (int step = 0; step <= n_steps; ++step) {
             const float t = step * cfg.dt;
-            writer.maybe_record(state.data(), t);
+            {
+                auto tw0 = std::chrono::high_resolution_clock::now();
+                writer.maybe_record(state.data(), t);
+                writer_seconds += std::chrono::duration<double>(
+                    std::chrono::high_resolution_clock::now() - tw0).count();
+            }
             if (step < n_steps)
                 stepper.step(
                     state.data(),
@@ -81,14 +87,38 @@ int main(int argc, char* argv[]) {
                 std::cout << "  t=" << t << " / " << cfg.t_end << "               \r" << std::flush;
         }
 
-	const auto t_finish = std::chrono::high_resolution_clock::now();	
-	std::cout << "Step loop took " << std::chrono::duration<double>(t_finish-t_mark).count()
-		  << " s,   = "
-		  << std::chrono::duration<double>(t_finish - t_mark).count()/(double)n_steps
-		  << " s / step";
+	const auto t_finish = std::chrono::high_resolution_clock::now();
+        const double loop_seconds = std::chrono::duration<double>(t_finish - t_mark).count();
+	std::cout << "Step loop took " << loop_seconds
+		  << " s,   = " << loop_seconds / (double)n_steps << " s / step\n";
 	std::cout << "Full simulation took "
 		  << std::chrono::duration<double>(t_finish - t_start).count()
-		  << " s";
+		  << " s\n";
+
+        // ── Diagnostics breakdown ─────────────────────────────────────────────
+        const auto& diag = stepper.diagnostics();
+        const double stepper_seconds = diag.living_rats_seconds
+                                     + diag.accessible_rats_seconds
+                                     + diag.compute_rhs_seconds
+                                     + diag.state_update_seconds;
+        const double total_accounted = stepper_seconds + writer_seconds;
+        auto pct = [&](double s) { return 100.0 * s / total_accounted; };
+        std::cout << "\n=== Stepper diagnostics ("
+                  << n_steps << " steps, "
+                  << (cfg.integrator) << ", "
+                  << diag.rhs_eval_count << " RHS evals) ===\n";
+        std::cout << "  compute_living_rats     : " << diag.living_rats_seconds
+                  << " s  (" << pct(diag.living_rats_seconds) << "%)\n";
+        std::cout << "  compute_accessible_rats : " << diag.accessible_rats_seconds
+                  << " s  (" << pct(diag.accessible_rats_seconds) << "%)\n";
+        std::cout << "  compute_rhs             : " << diag.compute_rhs_seconds
+                  << " s  (" << pct(diag.compute_rhs_seconds) << "%)\n";
+        std::cout << "  state_updates           : " << diag.state_update_seconds
+                  << " s  (" << pct(diag.state_update_seconds) << "%)\n";
+        std::cout << "  writer.maybe_record     : " << writer_seconds
+                  << " s  (" << pct(writer_seconds) << "%)\n";
+        std::cout << "  ─────────────────────────────────────────────────────\n";
+        std::cout << "  total accounted         : " << total_accounted << " s\n";
 	
         writer.flush();
         std::cout << "\nDone. " << writer.snapshots_recorded()
