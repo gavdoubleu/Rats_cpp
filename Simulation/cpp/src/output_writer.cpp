@@ -46,8 +46,8 @@ SnapshotWriter::SnapshotWriter(
     if (!file_)
         throw std::runtime_error("Cannot open output file: " + bin_path_);
 
-    const long file_bytes = static_cast<long>(n_total_snapshots_)
-                          * n_nodes_ * n_output_comps_ * sizeof(float);
+    const off_t file_bytes = static_cast<off_t>(n_total_snapshots_)
+                           * n_nodes_ * n_output_comps_ * sizeof(float);
     if (file_bytes > 0) {
         if (ftruncate(fileno(file_), file_bytes) != 0)
             throw std::runtime_error("ftruncate failed for: " + bin_path_);

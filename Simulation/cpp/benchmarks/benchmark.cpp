@@ -3,16 +3,20 @@
 /// Usage:
 ///   benchmark <config.yaml> [--steps N] [--warmup W]
 ///
-/// Loads graph + initial state from config paths, runs W warmup steps
-/// (excluded from timing), then N timed steps, and reports:
+/// By default runs the full simulation (all round(t_end/dt) steps) and reports
+/// the actual measured wall time. Pass --steps N to run only N steps and
+/// extrapolate instead (useful for quick profiling at large node counts).
+///
+/// Reports:
 ///   - wall-clock time per step
 ///   - million node-compartment updates per second
-///   - projected time for a full 365-day run at the configured dt
+///   - actual or projected time for a full t_end-day run
 #include "plague_rats/state_io.h"
 #include "plague_rats/network.h"
 #include "plague_rats/ode.h"
 #include "plague_rats/ic_generator.h"
 #include <chrono>
+#include <cmath>
 #include <cstdlib>
 #include <iostream>
 #include <string>
@@ -23,8 +27,8 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    int n_timed_steps = 10;
-    int n_warmup      = 2;
+    int  n_timed_steps  = -1;  // -1 = full simulation (round(t_end/dt) steps)
+    int  n_warmup       = 2;
 
     for (int i = 2; i < argc - 1; ++i) {
         const std::string flag = argv[i];
@@ -35,6 +39,11 @@ int main(int argc, char* argv[]) {
 
     try {
         plague_rats::SimConfig cfg = plague_rats::load_sim_config(argv[1]);
+
+        // Resolve full-run step count from config
+        const int n_steps_full = static_cast<int>(std::lround(cfg.t_end / cfg.dt));
+        const bool is_full_run = (n_timed_steps < 0);
+        if (is_full_run) n_timed_steps = n_steps_full;
 
         std::cout << "Loading graph: " << cfg.graph_h5 << "\n";
         const plague_rats::GraphData graph = plague_rats::load_graph_from_hdf5(cfg.graph_h5);
@@ -71,7 +80,12 @@ int main(int argc, char* argv[]) {
         }
 
         // Timed run
-        std::cout << "Timing " << n_timed_steps << " steps...\n";
+        if (is_full_run)
+            std::cout << "Running full simulation (" << n_timed_steps << " steps, t_end="
+                      << cfg.t_end << " days)...\n";
+        else
+            std::cout << "Timing " << n_timed_steps << " steps (extrapolation mode)...\n";
+
         const auto t_start = std::chrono::high_resolution_clock::now();
         for (int s = 0; s < n_timed_steps; ++s)
             plague_rats::euler_step(state.data(),
@@ -81,25 +95,29 @@ int main(int argc, char* argv[]) {
                                     cfg.params,
                                     static_cast<float>(s + n_warmup) * cfg.dt,
                                     cfg.dt);
-        const auto t_end = std::chrono::high_resolution_clock::now();
+        const auto t_end_clock = std::chrono::high_resolution_clock::now();
 
-        const double elapsed_s = std::chrono::duration<double>(t_end - t_start).count();
-        const double ms_per_step  = elapsed_s / n_timed_steps * 1e3;
-        const double mnc_per_sec  = static_cast<double>(n_timed_steps)
-                                  * graph.n_nodes * plague_rats::N_COMPS
-                                  / elapsed_s / 1e6;
+        const double elapsed_s   = std::chrono::duration<double>(t_end_clock - t_start).count();
+        const double ms_per_step = elapsed_s / n_timed_steps * 1e3;
+        const double mnc_per_sec = static_cast<double>(n_timed_steps)
+                                 * graph.n_nodes * plague_rats::N_COMPS
+                                 / elapsed_s / 1e6;
 
-        const int steps_per_year = static_cast<int>(365.0 / cfg.dt);
-        const double proj_min    = ms_per_step * steps_per_year / 60e3;
+        // For full run: sim_min is the actual measured time.
+        // For step-limited: sim_min is extrapolated from the sampled per-step time.
+        const double sim_min = ms_per_step * n_steps_full / 60e3;
 
         std::cout << "\n── Results ──────────────────────────────────────────\n";
-        std::cout << "  Steps timed          : " << n_timed_steps       << "\n";
-        std::cout << "  Total elapsed        : " << elapsed_s    << " s\n";
-        std::cout << "  Per step             : " << ms_per_step  << " ms\n";
-        std::cout << "  Throughput           : " << mnc_per_sec  << " M node-comps/s\n";
-        std::cout << "  dt                   : " << cfg.dt       << " days\n";
-        std::cout << "  Steps/year           : " << steps_per_year       << "\n";
-        std::cout << "  Projected 365-day run: " << proj_min     << " min\n";
+        std::cout << "  Steps timed          : " << n_timed_steps << "\n";
+        std::cout << "  Total elapsed        : " << elapsed_s     << " s\n";
+        std::cout << "  Per step             : " << ms_per_step   << " ms\n";
+        std::cout << "  Throughput           : " << mnc_per_sec   << " M node-comps/s\n";
+        std::cout << "  dt                   : " << cfg.dt        << " days\n";
+        std::cout << "  Steps/sim            : " << n_steps_full  << "\n";
+        if (is_full_run)
+            std::cout << "  Total sim time       : " << sim_min  << " min\n";
+        else
+            std::cout << "  Projected 365-day run: " << sim_min  << " min\n";
         std::cout << "─────────────────────────────────────────────────────\n";
 
     } catch (const std::exception& e) {

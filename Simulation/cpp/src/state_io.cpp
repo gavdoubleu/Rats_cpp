@@ -24,6 +24,8 @@ int compartment_index_from_name(const std::string& name) {
     if (it != fixed.end()) return it->second;
 
     // Juvenile sub-stages: "J0".."J<N_JUV-1>"
+    // Note: stoi parses the full suffix, so "J10" would parse correctly,
+    // but is rejected by the bounds check when N_JUV < 10.
     if (name.size() >= 2 && name[0] == 'J' && std::isdigit(name[1])) {
         const int idx = std::stoi(name.substr(1));
         if (idx >= 0 && idx < N_JUV) return J_STAGE_0 + idx;
@@ -47,20 +49,12 @@ SimConfig load_sim_config(const std::string& yaml_path) {
     YAML::Node root = YAML::LoadFile(yaml_path);
     SimConfig cfg;
 
-    // model
-    if (root["model"]) {
-        const auto& m = root["model"];
-        cfg.n_juvenile_stages = m["n_juvenile_stages"] ? m["n_juvenile_stages"].as<int>() : N_JUV;
-        cfg.n_larval_stages   = m["n_larval_stages"]   ? m["n_larval_stages"].as<int>()   : N_LARV;
-        if (cfg.n_juvenile_stages != N_JUV || cfg.n_larval_stages != N_LARV)
-            throw std::runtime_error("YAML n_juvenile_stages/n_larval_stages do not match compiled N_JUV/N_LARV");
-    }
-
     // simulation
     if (root["simulation"]) {
         const auto& s = root["simulation"];
         cfg.t_end = get_float(s, "t_end", cfg.t_end);
         cfg.dt    = get_float(s, "dt",    cfg.dt);
+        if (s["integrator"]) cfg.integrator = s["integrator"].as<std::string>();
     }
 
     // input paths

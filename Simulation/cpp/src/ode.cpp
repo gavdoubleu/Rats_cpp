@@ -15,18 +15,7 @@ static inline float seasonal_multiplier(float base, float amplitude, float phase
     return base * (1.0f + amplitude * std::sin(TWO_PI_OVER_365 * (t - phase)));
 }
 
-// ── Effective seasonal params for this time step ─────────────────────────────
-struct SeasonalRates {
-    float rat_birth_rate;
-    float flea_birth_rate;
-    float larval_competition_rate;
-    float rat_natural_death_rate;
-    float free_flea_death_rate;
-    float infectious_flea_death_rate;
-    float larval_death_rate;
-};
-
-static SeasonalRates compute_seasonal_rates(const OdeParams& p, float t) {
+SeasonalRates compute_seasonal_rates(const OdeParams& p, float t) {
     return {
         seasonal_multiplier(p.rat_birth_rate,          p.rat_birth_seasonality_amplitude,             p.rat_birth_seasonality_phase,             t),
         seasonal_multiplier(p.flea_birth_rate,         p.flea_birth_seasonality_amplitude,            p.flea_birth_seasonality_phase,            t),
@@ -39,6 +28,16 @@ static SeasonalRates compute_seasonal_rates(const OdeParams& p, float t) {
 }
 
 // ── Network pre-computation ───────────────────────────────────────────────────
+
+void compute_living_rats(const float* state, int n_nodes, float* living_rats_out) {
+    #pragma omp parallel for schedule(static)
+    for (int n = 0; n < n_nodes; ++n) {
+        const float* ns = &state[n * N_COMPS];
+        float jt = 0.0f;
+        for (int i = 0; i < N_JUV; ++i) jt += ns[J_STAGE_0 + i];
+        living_rats_out[n] = ns[RS] + ns[RI] + ns[RR] + jt;
+    }
+}
 
 void compute_accessible_rats(
         const float* living_rats_per_node,
@@ -84,17 +83,16 @@ void compute_attachment_flux(
 // ── Per-node ODE ──────────────────────────────────────────────────────────────
 
 void compute_node_rhs(
-        const float*     ns,   // node_state[N_COMPS]
-        const OdeParams& p,
-        float            attach_s,
-        float            attach_e,
-        float            attach_i,
-        float            accessible_rats_n,
-        float            t,
-        float*           d)    // node_rhs[N_COMPS]
+        const float*         ns,   // node_state[N_COMPS]
+        const OdeParams&     p,
+        float                attach_s,
+        float                attach_e,
+        float                attach_i,
+        float                accessible_rats_n,
+        const SeasonalRates& sr,
+        float*               d)    // node_rhs[N_COMPS]
 {
     constexpr float near_zero = 1e-12f;
-    const SeasonalRates sr = compute_seasonal_rates(p, t);
 
     // ── Aggregate counts ─────────────────────────────────────────────────────
     float J_total = 0.0f;
@@ -279,6 +277,7 @@ void compute_node_rhs(
 
 // ── Full network RHS ──────────────────────────────────────────────────────────
 
+// Phase 2 inner loop — requires pre-computed accessible_rats, no heap alloc.
 void compute_rhs(
         const float*     state,
         const int*       row_ptr,
@@ -286,32 +285,18 @@ void compute_rhs(
         int              n_nodes,
         const OdeParams& params,
         float            t,
+        const float*     accessible_rats,
         float*           rhs_out)
 {
-    // Phase 1: compute living_rats and accessible_rats for all nodes
-    std::vector<float> living_rats(n_nodes);
+    const SeasonalRates sr = compute_seasonal_rates(params, t);
+
     #pragma omp parallel for schedule(static)
     for (int n = 0; n < n_nodes; ++n) {
-        const float* ns = &state[n * N_COMPS];
-        float jt = 0.0f;
-        for (int i = 0; i < N_JUV; ++i) jt += ns[J_STAGE_0 + i];
-        living_rats[n] = ns[RS] + ns[RI] + ns[RR] + jt;
-    }
-
-    std::vector<float> accessible_rats(n_nodes);
-    compute_accessible_rats(living_rats.data(), row_ptr, col_idx, n_nodes,
-                            params.modifier_cross_node, accessible_rats.data());
-
-    // Phase 2: compute attach_flux and node RHS in parallel
-    // attach_flux_{s,e,i} computed on-the-fly per node inside the loop
-    #pragma omp parallel for schedule(static)
-    for (int n = 0; n < n_nodes; ++n) {
-        const float* ns = &state[n * N_COMPS];
-        const float  R_A = accessible_rats[n];
-        const float  R_h = params.flea_attachment_half_saturation;
-        const float  mod = params.modifier_cross_node;
-
-        const float denom_n = R_A + R_h;
+        const float* ns    = &state[n * N_COMPS];
+        const float  R_A   = accessible_rats[n];
+        const float  R_h   = params.flea_attachment_half_saturation;
+        const float  mod   = params.modifier_cross_node;
+        const float  denom_n = R_A + R_h;
 
         auto attach_flux_for = [&](int flea_idx) -> float {
             float flux = ns[flea_idx] / denom_n;
@@ -327,8 +312,29 @@ void compute_rhs(
                          attach_flux_for(FS),
                          attach_flux_for(FE),
                          attach_flux_for(FI),
-                         R_A, t, &rhs_out[n * N_COMPS]);
+                         R_A, sr, &rhs_out[n * N_COMPS]);
     }
+}
+
+// Convenience wrapper: allocates living_rats and accessible_rats internally.
+void compute_rhs(
+        const float*     state,
+        const int*       row_ptr,
+        const int*       col_idx,
+        int              n_nodes,
+        const OdeParams& params,
+        float            t,
+        float*           rhs_out)
+{
+    std::vector<float> living_rats(n_nodes);
+    compute_living_rats(state, n_nodes, living_rats.data());
+
+    std::vector<float> accessible_rats(n_nodes);
+    compute_accessible_rats(living_rats.data(), row_ptr, col_idx, n_nodes,
+                            params.modifier_cross_node, accessible_rats.data());
+
+    compute_rhs(state, row_ptr, col_idx, n_nodes, params, t,
+                accessible_rats.data(), rhs_out);
 }
 
 // ── Euler step ────────────────────────────────────────────────────────────────

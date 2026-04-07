@@ -3,26 +3,13 @@
 #include "plague_rats/ode.h"
 #include "plague_rats/compartments.h"
 #include "plague_rats/ode_params.h"
+#include "test_helpers.h"
+#include "regression_baseline.h"
 #include <cstring>
 #include <cmath>
 #include <numeric>
 
 using namespace plague_rats;
-
-// ── Helpers ──────────────────────────────────────────────────────────────────
-
-static OdeParams no_seasonality_params() {
-    OdeParams p;
-    // All seasonality amplitudes = 0, so seasonal multipliers = 1 always
-    p.rat_birth_seasonality_amplitude             = 0.0f;
-    p.flea_birth_seasonality_amplitude            = 0.0f;
-    p.larval_competition_seasonality_amplitude    = 0.0f;
-    p.rat_natural_death_seasonality_amplitude     = 0.0f;
-    p.free_flea_death_seasonality_amplitude       = 0.0f;
-    p.infectious_flea_death_seasonality_amplitude = 0.0f;
-    p.larval_death_seasonality_amplitude          = 0.0f;
-    return p;
-}
 
 // Full node state used in all single-node regression tests.
 // Matches the Python-generated baseline (all seasonality amplitudes = 0, t=0).
@@ -69,7 +56,7 @@ TEST_CASE("Slice 1.1: dRS sign and magnitude with no fleas and no infected rats"
     const float living = 20.0f + N_JUV * 1.0f;
     const float denom  = living + p.flea_attachment_half_saturation;
 
-    compute_node_rhs(state, p, 0.0f, 0.0f, 0.0f, living, 0.0f, rhs);
+    compute_node_rhs(state, p, 0.0f, 0.0f, 0.0f, living, compute_seasonal_rates(p, 0.0f), rhs);
 
     const float stage_rate  = N_JUV * p.rat_maturation_rate;
     const float expected_dRS = -p.rat_natural_death_rate * 20.0f
@@ -91,7 +78,7 @@ TEST_CASE("Slice 1.1: dRS + dRI + dRR accounts only for adult rat natural death"
     OdeParams p = no_seasonality_params();
     float rhs[N_COMPS] = {};
     const float living = 23.0f + N_JUV * 1.0f;
-    compute_node_rhs(state, p, 0.0f, 0.0f, 0.0f, living, 0.0f, rhs);
+    compute_node_rhs(state, p, 0.0f, 0.0f, 0.0f, living, compute_seasonal_rates(p, 0.0f), rhs);
 
     const float stage_rate        = N_JUV * p.rat_maturation_rate;
     const float maturation_inflow = stage_rate * state[J_STAGE_0 + N_JUV - 1];
@@ -114,19 +101,17 @@ TEST_CASE("Slice 1.2: Juvenile chain - inflow enters only stage 0") {
     OdeParams p = no_seasonality_params();
     float rhs[N_COMPS] = {};
     const float living = 25.0f + N_JUV * 2.0f;
-    compute_node_rhs(state, p, 0.0f, 0.0f, 0.0f, living, 0.0f, rhs);
+    compute_node_rhs(state, p, 0.0f, 0.0f, 0.0f, living, compute_seasonal_rates(p, 0.0f), rhs);
 
     // Stage 0 gets birth flux; stage 1+ only get outflow from previous stage.
-    // So dJ[1] - dJ[0] = stage_rate*J[0] - (stage_rate+d_nat)*J[1]
-    //                   - [birth_flux - (stage_rate+d_nat)*J[0]]
-    //                   = stage_rate*J[0] + (stage_rate+d_nat)*J[0] - (stage_rate+d_nat)*J[1] - birth_flux
-    // Simpler check: dJ[0] > dJ[1] when birth_flux > 0 (stage 0 gets extra inflow)
+    // This check only applies when N_JUV >= 2.
     const float stage_rate = N_JUV * p.rat_maturation_rate;
     const float d_nat = p.rat_natural_death_rate;
-    // Expected dJ[1]: inflow = stage_rate*J[0] - (stage_rate+d_nat)*J[1]
-    const float expected_dJ1 = stage_rate * state[J_STAGE_0 + 0]
-                               - (stage_rate + d_nat) * state[J_STAGE_0 + 1];
-    CHECK(rhs[J_STAGE_0 + 1] == doctest::Approx(expected_dJ1).epsilon(1e-5f));
+    if (N_JUV >= 2) {
+        const float expected_dJ1 = stage_rate * state[J_STAGE_0 + 0]
+                                   - (stage_rate + d_nat) * state[J_STAGE_0 + 1];
+        CHECK(rhs[J_STAGE_0 + 1] == doctest::Approx(expected_dJ1).epsilon(1e-5f));
+    }
 }
 
 TEST_CASE("Slice 1.2: Last juvenile stage drains into RS") {
@@ -138,14 +123,16 @@ TEST_CASE("Slice 1.2: Last juvenile stage drains into RS") {
     OdeParams p = no_seasonality_params();
     float rhs[N_COMPS] = {};
     const float living = 20.0f + N_JUV * 1.0f;
-    compute_node_rhs(state, p, 0.0f, 0.0f, 0.0f, living, 0.0f, rhs);
+    compute_node_rhs(state, p, 0.0f, 0.0f, 0.0f, living, compute_seasonal_rates(p, 0.0f), rhs);
 
     const float stage_rate = N_JUV * p.rat_maturation_rate;
-    // dJ[last] should be: stage_rate*J[last-1] - (stage_rate+d_nat)*J[last]
-    const float expected_dJ_last = stage_rate * state[J_STAGE_0 + N_JUV - 2]
-                                   - (stage_rate + p.rat_natural_death_rate) * state[J_STAGE_0 + N_JUV - 1];
-    CHECK(rhs[J_STAGE_0 + N_JUV - 1] == doctest::Approx(expected_dJ_last).epsilon(1e-5f));
-    // And dRS includes the maturation inflow
+    // dJ[last]: inflow is stage_rate*J[last-1] for N_JUV>1, birth_flux for N_JUV==1
+    if (N_JUV >= 2) {
+        const float expected_dJ_last = stage_rate * state[J_STAGE_0 + N_JUV - 2]
+                                       - (stage_rate + p.rat_natural_death_rate) * state[J_STAGE_0 + N_JUV - 1];
+        CHECK(rhs[J_STAGE_0 + N_JUV - 1] == doctest::Approx(expected_dJ_last).epsilon(1e-5f));
+    }
+    // dRS always includes + stage_rate * J[last] (valid for any N_JUV)
     const float dRS_with_maturation = -p.rat_natural_death_rate * 20.0f + stage_rate * state[J_STAGE_0 + N_JUV - 1];
     CHECK(rhs[RS] == doctest::Approx(dRS_with_maturation).epsilon(1e-5f));
 }
@@ -163,7 +150,7 @@ TEST_CASE("Slice 1.3: dh_SS - attachment increases burden, detachment decreases 
     const float living = 20.0f;
     const float attach_s = 5.0f / (living + p.flea_attachment_half_saturation);
 
-    compute_node_rhs(state, p, attach_s, 0.0f, 0.0f, living, 0.0f, rhs);
+    compute_node_rhs(state, p, attach_s, 0.0f, 0.0f, living, compute_seasonal_rates(p, 0.0f), rhs);
 
     // rho_eff_s = detach + ir*(hSS+hES+hIS)
     const float rho_eff_s = p.flea_detachment_rate
@@ -183,7 +170,7 @@ TEST_CASE("Slice 1.3: dh_IS progression term") {
     OdeParams p = no_seasonality_params();
     float rhs[N_COMPS] = {};
     const float living = 20.0f;
-    compute_node_rhs(state, p, 0.0f, 0.0f, 0.0f, living, 0.0f, rhs);
+    compute_node_rhs(state, p, 0.0f, 0.0f, 0.0f, living, compute_seasonal_rates(p, 0.0f), rhs);
 
     // rho_eff_s = detach_rate (no immune: hSS=hES=hIS=0 except hES=2, hIS=0.1)
     const float rho_eff_s = p.flea_detachment_rate
@@ -221,7 +208,7 @@ TEST_CASE("Slice 1.4: Free flea + hosted flea total conserved when birth/death b
     float rhs[N_COMPS] = {};
     const float living = 20.0f;
     const float attach_s = state[FS] / (living + p.flea_attachment_half_saturation);
-    compute_node_rhs(state, p, attach_s, 0.0f, 0.0f, living, 0.0f, rhs);
+    compute_node_rhs(state, p, attach_s, 0.0f, 0.0f, living, compute_seasonal_rates(p, 0.0f), rhs);
 
     // d(total_S_fleas)/dt = d(hSS * RS)/dt + dFS/dt
     // d(hSS*RS)/dt ≈ dh_SS*RS + hSS*dRS
@@ -244,7 +231,7 @@ TEST_CASE("Slice 1.5: Larval stage 0 receives flea birth flux, stage 1+ do not d
     OdeParams p = no_seasonality_params();
     float rhs[N_COMPS] = {};
     const float living = 20.0f;
-    compute_node_rhs(state, p, 0.0f, 0.0f, 0.0f, living, 0.0f, rhs);
+    compute_node_rhs(state, p, 0.0f, 0.0f, 0.0f, living, compute_seasonal_rates(p, 0.0f), rhs);
 
     const float stage_rate    = N_LARV * p.larval_maturation_rate;
     const float L_total       = N_LARV * 1.0f;
@@ -254,10 +241,12 @@ TEST_CASE("Slice 1.5: Larval stage 0 receives flea birth flux, stage 1+ do not d
     const float hosted_total  = state[hSS] * state[RS]; // 60.0 hosted fleas
     const float birth_flux    = p.flea_birth_rate * hosted_total;
 
-    // L[1]: inflow = stage_rate * L[0], not birth_flux
-    const float expected_dL1 = stage_rate * state[L_STAGE_0 + 0]
-                               - (stage_rate + d_eff) * state[L_STAGE_0 + 1];
-    CHECK(rhs[L_STAGE_0 + 1] == doctest::Approx(expected_dL1).epsilon(1e-4f));
+    // L[1]: inflow = stage_rate*L[0], not birth_flux — only meaningful when N_LARV >= 2
+    if (N_LARV >= 2) {
+        const float expected_dL1 = stage_rate * state[L_STAGE_0 + 0]
+                                   - (stage_rate + d_eff) * state[L_STAGE_0 + 1];
+        CHECK(rhs[L_STAGE_0 + 1] == doctest::Approx(expected_dL1).epsilon(1e-4f));
+    }
 
     // L[0]: inflow = birth_flux
     const float expected_dL0 = birth_flux - (stage_rate + d_eff) * state[L_STAGE_0 + 0];
@@ -270,34 +259,7 @@ TEST_CASE("Slice 1.5: Larval stage 0 receives flea birth flux, stage 1+ do not d
 TEST_CASE("Slice 1.6: Full node RHS matches Python dydt_node to 1e-4 relative tolerance") {
     // Expected values generated by Python ode.py with all seasonality amplitudes=0, t=0.
     // See scripts/gen_regression_baseline.py
-    static const float expected[N_COMPS] = {
-        -2.63263000f,  // RS
-        +2.66600000f,  // RI
-        +0.01563000f,  // RR
-        -6.10473392f,  // hSS
-        -1.14008363f,  // hES
-        -0.26241798f,  // hIS
-        -6.98354967f,  // hSI
-        -0.23450993f,  // hEI
-        +0.09746887f,  // hII
-        -4.99754967f,  // hSR
-        -0.65990993f,  // hER
-        -0.09113113f,  // hIR
-       +159.88244040f, // FS
-        +23.94128808f, // FE
-         +8.22180265f, // FI
-        -0.04620000f,  // J0
-        -0.06300000f,  // J1
-        -0.06300000f,  // J2
-        -0.06300000f,  // J3
-        -4.06314967f,  // hSJ
-        -0.44306993f,  // hEJ
-        -0.01022113f,  // hIJ
-       +46.72758621f,  // L0
-        -0.67241379f,  // L1
-        -0.67241379f,  // L2
-        -0.67241379f,  // L3
-    };
+    const float* expected = REGRESSION_NODE_RHS;
 
     float state[N_COMPS];
     fill_regression_state(state);
@@ -310,9 +272,41 @@ TEST_CASE("Slice 1.6: Full node RHS matches Python dydt_node to 1e-4 relative to
                      regression_attach_flux_e(),
                      regression_attach_flux_i(),
                      REGRESSION_LIVING_RATS,
-                     0.0f, rhs);
+                     compute_seasonal_rates(p, 0.0f), rhs);
 
     const float abs_threshold = 1e-3f;  // for near-zero values
+    for (int i = 0; i < N_COMPS; ++i) {
+        const float abs_expected = std::fabs(expected[i]);
+        if (abs_expected < abs_threshold) {
+            CHECK(std::fabs(rhs[i] - expected[i]) < abs_threshold);
+        } else {
+            CHECK(rhs[i] == doctest::Approx(expected[i]).epsilon(1e-4f));
+        }
+    }
+}
+
+// ── Slice 1.7: SeasonalRates hoisted — same results via explicit SeasonalRates ─
+
+TEST_CASE("Slice 1.7: compute_node_rhs with pre-hoisted SeasonalRates matches Slice 1.6") {
+    // Verifies that calling compute_seasonal_rates once and passing SeasonalRates
+    // produces identical output to passing t directly.
+    const float* expected = REGRESSION_NODE_RHS;
+
+    float state[N_COMPS];
+    fill_regression_state(state);
+
+    OdeParams p = no_seasonality_params();
+    float rhs[N_COMPS] = {};
+
+    const SeasonalRates sr = compute_seasonal_rates(p, 0.0f);
+    compute_node_rhs(state, p,
+                     regression_attach_flux_s(),
+                     regression_attach_flux_e(),
+                     regression_attach_flux_i(),
+                     REGRESSION_LIVING_RATS,
+                     sr, rhs);
+
+    const float abs_threshold = 1e-3f;
     for (int i = 0; i < N_COMPS; ++i) {
         const float abs_expected = std::fabs(expected[i]);
         if (abs_expected < abs_threshold) {

@@ -87,9 +87,6 @@ TEST_CASE("Slice 3.1: load_sim_config round-trips all ODE params from YAML") {
 
     CHECK(cfg.dt    == doctest::Approx(0.5f).epsilon(1e-6f));
     CHECK(cfg.t_end == doctest::Approx(365.0f).epsilon(1e-6f));
-    CHECK(cfg.n_juvenile_stages == N_JUV);
-    CHECK(cfg.n_larval_stages   == N_LARV);
-
     CHECK(cfg.params.flea_bite_transmission_rate     == doctest::Approx(0.70f).epsilon(1e-6f));
     CHECK(cfg.params.flea_exposure_rate              == doctest::Approx(0.30f).epsilon(1e-6f));
     CHECK(cfg.params.rat_death_rate                  == doctest::Approx(0.99f).epsilon(1e-6f));

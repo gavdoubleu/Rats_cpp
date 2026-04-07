@@ -8,13 +8,10 @@ namespace plague_rats {
 
 // ── Simulation configuration loaded from YAML ─────────────────────────────────
 struct SimConfig {
-    // model
-    int   n_juvenile_stages = N_JUV;
-    int   n_larval_stages   = N_LARV;
-
     // simulation
-    float t_end = 365.0f;
-    float dt    = 0.5f;
+    float       t_end      = 365.0f;
+    float       dt         = 0.5f;
+    std::string integrator = "euler";  // "euler" or "rk4"
 
     // input paths
     std::string graph_h5;

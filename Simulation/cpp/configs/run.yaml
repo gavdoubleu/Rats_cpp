@@ -1,9 +1,6 @@
 input:
   graph_h5: /home/gavin/Documents/MAY2/june_zero/rat_ode_medieval.h5
   initial_state_h5: /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/configs/initial_state.h5
-model:
-  n_juvenile_stages: 4
-  n_larval_stages: 4
 ode_params:
   flea_attachment_half_saturation: 8.75
   flea_attachment_rate: 0.5
@@ -55,5 +52,5 @@ output:
   output_file: state.bin
   snapshot_interval_days: 1.0
 simulation:
-  dt: 0.5
+  dt: 0.1
   t_end: 365.0

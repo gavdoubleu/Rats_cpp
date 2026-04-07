@@ -4,8 +4,33 @@
 
 namespace plague_rats {
 
+// ── Seasonal rates pre-computed once per timestep ─────────────────────────────
+struct SeasonalRates {
+    float rat_birth_rate;
+    float flea_birth_rate;
+    float larval_competition_rate;
+    float rat_natural_death_rate;
+    float free_flea_death_rate;
+    float infectious_flea_death_rate;
+    float larval_death_rate;
+};
+
+/// Compute seasonal multipliers for all rates at time t.
+/// Returns a SeasonalRates struct for use in compute_node_rhs.
+SeasonalRates compute_seasonal_rates(const OdeParams& params, float t);
+
+/// Compute total living rats per node: RS[n] + RI[n] + RR[n] + sum(J[n]).
+/// Extracted so Stepper can call this before the MPI halo exchange.
+void compute_living_rats(
+    const float* state,            // [n_nodes * N_COMPS]
+    int          n_nodes,
+    float*       living_rats_out   // [n_nodes]
+);
+
 /// Compute accessible rats at each node: R_A[n] = R_L[n] + modifier * sum_{m in N(n)} R_L[m]
-/// living_rats_per_node must be precomputed (length n_nodes).
+/// living_rats_per_node must be precomputed (length n_local_nodes).
+/// For MPI: col_idx may reference ghost node indices [n_local, n_local+n_ghost);
+/// those entries in living_rats_per_node must be pre-filled by the halo exchange.
 void compute_accessible_rats(
     const float* living_rats_per_node,
     const int*   row_ptr,
@@ -31,18 +56,21 @@ void compute_attachment_flux(
 
 /// Compute RHS for a single node.
 /// attach_flux_{s,e,i} and accessible_rats_n are precomputed network quantities.
+/// sr must be pre-computed via compute_seasonal_rates(params, t) — hoisted outside
+/// the node loop so trig evaluations happen once per timestep, not once per node.
 void compute_node_rhs(
-    const float*     node_state,       // [N_COMPS]
-    const OdeParams& params,
-    float            attach_flux_s,
-    float            attach_flux_e,
-    float            attach_flux_i,
-    float            accessible_rats_n,
-    float            t,
-    float*           node_rhs          // [N_COMPS], output
+    const float*        node_state,       // [N_COMPS]
+    const OdeParams&    params,
+    float               attach_flux_s,
+    float               attach_flux_e,
+    float               attach_flux_i,
+    float               accessible_rats_n,
+    const SeasonalRates& sr,
+    float*              node_rhs          // [N_COMPS], output
 );
 
 /// Compute RHS for all nodes (OpenMP parallel, two-phase).
+/// Allocates living_rats and accessible_rats internally — convenient but allocates each call.
 void compute_rhs(
     const float*     state,            // [n_nodes * N_COMPS]
     const int*       row_ptr,
@@ -50,6 +78,19 @@ void compute_rhs(
     int              n_nodes,
     const OdeParams& params,
     float            t,
+    float*           rhs_out           // [n_nodes * N_COMPS]
+);
+
+/// Compute RHS given pre-computed accessible_rats — no heap allocation.
+/// Use from Stepper to avoid per-step allocations.
+void compute_rhs(
+    const float*     state,            // [n_nodes * N_COMPS]
+    const int*       row_ptr,
+    const int*       col_idx,
+    int              n_nodes,
+    const OdeParams& params,
+    float            t,
+    const float*     accessible_rats,  // [n_nodes], pre-computed
     float*           rhs_out           // [n_nodes * N_COMPS]
 );
 

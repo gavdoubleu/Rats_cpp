@@ -1,27 +1,38 @@
 #include "plague_rats/state_io.h"
 #include "plague_rats/network.h"
 #include "plague_rats/ode.h"
+#include "plague_rats/stepper.h"
 #include "plague_rats/output_writer.h"
+#include <stdexcept>
 #include <cmath>
 #include <filesystem>
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <chrono>
 
 int main(int argc, char* argv[]) {
     if (argc != 2) {
         std::cerr << "Usage: plague_rats_cpp <config.yaml>\n";
         return 1;
     }
-
+    
+    clock_t before = clock();
+    
     try {
+      
         const plague_rats::SimConfig cfg = plague_rats::load_sim_config(argv[1]);
         std::cout << "Loaded config: t_end=" << cfg.t_end
                   << " dt=" << cfg.dt << "\n";
 
+	const auto t_start = std::chrono::high_resolution_clock::now();
+	
         const plague_rats::GraphData graph = plague_rats::load_graph_from_hdf5(cfg.graph_h5);
         std::cout << "Loaded graph: " << graph.n_nodes << " nodes, "
                   << graph.col_idx.size() << " edges\n";
+
+        auto t_mark = std::chrono::high_resolution_clock::now();
+	std::cout << "Loading graph took " << std::chrono::duration<double>(t_mark - t_start).count() << " s";
 
         std::vector<float> state = plague_rats::load_initial_state_hdf5(
             cfg.initial_state_h5, graph.n_nodes);
@@ -42,25 +53,46 @@ int main(int argc, char* argv[]) {
             cfg.t_end,
             cfg.dt);
 
+        plague_rats::Stepper::Method method = plague_rats::Stepper::Method::Euler;
+        if (cfg.integrator == "rk4")
+            method = plague_rats::Stepper::Method::RK4;
+        else if (cfg.integrator != "euler")
+            throw std::runtime_error("Unknown integrator: " + cfg.integrator);
+
+        plague_rats::Stepper stepper(graph.n_nodes, 0, method);
+
+        t_mark = std::chrono::high_resolution_clock::now();	
+	std::cout << "Full setup took " << std::chrono::duration<double>(t_mark - t_start).count() << " s";	
+
         const int n_steps = static_cast<int>(std::lround(cfg.t_end / cfg.dt));
         for (int step = 0; step <= n_steps; ++step) {
             const float t = step * cfg.dt;
             writer.maybe_record(state.data(), t);
             if (step < n_steps)
-                plague_rats::euler_step(
+                stepper.step(
                     state.data(),
                     graph.row_ptr.data(),
                     graph.col_idx.data(),
-                    graph.n_nodes,
                     cfg.params,
                     t,
                     cfg.dt);
 
             if (step % (n_steps / 10 + 1) == 0)
-                std::cout << "  t=" << t << " / " << cfg.t_end << "\r" << std::flush;
+                std::cout << "  t=" << t << " / " << cfg.t_end << "               \r" << std::flush;
         }
+
+	const auto t_finish = std::chrono::high_resolution_clock::now();	
+	std::cout << "Step loop took " << std::chrono::duration<double>(t_finish-t_mark).count()
+		  << " s,   = "
+		  << std::chrono::duration<double>(t_finish - t_mark).count()/(double)n_steps
+		  << " s / step";
+	std::cout << "Full simulation took "
+		  << std::chrono::duration<double>(t_finish - t_start).count()
+		  << " s";
+	
         writer.flush();
-        std::cout << "\nDone. " << writer.snapshots_recorded() << " snapshots written to "
+        std::cout << "\nDone. " << writer.snapshots_recorded()
+		  << " snapshots written to "
                   << bin_path << "\n";
 
     } catch (const std::exception& e) {

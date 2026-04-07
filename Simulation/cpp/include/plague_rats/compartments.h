@@ -3,13 +3,13 @@
 namespace plague_rats {
 
 // ── Erlang chain depths (edit here; rebuild to change) ───────────────────────
-constexpr int N_JUV  = 4;   // juvenile rat sub-stages
-constexpr int N_LARV = 4;   // flea larval sub-stages
+constexpr int N_JUV  = 1;   // juvenile rat sub-stages
+constexpr int N_LARV = 1;   // flea larval sub-stages
 
 // ── Total compartments per node ──────────────────────────────────────────────
 // Layout: RS RI RR | hSS hES hIS | hSI hEI hII | hSR hER hIR | FS FE FI
 //       | J[0..N_JUV-1] | hSJ hEJ hIJ | L[0..N_LARV-1]
-constexpr int N_COMPS = 15 + N_JUV + 3 + N_LARV;  // 26 for (4,4)
+constexpr int N_COMPS = 15 + N_JUV + 3 + N_LARV;  // 20 for (1,1)
 
 // ── Fixed compartment indices ─────────────────────────────────────────────────
 constexpr int RS  = 0;
@@ -34,9 +34,9 @@ constexpr int FI  = 14;
 
 // ── Dynamic block base indices ────────────────────────────────────────────────
 constexpr int J_STAGE_0 = 15;                       // J[i] = J_STAGE_0 + i
-constexpr int hSJ = J_STAGE_0 + N_JUV;             // 19
-constexpr int hEJ = J_STAGE_0 + N_JUV + 1;         // 20
-constexpr int hIJ = J_STAGE_0 + N_JUV + 2;         // 21
-constexpr int L_STAGE_0 = J_STAGE_0 + N_JUV + 3;  // L[i] = L_STAGE_0 + i  (22)
+constexpr int hSJ = J_STAGE_0 + N_JUV;             // 16
+constexpr int hEJ = J_STAGE_0 + N_JUV + 1;         // 17
+constexpr int hIJ = J_STAGE_0 + N_JUV + 2;         // 18
+constexpr int L_STAGE_0 = J_STAGE_0 + N_JUV + 3;  // L[i] = L_STAGE_0 + i  (19)
 
 }  // namespace plague_rats

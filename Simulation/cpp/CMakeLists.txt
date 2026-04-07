@@ -14,6 +14,7 @@ endif()
 find_package(HDF5 REQUIRED COMPONENTS CXX)
 find_package(yaml-cpp REQUIRED)
 find_package(OpenMP REQUIRED)
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 set(HDF5_INCLUDE_HINTS /usr/include/hdf5/serial /usr/include/hdf5/openmpi)
 if(HDF5_FOUND)
@@ -32,7 +33,8 @@ add_library(plague_rats STATIC
     src/network.cpp
     src/state_io.cpp
     src/output_writer.cpp
-    src/ic_generator.cpp)
+    src/ic_generator.cpp
+    src/stepper.cpp)
 
 target_include_directories(plague_rats PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -50,6 +52,21 @@ else()
 endif()
 
 # ---------------------------------------------------------------------------
+# Regression baseline: auto-regenerated whenever compartments.h changes
+# ---------------------------------------------------------------------------
+set(REGRESSION_BASELINE_H ${CMAKE_CURRENT_SOURCE_DIR}/tests/regression_baseline.h)
+set(COMPARTMENTS_H        ${CMAKE_CURRENT_SOURCE_DIR}/include/plague_rats/compartments.h)
+set(GEN_SCRIPT            ${CMAKE_CURRENT_SOURCE_DIR}/scripts/gen_regression_baseline.py)
+
+add_custom_command(
+    OUTPUT  ${REGRESSION_BASELINE_H}
+    COMMAND ${Python3_EXECUTABLE} ${GEN_SCRIPT} ${COMPARTMENTS_H} ${REGRESSION_BASELINE_H}
+    DEPENDS ${GEN_SCRIPT} ${COMPARTMENTS_H}
+    COMMENT "Generating regression baseline for current N_JUV/N_LARV"
+)
+add_custom_target(gen_regression_baseline DEPENDS ${REGRESSION_BASELINE_H})
+
+# ---------------------------------------------------------------------------
 # Test binary: test_ode (Phase 1 — single-node ODE correctness)
 # ---------------------------------------------------------------------------
 add_executable(test_ode
@@ -59,6 +76,7 @@ target_include_directories(test_ode PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/tests)
 
 target_link_libraries(test_ode PRIVATE plague_rats)
+add_dependencies(test_ode gen_regression_baseline)
 
 # ---------------------------------------------------------------------------
 # Test binary: test_network (Phase 2 — network / cross-node terms)
@@ -70,6 +88,7 @@ target_include_directories(test_network PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/tests)
 
 target_link_libraries(test_network PRIVATE plague_rats)
+add_dependencies(test_network gen_regression_baseline)
 
 # ---------------------------------------------------------------------------
 # Test binary: test_io (Phase 3 — YAML / HDF5 I/O + output writer)
@@ -122,6 +141,17 @@ target_link_libraries(test_ic_generator PRIVATE plague_rats)
 # ---------------------------------------------------------------------------
 add_executable(gen_initial_state tools/gen_initial_state.cpp)
 target_link_libraries(gen_initial_state PRIVATE plague_rats)
+
+# ---------------------------------------------------------------------------
+# Test binary: test_stepper (Phase 3 — Stepper class)
+# ---------------------------------------------------------------------------
+add_executable(test_stepper
+    tests/test_stepper.cpp)
+
+target_include_directories(test_stepper PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+
+target_link_libraries(test_stepper PRIVATE plague_rats)
 
 # ---------------------------------------------------------------------------
 # Benchmark: benchmark

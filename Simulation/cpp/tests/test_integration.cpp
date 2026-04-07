@@ -6,6 +6,7 @@
 #include "plague_rats/state_io.h"
 #include "plague_rats/output_writer.h"
 #include "plague_rats/compartments.h"
+#include "test_helpers.h"
 #include <cmath>
 #include <cstring>
 #include <filesystem>
@@ -85,19 +86,6 @@ static void fill_ring5_initial_state(float* state) {
     state[0 * N_COMPS + RS] = 24.0f;
     state[0 * N_COMPS + RI] =  1.0f;
 }
-
-static OdeParams no_seasonality_params() {
-    OdeParams p;
-    p.rat_birth_seasonality_amplitude             = 0.0f;
-    p.flea_birth_seasonality_amplitude            = 0.0f;
-    p.larval_competition_seasonality_amplitude    = 0.0f;
-    p.rat_natural_death_seasonality_amplitude     = 0.0f;
-    p.free_flea_death_seasonality_amplitude       = 0.0f;
-    p.infectious_flea_death_seasonality_amplitude = 0.0f;
-    p.larval_death_seasonality_amplitude          = 0.0f;
-    return p;
-}
-
 
 // ── Slice 5.1: Binary-level integration (library calls, no subprocess) ────────
 

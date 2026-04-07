@@ -3,6 +3,8 @@
 #include "plague_rats/ode.h"
 #include "plague_rats/compartments.h"
 #include "plague_rats/ode_params.h"
+#include "test_helpers.h"
+#include "regression_baseline.h"
 #include <cstring>
 #include <cmath>
 #include <vector>
@@ -17,18 +19,6 @@ using namespace plague_rats;
 static std::vector<int> ring3_row_ptr() { return {0, 2, 4, 6}; }
 static std::vector<int> ring3_col_idx() { return {1, 2, 0, 2, 0, 1}; }
 static constexpr int    RING3_NODES = 3;
-
-static OdeParams no_seasonality_params() {
-    OdeParams p;
-    p.rat_birth_seasonality_amplitude             = 0.0f;
-    p.flea_birth_seasonality_amplitude            = 0.0f;
-    p.larval_competition_seasonality_amplitude    = 0.0f;
-    p.rat_natural_death_seasonality_amplitude     = 0.0f;
-    p.free_flea_death_seasonality_amplitude       = 0.0f;
-    p.infectious_flea_death_seasonality_amplitude = 0.0f;
-    p.larval_death_seasonality_amplitude          = 0.0f;
-    return p;
-}
 
 // Build the 3-node flat state matching the Python regression baseline.
 // Node n: RS=20+2n, RI=2, RR=1, J[i]=1.5, flea burdens/free fleas as below.
@@ -143,37 +133,8 @@ TEST_CASE("Slice 2.2: attachment flux with modifier=0 equals isolated-node flux"
 // ── Slice 2.3: Full compute_rhs regression on 3-node ring ────────────────────
 
 TEST_CASE("Slice 2.3: compute_rhs matches Python dydt on 3-node ring to 1e-4 relative") {
-    static const float expected_rhs_0[N_COMPS] = {
-        -2.63263000f, +2.66600000f, +0.01563000f,
-        -6.10360014f, -1.13999880f, -0.26225892f,
-        -6.98241589f, -0.23442510f, +0.09762793f,
-        -4.99641589f, -0.65982510f, -0.09097207f,
-        +159.84443262f, +23.93368652f, +8.20754973f,
-        -0.04620000f, -0.06300000f, -0.06300000f, -0.06300000f,
-        -4.06201589f, -0.44298510f, -0.01006207f,
-        +46.72758621f, -0.67241379f, -0.67241379f, -0.67241379f,
-    };
-    static const float expected_rhs_1[N_COMPS] = {
-        -2.92663000f, +2.94600000f, +0.01563000f,
-        -6.09626872f, -1.14078363f, -0.26430218f,
-        -6.97646485f, -0.23562572f, +0.10937677f,
-        -4.99046485f, -0.66102572f, -0.09322323f,
-        +171.70556685f, +25.92996670f, +8.99025006f,
-        -0.13168571f, -0.06300000f, -0.06300000f, -0.06300000f,
-        -4.02756962f, -0.44133620f, -0.01160085f,
-        +49.98774194f, -0.83225806f, -0.83225806f, -0.83225806f,
-    };
-    static const float expected_rhs_2[N_COMPS] = {
-        -3.22063000f, +3.22600000f, +0.01563000f,
-        -6.08971051f, -1.14152818f, -0.26617464f,
-        -6.97105696f, -0.23671676f, +0.12133107f,
-        -4.98505696f, -0.66211676f, -0.09526893f,
-        +183.56185157f, +27.92722526f, +9.77478487f,
-        -0.23728571f, -0.06300000f, -0.06300000f, -0.06300000f,
-        -3.98696173f, -0.43890724f, -0.01276655f,
-        +53.24303030f, -0.99696970f, -0.99696970f, -0.99696970f,
-    };
-    const float* expected[RING3_NODES] = {expected_rhs_0, expected_rhs_1, expected_rhs_2};
+    const float* expected[RING3_NODES] = {
+        REGRESSION_RING3_RHS_0, REGRESSION_RING3_RHS_1, REGRESSION_RING3_RHS_2};
 
     float state[RING3_NODES * N_COMPS];
     fill_ring3_state(state);
@@ -210,10 +171,10 @@ TEST_CASE("Slice 2.4: euler_step advances state correctly for one step (dt=0.5)"
     auto ci = ring3_col_idx();
     OdeParams p = no_seasonality_params();
 
-    euler_step(state, rp.data(), ci.data(), RING3_NODES, p, 0.0f, 0.5f);
+    euler_step(state, rp.data(), ci.data(), RING3_NODES, p, 0.0f, EULER_DT);
 
-    // Python Euler baseline: state_after = state + 0.5 * dydt(state, t=0)
-    CHECK(state[0 * N_COMPS + RS] == doctest::Approx(18.68368500f).epsilon(1e-4f));
-    CHECK(state[0 * N_COMPS + RI] == doctest::Approx(3.33300000f).epsilon(1e-4f));
-    CHECK(state[1 * N_COMPS + RS] == doctest::Approx(20.53668500f).epsilon(1e-4f));
+    // Python Euler baseline: state_after = state + EULER_DT * dydt(state, t=0)
+    CHECK(state[0 * N_COMPS + RS] == doctest::Approx(RING3_EULER_NODE0_RS).epsilon(1e-4f));
+    CHECK(state[0 * N_COMPS + RI] == doctest::Approx(RING3_EULER_NODE0_RI).epsilon(1e-4f));
+    CHECK(state[1 * N_COMPS + RS] == doctest::Approx(RING3_EULER_NODE1_RS).epsilon(1e-4f));
 }
