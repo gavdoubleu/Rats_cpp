@@ -67,6 +67,13 @@ add_custom_command(
 add_custom_target(gen_regression_baseline DEPENDS ${REGRESSION_BASELINE_H})
 
 # ---------------------------------------------------------------------------
+# Tests and tools: only when plague_rats is the top-level CMake project.
+# When consumed as a subdirectory (e.g. via june2's add_subdirectory), all
+# test/tool targets are suppressed to avoid target-name collisions.
+# ---------------------------------------------------------------------------
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+
+# ---------------------------------------------------------------------------
 # Test binary: test_ode (Phase 1 — single-node ODE correctness)
 # ---------------------------------------------------------------------------
 add_executable(test_ode
@@ -158,3 +165,5 @@ target_link_libraries(test_stepper PRIVATE plague_rats)
 # ---------------------------------------------------------------------------
 add_executable(benchmark benchmarks/benchmark.cpp)
 target_link_libraries(benchmark PRIVATE plague_rats)
+
+endif()  # CMAKE_SOURCE_DIR == CMAKE_CURRENT_SOURCE_DIR
