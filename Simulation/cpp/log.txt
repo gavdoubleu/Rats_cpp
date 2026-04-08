@@ -1,0 +1,18 @@
+Loaded config: t_end=365 dt=0.2
+Loaded graph: 964841 nodes, 2092496 edges
+Loading graph took 0.0102377 s
+Loaded initial state: 964841 nodes x 20 compartments
+Full setup took 0.129411 s
+  t=0 / 365                 t=36.6 / 365                 t=73.2 / 365                 t=109.8 / 365                 t=146.4 / 365                 t=183 / 365                 t=219.6 / 365                 t=256.2 / 365                 t=292.8 / 365                 t=329.4 / 365               Step loop took 90.3498 s,   = 0.0495068 s / step
+Full simulation took 90.4792 s
+
+=== Stepper diagnostics (1825 steps, euler, 1825 RHS evals) ===
+  compute_living_rats     : 3.53719 s  (3.91509%)
+  compute_accessible_rats : 2.81749 s  (3.1185%)
+  compute_rhs             : 69.8117 s  (77.2702%)
+  state_updates           : 12.4495 s  (13.7795%)
+  writer.maybe_record     : 1.73172 s  (1.91673%)
+  ─────────────────────────────────────────────────────
+  total accounted         : 90.3476 s
+
+Done. 366 snapshots written to results/medieval_run/state_daily_dummy.bin

@@ -1,0 +1,36 @@
+[  3%] Built target gen_regression_baseline
+[ 11%] Building CXX object CMakeFiles/plague_rats.dir/src/stepper.cpp.o
+[ 11%] Building CXX object CMakeFiles/plague_rats.dir/src/ic_generator.cpp.o
+[ 15%] Building CXX object CMakeFiles/plague_rats.dir/src/ode.cpp.o
+[ 19%] Building CXX object CMakeFiles/plague_rats.dir/src/network.cpp.o
+[ 23%] Building CXX object CMakeFiles/plague_rats.dir/src/state_io.cpp.o
+[ 26%] Building CXX object CMakeFiles/plague_rats.dir/src/output_writer.cpp.o
+[ 30%] Linking CXX static library libplague_rats.a
+[ 30%] Built target plague_rats
+[ 34%] Building CXX object CMakeFiles/test_integration.dir/tests/test_integration.cpp.o
+[ 38%] Building CXX object CMakeFiles/plague_rats_cpp.dir/main.cpp.o
+[ 42%] Building CXX object CMakeFiles/test_io.dir/tests/test_io.cpp.o
+[ 46%] Building CXX object CMakeFiles/test_network.dir/tests/test_network.cpp.o
+[ 50%] Building CXX object CMakeFiles/test_ic_generator.dir/tests/test_ic_generator.cpp.o
+[ 57%] Building CXX object CMakeFiles/gen_initial_state.dir/tools/gen_initial_state.cpp.o
+[ 57%] Building CXX object CMakeFiles/test_ode.dir/tests/test_ode.cpp.o
+[ 61%] Building CXX object CMakeFiles/test_stepper.dir/tests/test_stepper.cpp.o
+[ 65%] Building CXX object CMakeFiles/benchmark.dir/benchmarks/benchmark.cpp.o
+[ 69%] Linking CXX executable gen_initial_state
+[ 69%] Built target gen_initial_state
+[ 73%] Linking CXX executable benchmark
+[ 73%] Built target benchmark
+[ 76%] Linking CXX executable plague_rats_cpp
+[ 76%] Built target plague_rats_cpp
+[ 80%] Linking CXX executable test_ic_generator
+[ 80%] Built target test_ic_generator
+[ 84%] Linking CXX executable test_network
+[ 84%] Built target test_network
+[ 88%] Linking CXX executable test_stepper
+[ 92%] Linking CXX executable test_integration
+[ 92%] Built target test_stepper
+[ 92%] Built target test_integration
+[ 96%] Linking CXX executable test_ode
+[ 96%] Built target test_ode
+[100%] Linking CXX executable test_io
+[100%] Built target test_io

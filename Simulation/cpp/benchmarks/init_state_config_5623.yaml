@@ -1,0 +1,59 @@
+input:
+  graph_h5: /tmp/plague_rats_bench_jbwtqcl4/graph_5623.h5
+  initial_state_h5: /tmp/plague_rats_bench_jbwtqcl4/init_state_5623.h5
+model:
+  n_juvenile_stages: 4
+  n_larval_stages: 4
+ode_params:
+  flea_attachment_half_saturation: 8.75
+  flea_attachment_rate: 0.5
+  flea_birth_rate: 0.5
+  flea_birth_seasonality_amplitude: 0.0
+  flea_birth_seasonality_phase: 0.0
+  flea_bite_transmission_rate: 0.7
+  flea_detachment_rate: 2.0
+  flea_exposure_rate: 0.3
+  flea_immune_response_rate: 0.02
+  flea_progression_rate: 0.25
+  fleas_per_rat: 10.0
+  free_flea_death_rate: 0.014
+  free_flea_death_seasonality_amplitude: 0.0
+  free_flea_death_seasonality_phase: 0.0
+  infectious_flea_attachment_rate: 1.875
+  infectious_flea_death_rate: 0.1
+  infectious_flea_death_seasonality_amplitude: 0.0
+  infectious_flea_death_seasonality_phase: 0.0
+  larval_competition_rate: 0.5
+  larval_competition_seasonality_amplitude: 0.0
+  larval_competition_seasonality_phase: 0.0
+  larval_death_rate: 0.1
+  larval_death_seasonality_amplitude: 0.0
+  larval_death_seasonality_phase: 0.0
+  larval_maturation_rate: 0.07
+  modifier_cross_node: 0.02
+  rat_birth_rate: 0.088
+  rat_birth_seasonality_amplitude: 0.0
+  rat_birth_seasonality_phase: 0.0
+  rat_carrying_capacity: 35.0
+  rat_death_rate: 0.15
+  rat_maturation_rate: 0.05
+  rat_natural_death_rate: 0.007
+  rat_natural_death_seasonality_amplitude: 0.0
+  rat_natural_death_seasonality_phase: 0.0
+  rat_recovery_rate: 0.015
+  rat_waning_immunity_rate: 0.00737
+output:
+  compartments:
+  - RS
+  - RI
+  - RR
+  - FS
+  - FE
+  - FI
+  directory: /home/gavin/Documents/Black_Death/Rats/Simulation/cpp/results/
+  flush_interval_days: 7.0
+  output_file: state.bin
+  snapshot_interval_days: 1.0
+simulation:
+  dt: 0.5
+  t_end: 365.0
