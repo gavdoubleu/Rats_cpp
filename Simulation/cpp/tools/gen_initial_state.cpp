@@ -13,11 +13,27 @@
 #include <iostream>
 #include <string>
 
+static void print_help(const char* program_name) {
+    std::cout << "Usage: " << program_name << " <config.yaml> [options]\n\n"
+              << "Generate a DFE initial state for plague_rats_cpp and write it to\n"
+              << "the path given by input.initial_state_h5 in the config.\n\n"
+              << "Options:\n"
+              << "  --seed-node N      Node index where infection is seeded.        [default: 0]\n"
+              << "  --seed-frac F      Fraction of adults infected at seed node.    [default: 0.01]\n"
+              << "  --rats-per-node R  Initial total rats (adults+juveniles)/node.  [default: 25.0]\n"
+              << "  --fleas-per-rat F  Initial susceptible flea burden per rat.     [default: 4.0]\n"
+              << "  -h, --help         Show this message and exit.\n\n"
+              << "Example:\n"
+              << "  ./build/gen_initial_state configs/medieval_run/run.yaml --seed-node 42 --seed-frac 0.05\n";
+}
+
 int main(int argc, char* argv[]) {
+    if (argc == 2 && (std::string(argv[1]) == "--help" || std::string(argv[1]) == "-h")) {
+        print_help(argv[0]);
+        return 0;
+    }
     if (argc < 2) {
-        std::cerr << "Usage: gen_initial_state <config.yaml> "
-                     "[--seed-node N] [--seed-frac F] "
-                     "[--rats-per-node R] [--fleas-per-rat F]\n";
+        std::cerr << "Usage: gen_initial_state <config.yaml> [options]  (--help for more)\n";
         return 1;
     }
 
