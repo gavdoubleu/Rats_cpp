@@ -4,24 +4,24 @@ input:
 
 simulation:
   dt: 0.2
-  t_end: 1095
+  t_end: 731
 
 output:
   directory: results/medieval_run/
-  output_file: state_daily_dummy.bin
+  output_file: state_daily_equally_likely_to_cross_hop.bin
   snapshot_interval_days: 1.0
-  flush_interval_days: 37.0
+  flush_interval_days: 31.0
   compartments:
-#    - RS
+    - RS
     - RI
 #    - RR
-#    - FS
+    - FS
 #    - FE
-#    - FI
+    - FI
 
 ode_params:
   # Transmission
-  flea_bite_transmission_rate: 0.7
+  flea_bite_transmission_rate: 0.5
   flea_exposure_rate: 0.3
 
   # Rat epidemic dynamics
@@ -51,7 +51,7 @@ ode_params:
   free_flea_death_rate: 0.014
 
   # Cross-node dispersal
-  modifier_cross_node: 0.05
+  modifier_cross_node: 1.0
 
   # Seasonality (all off — set amplitude > 0 to enable)
   rat_birth_seasonality_amplitude: 0.35

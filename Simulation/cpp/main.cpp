@@ -11,9 +11,22 @@
 #include <string>
 #include <chrono>
 
+static void print_help(const char* program_name) {
+    std::cout << "Usage: " << program_name << " <config.yaml>\n\n"
+              << "Run the plague-rats spatial ODE simulation.\n\n"
+              << "Arguments:\n"
+              << "  <config.yaml>   Simulation config (see configs/medieval_run/run.yaml for an example).\n\n"
+              << "Options:\n"
+              << "  -h, --help      Show this message and exit.\n";
+}
+
 int main(int argc, char* argv[]) {
+    if (argc == 2 && (std::string(argv[1]) == "--help" || std::string(argv[1]) == "-h")) {
+        print_help(argv[0]);
+        return 0;
+    }
     if (argc != 2) {
-        std::cerr << "Usage: plague_rats_cpp <config.yaml>\n";
+        std::cerr << "Usage: plague_rats_cpp <config.yaml>  (--help for more)\n";
         return 1;
     }
     
