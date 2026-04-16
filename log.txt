@@ -1,0 +1,5 @@
+Loaded config: t_end=365 dt=0.1
+Loaded graph: 964841 nodes, 2092496 edges
+Loaded initial state: 964841 nodes x 26 compartments
+  t=0 / 365  t=36.6 / 365  t=73.2 / 365  t=109.8 / 365  t=146.4 / 365  t=183 / 365  t=219.6 / 365  t=256.2 / 365  t=292.8 / 365  t=329.4 / 365
+Done. 53 snapshots written to Simulation/cpp/results/medieval_run/state.bin
