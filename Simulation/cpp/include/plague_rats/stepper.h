@@ -1,5 +1,6 @@
 #pragma once
 #include "plague_rats/ode_params.h"
+#include "plague_rats/round_down_config.h"
 #include <functional>
 #include <vector>
 
@@ -43,9 +44,11 @@ public:
 
     /// Construct a Stepper for n_local_nodes local nodes plus n_ghost_nodes ghost
     /// neighbours (zero for single-rank). method defaults to Euler.
-    explicit Stepper(int n_local_nodes,
-                     int n_ghost_nodes = 0,
-                     Method method = Method::Euler);
+    /// round_down_cfg controls per-compartment extinction rounding (disabled by default).
+    explicit Stepper(int             n_local_nodes,
+                     int             n_ghost_nodes   = 0,
+                     Method          method          = Method::Euler,
+                     RoundDownConfig round_down_cfg  = {});
 
     /// Advance state one step in-place using the configured method.
     /// halo_fn may be nullptr (no ghost exchange — single-rank or no ghosts).
@@ -81,21 +84,27 @@ private:
                            const OdeParams& params, float t, float dt,
                            HaloExchangeFn& halo_fn);
 
-    int    n_local_;
-    int    n_ghost_;
-    Method method_;
+    int             n_local_;
+    int             n_ghost_;
+    Method          method_;
+    RoundDownConfig round_down_config_;
 
     // Pre-allocated scratch — [n_local + n_ghost] for living-rats (ghost slots
     // filled by halo_fn), [n_local] for accessible_rats, [n_local*N_COMPS] for rhs.
     std::vector<float> all_living_rats_;   // [n_local + n_ghost]
     std::vector<float> accessible_rats_;   // [n_local]
     std::vector<float> rhs_;              // [n_local * N_COMPS]
+    std::vector<float> state_before_;     // [n_local * N_COMPS] — pre-step snapshot for rounding
 
     // RK4-only scratch (empty for Euler)
     std::vector<float> state_temp_;       // [n_local * N_COMPS]
     std::vector<float> k_accum_;          // [n_local * N_COMPS]
 
     StepperDiagnostics diagnostics_;
+
+    /// Apply the round-down extinction rule in-place.
+    /// Uses state_before_ (filled before each step) and the post-step state.
+    void apply_round_down(float* state);
 };
 
 }  // namespace plague_rats

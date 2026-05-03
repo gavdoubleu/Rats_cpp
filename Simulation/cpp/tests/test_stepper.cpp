@@ -4,6 +4,7 @@
 #include "plague_rats/ode.h"
 #include "plague_rats/compartments.h"
 #include "plague_rats/ode_params.h"
+#include "plague_rats/round_down_config.h"
 #include "test_helpers.h"
 #include <cstring>
 #include <cmath>
@@ -208,6 +209,195 @@ TEST_CASE("Slice 6.5: RK4 at dt=0.5 is more accurate than Euler at dt=0.5") {
         error_rk4   += diff_rk4  * diff_rk4;
     }
     CHECK(error_rk4 < error_euler);
+}
+
+
+// ── Slice 7 helpers ───────────────────────────────────────────────────────────
+
+// Single isolated node: row_ptr={0,0}, col_idx={} (no edges)
+static void make_isolated_graph(std::vector<int>& row_ptr, std::vector<int>& col_idx) {
+    row_ptr = {0, 0};
+    col_idx = {};
+}
+
+
+// ── Slice 7.1: extensive compartment decaying below threshold is zeroed ────────
+
+TEST_CASE("Slice 7.1: RI decaying below threshold is zeroed") {
+    std::vector<int> rp, ci;
+    make_isolated_graph(rp, ci);
+
+    float state[N_COMPS] = {};
+    state[RI] = 0.8f;   // below threshold=1, decays via death terms only
+
+    OdeParams p = no_seasonality_params();
+    // dRI/dt = -(recovery + death + natural_death) * RI ≈ -0.172 * 0.8 < 0
+    // After dt=0.5: RI_after ≈ 0.731 < 1.0 and < 0.8 → should be zeroed
+
+    RoundDownConfig rd = build_round_down_config({RI}, 1.0f);
+    Stepper stepper(1, 0, Stepper::Method::Euler, rd);
+    stepper.step(state, rp.data(), ci.data(), p, 0.0f, 0.5f);
+
+    CHECK(state[RI] == 0.0f);
+}
+
+
+// ── Slice 7.2: extensive compartment increasing through threshold is NOT zeroed ─
+
+TEST_CASE("Slice 7.2: RI increasing through threshold is not zeroed") {
+    std::vector<int> rp, ci;
+    make_isolated_graph(rp, ci);
+
+    // RS=10, hIS=0.05 → foi = 0.70*0.05*10 = 0.35 > death terms on RI=0.5
+    // dRI/dt = 0.35 - 0.172*0.5 = +0.264  →  RI increases despite being below 1
+    float state[N_COMPS] = {};
+    state[RS]  = 10.0f;
+    state[RI]  = 0.5f;
+    state[hIS] = 0.05f;
+
+    OdeParams p = no_seasonality_params();
+    RoundDownConfig rd = build_round_down_config({RI}, 1.0f);
+    Stepper stepper(1, 0, Stepper::Method::Euler, rd);
+    stepper.step(state, rp.data(), ci.data(), p, 0.0f, 0.5f);
+
+    CHECK(state[RI] > 0.0f);
+}
+
+
+// ── Slice 7.3: extensive compartment above threshold is not zeroed ─────────────
+
+TEST_CASE("Slice 7.3: RI above threshold is not zeroed even while decreasing") {
+    std::vector<int> rp, ci;
+    make_isolated_graph(rp, ci);
+
+    // RI=5 with only death terms → decreasing but well above threshold=1
+    float state[N_COMPS] = {};
+    state[RI] = 5.0f;
+
+    OdeParams p = no_seasonality_params();
+    RoundDownConfig rd = build_round_down_config({RI}, 1.0f);
+    Stepper stepper(1, 0, Stepper::Method::Euler, rd);
+    stepper.step(state, rp.data(), ci.data(), p, 0.0f, 0.5f);
+
+    CHECK(state[RI] > 1.0f);
+}
+
+
+// ── Slice 7.4: h-compartment total fleas below threshold → zeroed ─────────────
+
+TEST_CASE("Slice 7.4: hIS with hIS*RS < threshold and decreasing is zeroed") {
+    std::vector<int> rp, ci;
+    make_isolated_graph(rp, ci);
+
+    // hIS=0.3, RS=2 → effective=0.6 < 1.0; hIS decays rapidly via detachment
+    float state[N_COMPS] = {};
+    state[RS]  = 2.0f;
+    state[hIS] = 0.3f;
+
+    OdeParams p = no_seasonality_params();
+    RoundDownConfig rd = build_round_down_config({hIS}, 1.0f);
+    Stepper stepper(1, 0, Stepper::Method::Euler, rd);
+    stepper.step(state, rp.data(), ci.data(), p, 0.0f, 0.1f);
+
+    CHECK(state[hIS] == 0.0f);
+}
+
+
+// ── Slice 7.5: h-compartment total fleas above threshold → NOT zeroed ─────────
+
+TEST_CASE("Slice 7.5: hIS with hIS*RS >= threshold is not zeroed") {
+    std::vector<int> rp, ci;
+    make_isolated_graph(rp, ci);
+
+    // hIS=0.3, RS=5 → effective=1.5 > 1.0 → must not be zeroed
+    float state[N_COMPS] = {};
+    state[RS]  = 5.0f;
+    state[hIS] = 0.3f;
+
+    OdeParams p = no_seasonality_params();
+    RoundDownConfig rd = build_round_down_config({hIS}, 1.0f);
+    Stepper stepper(1, 0, Stepper::Method::Euler, rd);
+    stepper.step(state, rp.data(), ci.data(), p, 0.0f, 0.1f);
+
+    CHECK(state[hIS] > 0.0f);
+}
+
+
+// ── Slice 7.6: J-stage threshold is threshold/N_JUV ──────────────────────────
+
+TEST_CASE("Slice 7.6: J0 below threshold/N_JUV and decreasing is zeroed") {
+    std::vector<int> rp, ci;
+    make_isolated_graph(rp, ci);
+
+    // N_JUV=1, so adj_threshold = 1.0/1 = 1.0
+    // J[0]=0.5 < 1.0, birth_flux=0 → J[0] decreases via natural death and maturation
+    float state[N_COMPS] = {};
+    state[J_STAGE_0] = 0.5f;
+
+    OdeParams p = no_seasonality_params();
+    RoundDownConfig rd = build_round_down_config({J_STAGE_0}, 1.0f);
+    Stepper stepper(1, 0, Stepper::Method::Euler, rd);
+    stepper.step(state, rp.data(), ci.data(), p, 0.0f, 1.0f);
+
+    CHECK(state[J_STAGE_0] == 0.0f);
+}
+
+
+// ── Slice 7.7: rounding disabled → nothing zeroed ─────────────────────────────
+
+TEST_CASE("Slice 7.7: disabled round-down config leaves decaying RI unchanged") {
+    std::vector<int> rp, ci;
+    make_isolated_graph(rp, ci);
+
+    float state[N_COMPS] = {};
+    state[RI] = 0.1f;
+
+    OdeParams p = no_seasonality_params();
+    RoundDownConfig rd = build_round_down_config({}, 1.0f);   // empty → disabled
+    Stepper stepper(1, 0, Stepper::Method::Euler, rd);
+    stepper.step(state, rp.data(), ci.data(), p, 0.0f, 0.5f);
+
+    CHECK(state[RI] > 0.0f);
+}
+
+
+// ── Slice 7.8: only selected compartments are rounded ─────────────────────────
+
+TEST_CASE("Slice 7.8: only listed compartments are rounded; others are untouched") {
+    std::vector<int> rp, ci;
+    make_isolated_graph(rp, ci);
+
+    // Both RS=0.5 and RI=0.5 are below threshold and decreasing.
+    // Only RS is in the rounding list.
+    float state[N_COMPS] = {};
+    state[RS] = 0.5f;
+    state[RI] = 0.5f;
+
+    OdeParams p = no_seasonality_params();
+    RoundDownConfig rd = build_round_down_config({RS}, 1.0f);
+    Stepper stepper(1, 0, Stepper::Method::Euler, rd);
+    stepper.step(state, rp.data(), ci.data(), p, 0.0f, 0.5f);
+
+    CHECK(state[RS] == 0.0f);
+    CHECK(state[RI] > 0.0f);
+}
+
+
+// ── Slice 7.9: RK4 stepper also applies rounding ──────────────────────────────
+
+TEST_CASE("Slice 7.9: RK4 stepper zeros a decaying RI below threshold") {
+    std::vector<int> rp, ci;
+    make_isolated_graph(rp, ci);
+
+    float state[N_COMPS] = {};
+    state[RI] = 0.8f;   // same setup as 7.1 but with RK4
+
+    OdeParams p = no_seasonality_params();
+    RoundDownConfig rd = build_round_down_config({RI}, 1.0f);
+    Stepper stepper(1, 0, Stepper::Method::RK4, rd);
+    stepper.step(state, rp.data(), ci.data(), p, 0.0f, 0.5f);
+
+    CHECK(state[RI] == 0.0f);
 }
 
 

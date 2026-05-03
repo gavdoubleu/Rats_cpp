@@ -1,6 +1,7 @@
 #pragma once
 #include "plague_rats/ode_params.h"
 #include "plague_rats/compartments.h"
+#include "plague_rats/round_down_config.h"
 #include <string>
 #include <vector>
 
@@ -27,6 +28,9 @@ struct SimConfig {
 
     // ODE params
     OdeParams params;
+
+    // Round-down extinction (built from round_down_compartments + rounding_down_threshold)
+    RoundDownConfig round_down_cfg;
 };
 
 /// Map a compartment name string to its flat index.

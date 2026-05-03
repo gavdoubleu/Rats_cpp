@@ -72,7 +72,7 @@ int main(int argc, char* argv[]) {
         else if (cfg.integrator != "euler")
             throw std::runtime_error("Unknown integrator: " + cfg.integrator);
 
-        plague_rats::Stepper stepper(graph.n_nodes, 0, method);
+        plague_rats::Stepper stepper(graph.n_nodes, 0, method, cfg.round_down_cfg);
 
         t_mark = std::chrono::high_resolution_clock::now();	
 	std::cout << "Full setup took " << std::chrono::duration<double>(t_mark - t_start).count() << " s\n";	

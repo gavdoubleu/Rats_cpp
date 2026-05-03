@@ -1,6 +1,7 @@
 #include "plague_rats/stepper.h"
 #include "plague_rats/ode.h"
 #include "plague_rats/compartments.h"
+#include <algorithm>
 #include <chrono>
 #ifdef _OPENMP
 #include <omp.h>
@@ -11,13 +12,18 @@ using Seconds  = std::chrono::duration<double>;
 
 namespace plague_rats {
 
-Stepper::Stepper(int n_local_nodes, int n_ghost_nodes, Method method)
+Stepper::Stepper(int n_local_nodes, int n_ghost_nodes, Method method,
+                 RoundDownConfig round_down_cfg)
     : n_local_(n_local_nodes)
     , n_ghost_(n_ghost_nodes)
     , method_(method)
+    , round_down_config_(std::move(round_down_cfg))
     , all_living_rats_(n_local_nodes + n_ghost_nodes, 0.0f)
     , accessible_rats_(n_local_nodes, 0.0f)
     , rhs_(static_cast<size_t>(n_local_nodes) * N_COMPS, 0.0f)
+    , state_before_(round_down_config_.enabled
+                        ? static_cast<size_t>(n_local_nodes) * N_COMPS
+                        : 0, 0.0f)
 {
     if (method_ == Method::RK4) {
         state_temp_.assign(static_cast<size_t>(n_local_nodes) * N_COMPS, 0.0f);
@@ -51,6 +57,47 @@ void Stepper::eval_rhs_internal(
     ++diagnostics_.rhs_eval_count;
 }
 
+void Stepper::apply_round_down(float* state)
+{
+    if (!round_down_config_.enabled) return;
+
+    const int total = n_local_ * N_COMPS;
+    for (int n = 0; n < n_local_; ++n) {
+        float*       ns        = &state        [n * N_COMPS];
+        const float* ns_before = &state_before_[n * N_COMPS];
+
+        // Compute J_total before and after for the hSJ/hEJ/hIJ case.
+        float J_total_before = 0.0f, J_total_after = 0.0f;
+        for (int i = 0; i < N_JUV; ++i) {
+            J_total_before += ns_before[J_STAGE_0 + i];
+            J_total_after  += ns       [J_STAGE_0 + i];
+        }
+
+        // Collect zero flags before applying, so decisions don't cascade.
+        bool zero_flag[N_COMPS] = {};
+
+        for (const auto& e : round_down_config_.entries) {
+            float eff_before, eff_after;
+            if (e.host_is_J_total) {
+                eff_before = ns_before[e.comp_idx] * J_total_before;
+                eff_after  = ns       [e.comp_idx] * J_total_after;
+            } else if (e.host_idx >= 0) {
+                eff_before = ns_before[e.comp_idx] * ns_before[e.host_idx];
+                eff_after  = ns       [e.comp_idx] * ns       [e.host_idx];
+            } else {
+                eff_before = ns_before[e.comp_idx];
+                eff_after  = ns       [e.comp_idx];
+            }
+            if (eff_after < e.adj_threshold && eff_after < eff_before)
+                zero_flag[e.comp_idx] = true;
+        }
+
+        for (int i = 0; i < N_COMPS; ++i)
+            if (zero_flag[i]) ns[i] = 0.0f;
+    }
+    (void)total;
+}
+
 void Stepper::euler_step_internal(
         float*           state,
         const int*       row_ptr,
@@ -60,6 +107,9 @@ void Stepper::euler_step_internal(
         float            dt,
         HaloExchangeFn&  halo_fn)
 {
+    if (round_down_config_.enabled)
+        std::copy(state, state + n_local_ * N_COMPS, state_before_.data());
+
     eval_rhs_internal(state, row_ptr, col_idx, params, t, halo_fn);
 
     const int total = n_local_ * N_COMPS;
@@ -68,6 +118,8 @@ void Stepper::euler_step_internal(
     for (int i = 0; i < total; ++i)
         state[i] += dt * rhs_[i];
     diagnostics_.state_update_seconds += Seconds(Clock::now() - t_upd0).count();
+
+    apply_round_down(state);
 }
 
 void Stepper::rk4_step_internal(
@@ -79,6 +131,9 @@ void Stepper::rk4_step_internal(
         float            dt,
         HaloExchangeFn&  halo_fn)
 {
+    if (round_down_config_.enabled)
+        std::copy(state, state + n_local_ * N_COMPS, state_before_.data());
+
     const int total = n_local_ * N_COMPS;
 
     auto t_upd = Clock::now();
@@ -122,6 +177,8 @@ void Stepper::rk4_step_internal(
         state[i]    += (dt / 6.0f) * k_accum_[i];
     }
     diagnostics_.state_update_seconds += Seconds(Clock::now() - t_upd).count();
+
+    apply_round_down(state);
 }
 
 void Stepper::step(

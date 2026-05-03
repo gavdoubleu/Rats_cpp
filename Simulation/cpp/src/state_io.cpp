@@ -126,6 +126,17 @@ SimConfig load_sim_config(const std::string& yaml_path) {
         o.larval_death_seasonality_phase               = gf("larval_death_seasonality_phase",               o.larval_death_seasonality_phase);
     }
 
+    // round-down extinction
+    if (root["round_down_compartments"]) {
+        const float threshold = root["rounding_down_threshold"]
+                                    ? root["rounding_down_threshold"].as<float>()
+                                    : 1.0f;
+        std::vector<int> indices;
+        for (const auto& node : root["round_down_compartments"])
+            indices.push_back(compartment_index_from_name(node.as<std::string>()));
+        cfg.round_down_cfg = build_round_down_config(indices, threshold);
+    }
+
     return cfg;
 }
 

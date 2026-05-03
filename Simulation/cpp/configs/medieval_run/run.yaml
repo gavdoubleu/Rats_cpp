@@ -32,6 +32,34 @@ output:
     - hEJ
     - J0
 
+# Round-down extinction: zero a compartment when its effective population
+# drops below rounding_down_threshold AND is decreasing.
+# h-compartments use hXX * host_count as the effective value.
+# J/L Erlang stages use rounding_down_threshold / N_stages as their threshold.
+# Remove or comment out round_down_compartments to disable entirely.
+round_down_compartments:
+  - RS
+  - RI
+  - RR
+  - FS
+  - FE
+  - FI
+  - hSS
+  - hES
+  - hIS
+  - hSI
+  - hEI
+  - hII
+  - hSR
+  - hER
+  - hIR
+  - hSJ
+  - hEJ
+  - hIJ
+  - J0
+  - L0
+rounding_down_threshold: 1.0
+
 ode_params:
   # Transmission
   flea_bite_transmission_rate: 0.5

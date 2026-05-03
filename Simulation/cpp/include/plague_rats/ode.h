@@ -105,11 +105,4 @@ void euler_step(
     float            dt
 );
 
-// Rounding down to kill disease
-void rounding_down(
-		   float* state,
-		   const int total,
-		   std::vector<float> rhs
-		   );
-
 }  // namespace plague_rats
