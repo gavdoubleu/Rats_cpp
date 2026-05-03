@@ -1,2 +1,7 @@
-log*txtSimulation/cpp/configs/medieval_run/initial_state.h5
+log*txt
+Simulation/cpp/configs/medieval_run/initial_state.h5
 Simulation/data/rat_ode_medieval.h5
+*.h5
+#*#
+__pycache__/
+*.pyc

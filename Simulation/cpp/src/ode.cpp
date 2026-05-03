@@ -354,6 +354,20 @@ void euler_step(
     #pragma omp parallel for schedule(static)
     for (int i = 0; i < total; ++i)
         state[i] += dt * rhs[i];
+    rounding_down(state, total, rhs);
 }
+
+
+// -- Rounding down to zero if total is below zero.
+void rounding_down(
+		   float* state,
+		   int total,
+		   std::vector<float> rhs
+		   )
+{
+  for (int i = 0; i < total; ++i)
+    if (state[i] < 1.0f) { state[i] = 0.0f; }
+} // && rhs[i] <= 0.0f
+
 
 }  // namespace plague_rats

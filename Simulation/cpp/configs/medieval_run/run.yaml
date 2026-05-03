@@ -4,20 +4,33 @@ input:
 
 simulation:
   dt: 0.2
-  t_end: 731
+  t_end: 1460    # 731
 
 output:
   directory: results/medieval_run/
-  output_file: state_daily_equally_likely_to_cross_hop.bin
+  output_file: state_daily_crossing_0.2_rounding_down_4.bin
   snapshot_interval_days: 1.0
   flush_interval_days: 31.0
   compartments:
     - RS
     - RI
-#    - RR
+    - RR
     - FS
-#    - FE
+    - FE
     - FI
+    - hSS
+    - hSI
+    - hSR
+    - hIS
+    - hII
+    - hIR
+    - hES
+    - hEI
+    - hER
+    - hSJ
+    - hIJ
+    - hEJ
+    - J0
 
 ode_params:
   # Transmission
@@ -51,7 +64,7 @@ ode_params:
   free_flea_death_rate: 0.014
 
   # Cross-node dispersal
-  modifier_cross_node: 1.0
+  modifier_cross_node: 0.2
 
   # Seasonality (all off — set amplitude > 0 to enable)
   rat_birth_seasonality_amplitude: 0.35

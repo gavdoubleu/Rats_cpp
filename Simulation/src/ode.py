@@ -97,7 +97,8 @@ def drat_dt(node_state, params, foi_j):
     rat_waning_immunity_rate    = params['rat_waning_immunity_rate']
     force_of_infection = flea_bite_transmission_rate * node_state[_C.hIS] * node_state[_C.RS]
     stage_rate = _C.N_JUVENILE_STAGES * rat_maturation_rate
-    return np.array([
+
+    drat_dt = np.array([
         -force_of_infection
         - rat_natural_death_rate * node_state[_C.RS]
         + stage_rate             * node_state[_C.J_stages[-1]]
@@ -109,6 +110,8 @@ def drat_dt(node_state, params, foi_j):
         +rat_recovery_rate * node_state[_C.RI]
         - (rat_natural_death_rate + rat_waning_immunity_rate) * node_state[_C.RR],
     ])
+
+    return drat_dt
 
 
 def djuv_chain_dt(node_state, params, foi_j_per_stage, birth_flux):
