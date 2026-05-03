@@ -32,32 +32,60 @@ output:
     - hEJ
     - J0
 
-# Round-down extinction: zero a compartment when its effective population
-# drops below rounding_down_threshold AND is decreasing.
-# h-compartments use hXX * host_count as the effective value.
-# J/L Erlang stages use rounding_down_threshold / N_stages as their threshold.
-# Remove or comment out round_down_compartments to disable entirely.
+# Round-down extinction: after each ODE step, zero a compartment when its
+# *effective population* is both below rounding_down_threshold AND has
+# decreased since the previous step.  Remove or empty this list to disable.
+#
+# How the effective population is computed (hardcoded in round_down_config.h):
+#
+#   EXTENSIVE (total-count) compartments — effective = compartment value
+#     RS, RI, RR          : total adult rats in each class
+#     FS, FE, FI          : total free fleas (susceptible / exposed / infectious)
+#     J0, L0, ...         : Erlang-chain sub-stages (see note below)
+#
+#   INTENSIVE (per-rat) compartments — effective = compartment value * host count
+#     hSS, hES, hIS  →  effective = h * RS   (fleas per susceptible rat × RS)
+#     hSI, hEI, hII  →  effective = h * RI   (fleas per infected rat × RI)
+#     hSR, hER, hIR  →  effective = h * RR   (fleas per recovered rat × RR)
+#     hSJ, hEJ, hIJ  →  effective = h * J_total
+#   These h-compartments store fleas-per-rat, so hIS = 0.3 with RS = 30
+#   represents 9 real fleas.  The threshold is applied to the total h*host,
+#   not to h alone.
+#
+#   ERLANG CHAIN sub-stages (J0, L0, ...):
+#     The number of sub-stages (N_JUV, N_LARV in compartments.h) is chosen
+#     to control the variance of the maturation-time distribution, not to
+#     subdivide a biological count.  A single stage with value 0.3 when
+#     N_JUV = 4 is equivalent to 0.3/4 = 0.075 of the total population, so
+#     the extinction threshold is scaled to threshold / N_stages.
 round_down_compartments:
-  - RS
-  - RI
-  - RR
-  - FS
-  - FE
-  - FI
+  # --- Extensive (total count) rat compartments ---
+  - RS     # susceptible adult rats
+  - RI     # infected adult rats
+  - RR     # recovered adult rats
+  # --- Extensive free-flea compartments ---
+  - FS     # susceptible free fleas
+  - FE     # exposed free fleas
+  - FI     # infectious free fleas
+  # --- Intensive (per-rat) flea burden on susceptible adults; effective = hXX * RS ---
   - hSS
   - hES
   - hIS
+  # --- Intensive flea burden on infected adults; effective = hXX * RI ---
   - hSI
   - hEI
   - hII
+  # --- Intensive flea burden on recovered adults; effective = hXX * RR ---
   - hSR
   - hER
   - hIR
+  # --- Intensive flea burden on juveniles; effective = hXX * J_total ---
   - hSJ
   - hEJ
   - hIJ
-  - J0
-  - L0
+  # --- Erlang sub-stages; extinction threshold = rounding_down_threshold / N_stages ---
+  - J0     # juvenile rat stage 0 of N_JUV  (threshold = 1.0 / N_JUV)
+  - L0     # flea larval stage 0 of N_LARV  (threshold = 1.0 / N_LARV)
 rounding_down_threshold: 1.0
 
 ode_params:
