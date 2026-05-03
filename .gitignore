@@ -5,3 +5,5 @@ Simulation/data/rat_ode_medieval.h5
 #*#
 __pycache__/
 *.pyc
+data/
+outputs/
