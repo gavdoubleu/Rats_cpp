@@ -3,14 +3,14 @@ input:
   initial_state_h5: configs/medieval_run/initial_state.h5
 
 simulation:
-  dt: 0.5
-  t_end: 300 # 1460 # 365 #1460    # 731
-  integrator: rk4
+  dt: 0.1
+  t_end: 2190 # 1460    # 731
+#  integrator: rk4
 
 output:
   directory: results/medieval_run/
-  output_file: state_daily_crossing_0.2_rounding_down_correct_roundh.bin
-  snapshot_interval_days: 1.0
+  output_file: long_run_dt_0.1_euler_cascadeh_threshold_0.1.bin
+  snapshot_interval_days: 2.0
   flush_interval_days: 31.0
   compartments:
     - RS
@@ -19,18 +19,18 @@ output:
     - FS
     - FE
     - FI
-    - hSS
-    - hSI
-    - hSR
-    - hIS
-    - hII
-    - hIR
-    - hES
-    - hEI
-    - hER
-    - hSJ
-    - hIJ
-    - hEJ
+    # - hSS
+    # - hSI
+    # - hSR
+    # - hIS
+    # - hII
+    # - hIR
+    # - hES
+    # - hEI
+    # - hER
+    # - hSJ
+    # - hIJ
+    # - hEJ
     # - J0
 
 # Round-down extinction: after each ODE step, zero a compartment when its
@@ -80,16 +80,16 @@ round_down_compartments:
 #   - hSS
 #   - hES
 #   - hIS
-#   - hSI
-#   - hEI
-#   - hII
-#   - hSR
-#   - hER
-#   - hIR
+  # - hSI
+  # - hEI
+  # - hII
+  # - hSR
+  # - hER
+  # - hIR
 #   - hSJ
 #   - hEJ
 #   - hIJ
-rounding_down_threshold: 1.0
+rounding_down_threshold: 0.1
 
 ode_params:
   # Transmission
