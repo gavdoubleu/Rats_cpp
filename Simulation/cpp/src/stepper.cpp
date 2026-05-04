@@ -73,7 +73,7 @@ void Stepper::apply_round_down(float* state)
             J_total_after  += ns       [J_STAGE_0 + i];
         }
 
-        // Collect zero flags before applying, so decisions don't cascade.
+        // Phase 1: collect flags — decisions based on pre-cascade state only.
         bool zero_flag[N_COMPS] = {};
 
         for (const auto& e : round_down_config_.entries) {
@@ -92,6 +92,20 @@ void Stepper::apply_round_down(float* state)
                 zero_flag[e.comp_idx] = true;
         }
 
+        // Phase 2: cascade — for each zeroed host, zero its hXY compartments
+        // and release the extensive value H_XY = hXY * host_count to FX.
+        for (const auto& e : round_down_config_.entries) {
+            if (!zero_flag[e.comp_idx]) continue;
+            for (const auto& ct : e.cascades_to) {
+                const float host_count = ct.host_is_J_total
+                                             ? J_total_after
+                                             : ns[ct.host_idx];
+                ns[ct.f_idx] += ns[ct.h_idx] * host_count;
+                zero_flag[ct.h_idx] = true;
+            }
+        }
+
+        // Phase 3: apply flags.
         for (int i = 0; i < N_COMPS; ++i)
             if (zero_flag[i]) ns[i] = 0.0f;
     }

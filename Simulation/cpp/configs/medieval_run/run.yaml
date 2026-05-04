@@ -9,7 +9,7 @@ simulation:
 
 output:
   directory: results/medieval_run/
-  output_file: state_daily_crossing_0.2_rounding_down_correct.bin
+  output_file: state_daily_crossing_0.2_rounding_down_correct_roundh.bin
   snapshot_interval_days: 1.0
   flush_interval_days: 31.0
   compartments:
@@ -60,33 +60,35 @@ output:
 #     N_JUV = 4 is equivalent to 0.3/4 = 0.075 of the total population, so
 #     the extinction threshold is scaled to threshold / N_stages.
 round_down_compartments:
-#   # --- Extensive (total count) rat compartments ---
-  - RS     # susceptible adult rats 
-  - RI     # infected adult rats
-  - RR     # recovered adult rats
-#   # --- Extensive free-flea compartments ---
-  - FS     # susceptible free fleas
-  - FE     # exposed free fleas
-  - FI     # infectious free fleas
-#   # --- Intensive (per-rat) flea burden on susceptible adults; effective = hXX * RS ---
+  # --- Rat compartments: cascade-zero hosted fleas and release to free pool ---
+  - name: RS
+    cascades_to: [hSS, hES, hIS]
+  - name: RI
+    cascades_to: [hSI, hEI, hII]
+  - name: RR
+    cascades_to: [hSR, hER, hIR]
+  # --- Free-flea compartments ---
+  - FS
+  - FE
+  - FI
+  # --- Juvenile rats: cascade-zero juvenile-hosted fleas ---
+  - name: J0
+    cascades_to: [hSJ, hEJ, hIJ]
+  # --- Erlang sub-stages (threshold = rounding_down_threshold / N_stages) ---
+#   - L0     # flea larval stage 0 of N_LARV  (threshold = 1.0 / N_LARV)
+  # --- Individual h-compartment entries are NOT needed: cascade handles them ---
 #   - hSS
 #   - hES
 #   - hIS
-# #   # --- Intensive flea burden on infected adults; effective = hXX * RI ---
 #   - hSI
 #   - hEI
 #   - hII
-# #   # --- Intensive flea burden on recovered adults; effective = hXX * RR ---
 #   - hSR
 #   - hER
 #   - hIR
-# #   # --- Intensive flea burden on juveniles; effective = hXX * J_total ---
 #   - hSJ
 #   - hEJ
 #   - hIJ
-#   # --- Erlang sub-stages; extinction threshold = rounding_down_threshold / N_stages ---
-#   - J0     # juvenile rat stage 0 of N_JUV  (threshold = 1.0 / N_JUV)
-#   - L0     # flea larval stage 0 of N_LARV  (threshold = 1.0 / N_LARV)
 rounding_down_threshold: 1.0
 
 ode_params:

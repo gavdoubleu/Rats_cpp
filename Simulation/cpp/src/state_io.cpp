@@ -132,9 +132,21 @@ SimConfig load_sim_config(const std::string& yaml_path) {
                                     ? root["rounding_down_threshold"].as<float>()
                                     : 1.0f;
         std::vector<int> indices;
-        for (const auto& node : root["round_down_compartments"])
-            indices.push_back(compartment_index_from_name(node.as<std::string>()));
-        cfg.round_down_cfg = build_round_down_config(indices, threshold);
+        std::unordered_map<int, std::vector<int>> cascade_map;
+        for (const auto& node : root["round_down_compartments"]) {
+            int idx;
+            if (node.IsScalar()) {
+                idx = compartment_index_from_name(node.as<std::string>());
+            } else {
+                idx = compartment_index_from_name(node["name"].as<std::string>());
+                if (node["cascades_to"])
+                    for (const auto& c : node["cascades_to"])
+                        cascade_map[idx].push_back(
+                            compartment_index_from_name(c.as<std::string>()));
+            }
+            indices.push_back(idx);
+        }
+        cfg.round_down_cfg = build_round_down_config(indices, threshold, cascade_map);
     }
 
     return cfg;
