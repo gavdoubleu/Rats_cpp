@@ -6,25 +6,29 @@
 /// Reads model/ode_params from config.yaml, loads the graph HDF5 to get n_nodes,
 /// computes a DFE initial state, and writes it to the path specified by
 /// input.initial_state_h5 in the config.
+///
+/// If init_config.yaml exists in the same directory as config.yaml, it is loaded
+/// to set IC parameters and seed compartment overrides.
 #include "plague_rats/state_io.h"
 #include "plague_rats/network.h"
 #include "plague_rats/ic_generator.h"
 #include <cstdlib>
+#include <fstream>
 #include <iostream>
 #include <string>
 
 static void print_help(const char* program_name) {
     std::cout << "Usage: " << program_name << " <config.yaml> [options]\n\n"
-              << "Generate a DFE initial state for plague_rats_cpp and write it to\n"
-              << "the path given by input.initial_state_h5 in the config.\n\n"
+              << "Generate a DFE initial state for plague_rats_cpp.\n"
+              << "Seed compartments are set via init_config.yaml in the config directory.\n\n"
               << "Options:\n"
               << "  --seed-node N      Node index where infection is seeded.        [default: 0]\n"
               << "  --seed-frac F      Fraction of adults infected at seed node.    [default: 0.01]\n"
               << "  --rats-per-node R  Initial total rats (adults+juveniles)/node.  [default: 25.0]\n"
-              << "  --fleas-per-rat F  Initial susceptible flea burden per rat.     [default: 4.0]\n"
+              << "  --fleas-per-rat F  Initial susceptible flea burden (hSS, hSJ).  [default: 4.0]\n"
               << "  -h, --help         Show this message and exit.\n\n"
               << "Example:\n"
-              << "  ./build/gen_initial_state configs/medieval_run/run.yaml --seed-node 42 --seed-frac 0.05\n";
+              << "  ./build/gen_initial_state configs/medieval_run/run.yaml --seed-node 42\n";
 }
 
 int main(int argc, char* argv[]) {
@@ -38,15 +42,27 @@ int main(int argc, char* argv[]) {
     }
 
     try {
-        plague_rats::SimConfig cfg = plague_rats::load_sim_config(argv[1]);
+        const std::string yaml_path = argv[1];
+        plague_rats::SimConfig cfg = plague_rats::load_sim_config(yaml_path);
 
+        // Auto-discover init_config.yaml in same directory as main config
         plague_rats::IcConfig ic;
+        const auto last_slash = yaml_path.rfind('/');
+        const std::string config_dir = (last_slash != std::string::npos)
+                                     ? yaml_path.substr(0, last_slash)
+                                     : ".";
+        const std::string ic_yaml = config_dir + "/init_config.yaml";
+        if (std::ifstream(ic_yaml)) {
+            ic = plague_rats::load_ic_config(ic_yaml);
+            std::cout << "Loaded IC config from: " << ic_yaml << "\n";
+        }
+
         for (int i = 2; i < argc - 1; ++i) {
             const std::string flag = argv[i];
-            if      (flag == "--seed-node")      ic.seed_node          = std::atoi(argv[++i]);
-            else if (flag == "--seed-frac")      ic.seed_infected_frac = std::atof(argv[++i]);
-            else if (flag == "--rats-per-node")  ic.rats_per_node      = std::atof(argv[++i]);
-            else if (flag == "--fleas-per-rat")  ic.fleas_per_rat_init = std::atof(argv[++i]);
+            if      (flag == "--seed-node")     ic.seed_node          = std::atoi(argv[++i]);
+            else if (flag == "--seed-frac")     ic.seed_infected_frac = std::atof(argv[++i]);
+            else if (flag == "--rats-per-node") ic.rats_per_node      = std::atof(argv[++i]);
+            else if (flag == "--fleas-per-rat") ic.fleas_per_rat_init = std::atof(argv[++i]);
             else { std::cerr << "Unknown flag: " << flag << "\n"; return 1; }
         }
 

@@ -3,12 +3,13 @@ input:
   initial_state_h5: configs/medieval_run/initial_state.h5
 
 simulation:
-  dt: 0.2
-  t_end: 1460    # 731
+  dt: 0.5
+  t_end: 300 # 1460 # 365 #1460    # 731
+  integrator: rk4
 
 output:
   directory: results/medieval_run/
-  output_file: state_daily_crossing_0.2_rounding_down_4.bin
+  output_file: state_daily_crossing_0.2_rounding_down_correct.bin
   snapshot_interval_days: 1.0
   flush_interval_days: 31.0
   compartments:
@@ -30,7 +31,7 @@ output:
     - hSJ
     - hIJ
     - hEJ
-    - J0
+    # - J0
 
 # Round-down extinction: after each ODE step, zero a compartment when its
 # *effective population* is both below rounding_down_threshold AND has
@@ -59,33 +60,33 @@ output:
 #     N_JUV = 4 is equivalent to 0.3/4 = 0.075 of the total population, so
 #     the extinction threshold is scaled to threshold / N_stages.
 round_down_compartments:
-  # --- Extensive (total count) rat compartments ---
-  - RS     # susceptible adult rats
+#   # --- Extensive (total count) rat compartments ---
+  - RS     # susceptible adult rats 
   - RI     # infected adult rats
   - RR     # recovered adult rats
-  # --- Extensive free-flea compartments ---
+#   # --- Extensive free-flea compartments ---
   - FS     # susceptible free fleas
   - FE     # exposed free fleas
   - FI     # infectious free fleas
-  # --- Intensive (per-rat) flea burden on susceptible adults; effective = hXX * RS ---
-  - hSS
-  - hES
-  - hIS
-  # --- Intensive flea burden on infected adults; effective = hXX * RI ---
-  - hSI
-  - hEI
-  - hII
-  # --- Intensive flea burden on recovered adults; effective = hXX * RR ---
-  - hSR
-  - hER
-  - hIR
-  # --- Intensive flea burden on juveniles; effective = hXX * J_total ---
-  - hSJ
-  - hEJ
-  - hIJ
-  # --- Erlang sub-stages; extinction threshold = rounding_down_threshold / N_stages ---
-  - J0     # juvenile rat stage 0 of N_JUV  (threshold = 1.0 / N_JUV)
-  - L0     # flea larval stage 0 of N_LARV  (threshold = 1.0 / N_LARV)
+#   # --- Intensive (per-rat) flea burden on susceptible adults; effective = hXX * RS ---
+#   - hSS
+#   - hES
+#   - hIS
+# #   # --- Intensive flea burden on infected adults; effective = hXX * RI ---
+#   - hSI
+#   - hEI
+#   - hII
+# #   # --- Intensive flea burden on recovered adults; effective = hXX * RR ---
+#   - hSR
+#   - hER
+#   - hIR
+# #   # --- Intensive flea burden on juveniles; effective = hXX * J_total ---
+#   - hSJ
+#   - hEJ
+#   - hIJ
+#   # --- Erlang sub-stages; extinction threshold = rounding_down_threshold / N_stages ---
+#   - J0     # juvenile rat stage 0 of N_JUV  (threshold = 1.0 / N_JUV)
+#   - L0     # flea larval stage 0 of N_LARV  (threshold = 1.0 / N_LARV)
 rounding_down_threshold: 1.0
 
 ode_params:
