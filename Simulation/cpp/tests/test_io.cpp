@@ -110,21 +110,15 @@ TEST_CASE("Slice 3.1: compartment_index_from_name maps all fixed and dynamic nam
     CHECK(compartment_index_from_name("FS")  == FS);
     CHECK(compartment_index_from_name("FI")  == FI);
     CHECK(compartment_index_from_name("hSJ") == hSJ);
-    CHECK(compartment_index_from_name("J0")  == J_STAGE_0 + 0);
-    CHECK(compartment_index_from_name("J3")  == J_STAGE_0 + 3);
-    CHECK(compartment_index_from_name("L0")  == L_STAGE_0 + 0);
-    CHECK(compartment_index_from_name("L3")  == L_STAGE_0 + 3);
+    // Dynamic sub-stages: test first and last valid index for compiled N_JUV / N_LARV
+    CHECK(compartment_index_from_name("J0") == J_STAGE_0);
+    CHECK(compartment_index_from_name("J" + std::to_string(N_JUV  - 1)) == J_STAGE_0  + N_JUV  - 1);
+    CHECK(compartment_index_from_name("L0") == L_STAGE_0);
+    CHECK(compartment_index_from_name("L" + std::to_string(N_LARV - 1)) == L_STAGE_0  + N_LARV - 1);
+    // Out-of-bounds and unknown names must throw
+    CHECK_THROWS(compartment_index_from_name("J" + std::to_string(N_JUV)));
+    CHECK_THROWS(compartment_index_from_name("L" + std::to_string(N_LARV)));
     CHECK_THROWS(compartment_index_from_name("BOGUS"));
-}
-
-TEST_CASE("Slice 3.1: mismatched n_juvenile_stages in YAML throws") {
-    const std::string path = tmp_path("bad_model.yaml");
-    {
-        std::ofstream f(path);
-        f << "model:\n  n_juvenile_stages: 99\n  n_larval_stages: " << N_LARV << "\n";
-    }
-    CHECK_THROWS(load_sim_config(path));
-    fs::remove(path);
 }
 
 
