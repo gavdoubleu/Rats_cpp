@@ -151,8 +151,8 @@ TEST_CASE("Slice 5.1: end-to-end run produces output file with correct dimension
 TEST_CASE("Slice 5.2: 5-node Euler trajectory regression (20 steps, dt=0.5, no seasonality)") {
     // C++ self-consistency baseline — regenerate by running this test with updated
     // ODE parameters and recording the output values.
-    // Last updated: 2026-05-04 (cascade round-down branch)
-    //   Node0 RS=23.341099 RI=0.468693 RR=0.078553 FS=116.351
+    // Last updated: 2026-05-04 (suppress Λ when RI < 1: infection_dilution=0 when RI<1)
+    //   Node0 RS=23.3386 RI=0.47104 RR=0.078553 FS=116.339
     //   Node1 RS=24.633000 RI=0.018906
 
     constexpr int N = 5;
@@ -168,10 +168,10 @@ TEST_CASE("Slice 5.2: 5-node Euler trajectory regression (20 steps, dt=0.5, no s
         euler_step(state, rp.data(), ci.data(), N, p, step * dt, dt);
 
     // Node 0
-    CHECK(state[0 * N_COMPS + RS] == doctest::Approx(23.3411f).epsilon(1e-4f));
-    CHECK(state[0 * N_COMPS + RI] == doctest::Approx( 0.4687f).epsilon(1e-4f));
+    CHECK(state[0 * N_COMPS + RS] == doctest::Approx(23.3386f).epsilon(1e-4f));
+    CHECK(state[0 * N_COMPS + RI] == doctest::Approx( 0.47104f).epsilon(1e-4f));
     CHECK(state[0 * N_COMPS + RR] == doctest::Approx( 0.0786f).epsilon(1e-4f));
-    CHECK(state[0 * N_COMPS + FS] == doctest::Approx(116.351f).epsilon(1e-4f));
+    CHECK(state[0 * N_COMPS + FS] == doctest::Approx(116.339f).epsilon(1e-4f));
     // Node 1 and 4 are symmetric (equidistant from seed node 0)
     CHECK(state[1 * N_COMPS + RS] == doctest::Approx(24.633f).epsilon(1e-4f));
     CHECK(state[1 * N_COMPS + RI] == doctest::Approx( 0.01891f).epsilon(1e-4f));

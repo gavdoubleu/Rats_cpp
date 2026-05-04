@@ -119,7 +119,7 @@ void compute_node_rhs(
 
     // ── Dilution factors ──────────────────────────────────────────────────────
     const float stage_rate = N_JUV * p.rat_maturation_rate;
-    const float infection_dilution  = foi_adult        / std::max(ns[RI], 1.0f);
+    const float infection_dilution  = ns[RI] < 1.0f ? 0.0f : foi_adult / ns[RI];
     const float recovery_dilution   = p.rat_recovery_rate * ns[RI] / std::max(ns[RR], 1.0f);
     const float maturation_dilution = stage_rate * ns[J_STAGE_0 + N_JUV - 1] / std::max(ns[RS], 1.0f);
     const float waning_dilution     = p.rat_waning_immunity_rate * ns[RR] / std::max(ns[RS], 1.0f);
