@@ -48,7 +48,7 @@ void Stepper::eval_rhs_internal(
                             params.modifier_cross_node, accessible_rats_.data());
     auto t2 = Clock::now();
     compute_rhs(state, row_ptr, col_idx, n_local_, params, t,
-                accessible_rats_.data(), rhs_.data());
+                accessible_rats_.data(), rhs_.data(), human_pressure_buf_);
     auto t3 = Clock::now();
 
     diagnostics_.living_rats_seconds     += Seconds(t1 - t0).count();
@@ -202,8 +202,10 @@ void Stepper::step(
         const OdeParams& params,
         float            t,
         float            dt,
+        const float*     human_pressure_buf,
         HaloExchangeFn   halo_fn)
 {
+    human_pressure_buf_ = human_pressure_buf;
     switch (method_) {
         case Method::Euler:
             euler_step_internal(state, row_ptr, col_idx, params, t, dt, halo_fn);

@@ -66,11 +66,13 @@ void compute_node_rhs(
     float               attach_flux_i,
     float               accessible_rats_n,
     const SeasonalRates& sr,
+    float               human_pressure,   // person-hours/day from june deposition
     float*              node_rhs          // [N_COMPS], output
 );
 
 /// Compute RHS for all nodes (OpenMP parallel, two-phase).
 /// Allocates living_rats and accessible_rats internally — convenient but allocates each call.
+/// human_pressure_buf: optional [n_nodes] external forcing from june deposition (nullptr = zero).
 void compute_rhs(
     const float*     state,            // [n_nodes * N_COMPS]
     const int*       row_ptr,
@@ -78,11 +80,13 @@ void compute_rhs(
     int              n_nodes,
     const OdeParams& params,
     float            t,
-    float*           rhs_out           // [n_nodes * N_COMPS]
+    float*           rhs_out,          // [n_nodes * N_COMPS]
+    const float*     human_pressure_buf = nullptr
 );
 
 /// Compute RHS given pre-computed accessible_rats — no heap allocation.
 /// Use from Stepper to avoid per-step allocations.
+/// human_pressure_buf: optional [n_nodes] external forcing from june deposition (nullptr = zero).
 void compute_rhs(
     const float*     state,            // [n_nodes * N_COMPS]
     const int*       row_ptr,
@@ -91,7 +95,8 @@ void compute_rhs(
     const OdeParams& params,
     float            t,
     const float*     accessible_rats,  // [n_nodes], pre-computed
-    float*           rhs_out           // [n_nodes * N_COMPS]
+    float*           rhs_out,          // [n_nodes * N_COMPS]
+    const float*     human_pressure_buf = nullptr
 );
 
 /// Advance state one Euler step in-place.
@@ -102,7 +107,8 @@ void euler_step(
     int              n_nodes,
     const OdeParams& params,
     float            t,
-    float            dt
+    float            dt,
+    const float*     human_pressure_buf = nullptr
 );
 
 }  // namespace plague_rats

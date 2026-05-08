@@ -92,7 +92,7 @@ TEST_CASE("Slice 6.2: halo_fn is called exactly once per step") {
 
     constexpr int N_STEPS = 5;
     for (int s = 0; s < N_STEPS; ++s)
-        stepper.step(state, rp.data(), ci.data(), p, s * dt, dt, halo_fn);
+        stepper.step(state, rp.data(), ci.data(), p, s * dt, dt, nullptr, halo_fn);
 
     CHECK(call_count == N_STEPS);
 }
@@ -126,7 +126,7 @@ TEST_CASE("Slice 6.3: halo_fn receives living_rats matching RS+RI+RR+J_total") {
     };
 
     Stepper stepper(N_NODES);
-    stepper.step(state, rp.data(), ci.data(), p, 0.0f, dt, halo_fn);
+    stepper.step(state, rp.data(), ci.data(), p, 0.0f, dt, nullptr, halo_fn);
 
     for (int n = 0; n < N_NODES; ++n)
         CHECK(captured_living[n] == doctest::Approx(expected_living[n]).epsilon(1e-6f));

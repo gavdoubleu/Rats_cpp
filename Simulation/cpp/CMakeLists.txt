@@ -36,6 +36,8 @@ add_library(plague_rats STATIC
     src/ic_generator.cpp
     src/stepper.cpp)
 
+set_target_properties(plague_rats PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 target_include_directories(plague_rats PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${HDF5_INCLUDE_DIRS})
@@ -167,3 +169,18 @@ add_executable(benchmark benchmarks/benchmark.cpp)
 target_link_libraries(benchmark PRIVATE plague_rats)
 
 endif()  # CMAKE_SOURCE_DIR == CMAKE_CURRENT_SOURCE_DIR
+
+# ---------------------------------------------------------------------------
+# June plugin: plague_rats_june_plugin.so
+# Requires JUNE2_INCLUDE_DIR pointing to june2/include (set at configure time).
+# ---------------------------------------------------------------------------
+if(DEFINED JUNE2_INCLUDE_DIR)
+    add_library(plague_rats_june_plugin SHARED plugin/plague_rats_june_plugin.cpp)
+    target_include_directories(plague_rats_june_plugin PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${JUNE2_INCLUDE_DIR})
+    target_link_libraries(plague_rats_june_plugin PRIVATE plague_rats)
+    message(STATUS "plague_rats_june_plugin: enabled (JUNE2_INCLUDE_DIR=${JUNE2_INCLUDE_DIR})")
+else()
+    message(STATUS "plague_rats_june_plugin: skipped (set -DJUNE2_INCLUDE_DIR=<june2/include>)")
+endif()

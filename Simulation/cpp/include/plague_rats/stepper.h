@@ -51,6 +51,7 @@ public:
                      RoundDownConfig round_down_cfg  = {});
 
     /// Advance state one step in-place using the configured method.
+    /// human_pressure_buf: optional [n_local] external forcing from june deposition (nullptr = zero).
     /// halo_fn may be nullptr (no ghost exchange — single-rank or no ghosts).
     void step(float*           state,         // [n_local * N_COMPS], modified in-place
               const int*       row_ptr,
@@ -58,6 +59,7 @@ public:
               const OdeParams& params,
               float            t,
               float            dt,
+              const float*     human_pressure_buf = nullptr,
               HaloExchangeFn   halo_fn = nullptr);
 
     /// Accumulated timing for each sub-phase across all steps.
@@ -88,6 +90,7 @@ private:
     int             n_ghost_;
     Method          method_;
     RoundDownConfig round_down_config_;
+    const float*    human_pressure_buf_ = nullptr;  // set per step, not owned
 
     // Pre-allocated scratch — [n_local + n_ghost] for living-rats (ghost slots
     // filled by halo_fn), [n_local] for accessible_rats, [n_local*N_COMPS] for rhs.

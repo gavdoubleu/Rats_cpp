@@ -90,6 +90,7 @@ void compute_node_rhs(
         float                attach_i,
         float                accessible_rats_n,
         const SeasonalRates& sr,
+        float                human_pressure,
         float*               d)    // node_rhs[N_COMPS]
 {
     constexpr float near_zero = 1e-12f;
@@ -223,16 +224,21 @@ void compute_node_rhs(
              + recovery_dilution * (ns[hII] - ns[hIR])
              + p.infectious_flea_attachment_rate * attach_i;
 
+    // ── Human-to-flea forcing (FS → FE) ──────────────────────────────────────
+    const float human_to_flea = p.human_flea_infection_rate * human_pressure * ns[FS];
+
     // ── Free fleas [FS, FE, FI] ───────────────────────────────────────────────
     d[FS] = p.flea_detachment_rate * detach_S
             + p.rat_death_rate * ns[hSI] * ns[RI]
             + nat_rel_S
             + larval_emergence
-            - (attach_rate_s + sr.free_flea_death_rate) * ns[FS];
+            - (attach_rate_s + sr.free_flea_death_rate) * ns[FS]
+            - human_to_flea;
 
     d[FE] = p.flea_detachment_rate * detach_E
             + p.rat_death_rate * ns[hEI] * ns[RI]
             + nat_rel_E
+            + human_to_flea
             - (p.flea_progression_rate + attach_rate_s + sr.free_flea_death_rate) * ns[FE];
 
     d[FI] = p.flea_detachment_rate * detach_I
@@ -286,7 +292,8 @@ void compute_rhs(
         const OdeParams& params,
         float            t,
         const float*     accessible_rats,
-        float*           rhs_out)
+        float*           rhs_out,
+        const float*     human_pressure_buf)
 {
     const SeasonalRates sr = compute_seasonal_rates(params, t);
 
@@ -308,11 +315,12 @@ void compute_rhs(
             return flux;
         };
 
+        const float hp = human_pressure_buf ? human_pressure_buf[n] : 0.0f;
         compute_node_rhs(ns, params,
                          attach_flux_for(FS),
                          attach_flux_for(FE),
                          attach_flux_for(FI),
-                         R_A, sr, &rhs_out[n * N_COMPS]);
+                         R_A, sr, hp, &rhs_out[n * N_COMPS]);
     }
 }
 
@@ -324,7 +332,8 @@ void compute_rhs(
         int              n_nodes,
         const OdeParams& params,
         float            t,
-        float*           rhs_out)
+        float*           rhs_out,
+        const float*     human_pressure_buf)
 {
     std::vector<float> living_rats(n_nodes);
     compute_living_rats(state, n_nodes, living_rats.data());
@@ -334,7 +343,7 @@ void compute_rhs(
                             params.modifier_cross_node, accessible_rats.data());
 
     compute_rhs(state, row_ptr, col_idx, n_nodes, params, t,
-                accessible_rats.data(), rhs_out);
+                accessible_rats.data(), rhs_out, human_pressure_buf);
 }
 
 // ── Euler step ────────────────────────────────────────────────────────────────
@@ -346,10 +355,11 @@ void euler_step(
         int              n_nodes,
         const OdeParams& params,
         float            t,
-        float            dt)
+        float            dt,
+        const float*     human_pressure_buf)
 {
     std::vector<float> rhs(n_nodes * N_COMPS);
-    compute_rhs(state, row_ptr, col_idx, n_nodes, params, t, rhs.data());
+    compute_rhs(state, row_ptr, col_idx, n_nodes, params, t, rhs.data(), human_pressure_buf);
     const int total = n_nodes * N_COMPS;
     #pragma omp parallel for schedule(static)
     for (int i = 0; i < total; ++i)
