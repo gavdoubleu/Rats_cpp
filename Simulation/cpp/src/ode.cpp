@@ -225,7 +225,9 @@ void compute_node_rhs(
              + p.infectious_flea_attachment_rate * attach_i;
 
     // ── Human-to-flea forcing (FS → FE) ──────────────────────────────────────
-    const float human_to_flea = p.human_flea_infection_rate * human_pressure * ns[FS];
+    // human_pressure already carries the rate (coupling_coeff × deposition_rate);
+    // no additional rate constant needed here.
+    const float human_to_flea = human_pressure * ns[FS];
 
     // ── Free fleas [FS, FE, FI] ───────────────────────────────────────────────
     d[FS] = p.flea_detachment_rate * detach_S

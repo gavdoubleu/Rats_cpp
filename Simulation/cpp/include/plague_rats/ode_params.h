@@ -36,11 +36,6 @@ struct OdeParams {
     // ── Cross-node dispersal ─────────────────────────────────────────────────
     float modifier_cross_node             = 0.02f;
 
-    // ── Human-to-flea coupling ────────────────────────────────────────────────
-    // Rate at which bacteraemic human-hours drive FS → FE transitions.
-    // Units: (person-hours/day)^-1 day^-1, calibrated externally.
-    float human_flea_infection_rate       = 0.0f;
-
     // ── Seasonality: 1 + A*sin(2π*(t-phase)/365) ────────────────────────────
     float rat_birth_seasonality_amplitude              = 0.3f;
     float rat_birth_seasonality_phase                  = 0.0f;

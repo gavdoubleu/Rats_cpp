@@ -109,7 +109,6 @@ SimConfig load_sim_config(const std::string& yaml_path) {
         o.fleas_per_rat                   = gf("fleas_per_rat",                   o.fleas_per_rat);
         o.free_flea_death_rate            = gf("free_flea_death_rate",            o.free_flea_death_rate);
         o.modifier_cross_node             = gf("modifier_cross_node",             o.modifier_cross_node);
-        o.human_flea_infection_rate       = gf("human_flea_infection_rate",       o.human_flea_infection_rate);
 
         o.rat_birth_seasonality_amplitude              = gf("rat_birth_seasonality_amplitude",              o.rat_birth_seasonality_amplitude);
         o.rat_birth_seasonality_phase                  = gf("rat_birth_seasonality_phase",                  o.rat_birth_seasonality_phase);
