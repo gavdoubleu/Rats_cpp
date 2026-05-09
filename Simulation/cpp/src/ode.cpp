@@ -91,7 +91,8 @@ void compute_node_rhs(
         float                accessible_rats_n,
         const SeasonalRates& sr,
         float                human_pressure,
-        float*               d)    // node_rhs[N_COMPS]
+        float*               d,    // node_rhs[N_COMPS]
+        float                human_to_flea_override)
 {
     constexpr float near_zero = 1e-12f;
 
@@ -227,7 +228,9 @@ void compute_node_rhs(
     // ── Human-to-flea forcing (FS → FE) ──────────────────────────────────────
     // human_pressure already carries the rate (coupling_coeff × deposition_rate);
     // no additional rate constant needed here.
-    const float human_to_flea = human_pressure * ns[FS];
+    const float human_to_flea = (human_to_flea_override >= 0.0f)
+                                ? human_to_flea_override
+                                : human_pressure * ns[FS];
 
     // ── Free fleas [FS, FE, FI] ───────────────────────────────────────────────
     d[FS] = p.flea_detachment_rate * detach_S
@@ -295,7 +298,8 @@ void compute_rhs(
         float            t,
         const float*     accessible_rats,
         float*           rhs_out,
-        const float*     human_pressure_buf)
+        const float*     human_pressure_buf,
+        const float*     human_to_flea_override_buf)
 {
     const SeasonalRates sr = compute_seasonal_rates(params, t);
 
@@ -317,12 +321,13 @@ void compute_rhs(
             return flux;
         };
 
-        const float hp = human_pressure_buf ? human_pressure_buf[n] : 0.0f;
+        const float hp       = human_pressure_buf         ? human_pressure_buf[n]         : 0.0f;
+        const float htf_ovrd = human_to_flea_override_buf ? human_to_flea_override_buf[n] : -1.0f;
         compute_node_rhs(ns, params,
                          attach_flux_for(FS),
                          attach_flux_for(FE),
                          attach_flux_for(FI),
-                         R_A, sr, hp, &rhs_out[n * N_COMPS]);
+                         R_A, sr, hp, &rhs_out[n * N_COMPS], htf_ovrd);
     }
 }
 

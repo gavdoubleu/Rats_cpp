@@ -5,7 +5,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-GRAPH_H5="../data/rat_ode_medieval.h5"
+GRAPH_H5="../data/combined_graph.h5"
 CONFIG="configs/medieval_run/run.yaml"
 SEED_LAT=50.6099
 SEED_LON=-2.4546

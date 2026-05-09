@@ -31,6 +31,11 @@ public:
 
         stepper_ = std::make_unique<Stepper>(graph_.n_nodes, 0, Stepper::Method::Euler);
 
+        const uint64_t rank_offset = owned_node_indices_.empty()
+            ? 0ULL : static_cast<uint64_t>(owned_node_indices_[0]);
+        stepper_->configure_stochastic(cfg.stochastic_flea_infection,
+                                       cfg.rng_seed + rank_offset);
+
         if (!cfg.output_directory.empty() && !cfg.output_compartment_indices.empty()) {
             const std::string bin_path  = cfg.output_directory + "/" + cfg.output_file;
             const std::string meta_path = bin_path + ".meta.yaml";

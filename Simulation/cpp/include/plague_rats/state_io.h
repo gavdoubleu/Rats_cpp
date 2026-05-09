@@ -2,6 +2,7 @@
 #include "plague_rats/ode_params.h"
 #include "plague_rats/compartments.h"
 #include "plague_rats/round_down_config.h"
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -31,6 +32,10 @@ struct SimConfig {
 
     // Round-down extinction (built from round_down_compartments + rounding_down_threshold)
     RoundDownConfig round_down_cfg;
+
+    // Stochastic FS→FE contact process (tau-leaping; disabled by default)
+    bool     stochastic_flea_infection = false;
+    uint64_t rng_seed                  = 42;
 };
 
 /// Map a compartment name string to its flat index.

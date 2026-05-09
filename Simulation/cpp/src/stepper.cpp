@@ -3,6 +3,7 @@
 #include "plague_rats/compartments.h"
 #include <algorithm>
 #include <chrono>
+#include <random>
 #ifdef _OPENMP
 #include <omp.h>
 #endif
@@ -31,13 +32,23 @@ Stepper::Stepper(int n_local_nodes, int n_ghost_nodes, Method method,
     }
 }
 
+void Stepper::configure_stochastic(bool enabled, uint64_t seed)
+{
+    stochastic_flea_infection_ = enabled;
+    if (enabled) {
+        rng_.seed(seed);
+        stochastic_human_to_flea_.resize(n_local_, 0.0f);
+    }
+}
+
 void Stepper::eval_rhs_internal(
         const float*     state,
         const int*       row_ptr,
         const int*       col_idx,
         const OdeParams& params,
         float            t,
-        HaloExchangeFn&  halo_fn)
+        HaloExchangeFn&  halo_fn,
+        const float*     human_to_flea_override_buf)
 {
     auto t0 = Clock::now();
     compute_living_rats(state, n_local_, all_living_rats_.data());
@@ -48,7 +59,8 @@ void Stepper::eval_rhs_internal(
                             params.modifier_cross_node, accessible_rats_.data());
     auto t2 = Clock::now();
     compute_rhs(state, row_ptr, col_idx, n_local_, params, t,
-                accessible_rats_.data(), rhs_.data(), human_pressure_buf_);
+                accessible_rats_.data(), rhs_.data(), human_pressure_buf_,
+                human_to_flea_override_buf);
     auto t3 = Clock::now();
 
     diagnostics_.living_rats_seconds     += Seconds(t1 - t0).count();
@@ -119,12 +131,13 @@ void Stepper::euler_step_internal(
         const OdeParams& params,
         float            t,
         float            dt,
-        HaloExchangeFn&  halo_fn)
+        HaloExchangeFn&  halo_fn,
+        const float*     human_to_flea_override_buf)
 {
     if (round_down_config_.enabled)
         std::copy(state, state + n_local_ * N_COMPS, state_before_.data());
 
-    eval_rhs_internal(state, row_ptr, col_idx, params, t, halo_fn);
+    eval_rhs_internal(state, row_ptr, col_idx, params, t, halo_fn, human_to_flea_override_buf);
 
     const int total = n_local_ * N_COMPS;
     auto t_upd0 = Clock::now();
@@ -143,7 +156,8 @@ void Stepper::rk4_step_internal(
         const OdeParams& params,
         float            t,
         float            dt,
-        HaloExchangeFn&  halo_fn)
+        HaloExchangeFn&  halo_fn,
+        const float*     human_to_flea_override_buf)
 {
     if (round_down_config_.enabled)
         std::copy(state, state + n_local_ * N_COMPS, state_before_.data());
@@ -153,7 +167,7 @@ void Stepper::rk4_step_internal(
     auto t_upd = Clock::now();
 
     // k1 = f(state, t)
-    eval_rhs_internal(state, row_ptr, col_idx, params, t, halo_fn);
+    eval_rhs_internal(state, row_ptr, col_idx, params, t, halo_fn, human_to_flea_override_buf);
     t_upd = Clock::now();
     #pragma omp parallel for schedule(static)
     for (int i = 0; i < total; ++i) {
@@ -163,7 +177,8 @@ void Stepper::rk4_step_internal(
     diagnostics_.state_update_seconds += Seconds(Clock::now() - t_upd).count();
 
     // k2 = f(state + dt/2*k1, t + dt/2)
-    eval_rhs_internal(state_temp_.data(), row_ptr, col_idx, params, t + 0.5f * dt, halo_fn);
+    eval_rhs_internal(state_temp_.data(), row_ptr, col_idx, params, t + 0.5f * dt, halo_fn,
+                      human_to_flea_override_buf);
     t_upd = Clock::now();
     #pragma omp parallel for schedule(static)
     for (int i = 0; i < total; ++i) {
@@ -173,7 +188,8 @@ void Stepper::rk4_step_internal(
     diagnostics_.state_update_seconds += Seconds(Clock::now() - t_upd).count();
 
     // k3 = f(state + dt/2*k2, t + dt/2)
-    eval_rhs_internal(state_temp_.data(), row_ptr, col_idx, params, t + 0.5f * dt, halo_fn);
+    eval_rhs_internal(state_temp_.data(), row_ptr, col_idx, params, t + 0.5f * dt, halo_fn,
+                      human_to_flea_override_buf);
     t_upd = Clock::now();
     #pragma omp parallel for schedule(static)
     for (int i = 0; i < total; ++i) {
@@ -183,7 +199,8 @@ void Stepper::rk4_step_internal(
     diagnostics_.state_update_seconds += Seconds(Clock::now() - t_upd).count();
 
     // k4 = f(state + dt*k3, t + dt)
-    eval_rhs_internal(state_temp_.data(), row_ptr, col_idx, params, t + dt, halo_fn);
+    eval_rhs_internal(state_temp_.data(), row_ptr, col_idx, params, t + dt, halo_fn,
+                      human_to_flea_override_buf);
     t_upd = Clock::now();
     #pragma omp parallel for schedule(static)
     for (int i = 0; i < total; ++i) {
@@ -206,12 +223,31 @@ void Stepper::step(
         HaloExchangeFn   halo_fn)
 {
     human_pressure_buf_ = human_pressure_buf;
+
+    if (stochastic_flea_infection_ && human_pressure_buf) {
+        for (int i = 0; i < n_local_; ++i) {
+            const float ns_FS  = state[i * N_COMPS + FS];
+            const float lambda = human_pressure_buf[i] * ns_FS * dt;
+            const int   draw   = (lambda > 0.0f)
+                                 ? std::poisson_distribution<int>(
+                                       static_cast<double>(lambda))(rng_)
+                                 : 0;
+            stochastic_human_to_flea_[i] = std::min(static_cast<float>(draw) / dt,
+                                                     ns_FS / dt);
+        }
+        stochastic_human_to_flea_buf_ = stochastic_human_to_flea_.data();
+    } else {
+        stochastic_human_to_flea_buf_ = nullptr;
+    }
+
     switch (method_) {
         case Method::Euler:
-            euler_step_internal(state, row_ptr, col_idx, params, t, dt, halo_fn);
+            euler_step_internal(state, row_ptr, col_idx, params, t, dt, halo_fn,
+                                stochastic_human_to_flea_buf_);
             break;
         case Method::RK4:
-            rk4_step_internal(state, row_ptr, col_idx, params, t, dt, halo_fn);
+            rk4_step_internal(state, row_ptr, col_idx, params, t, dt, halo_fn,
+                              stochastic_human_to_flea_buf_);
             break;
     }
 }

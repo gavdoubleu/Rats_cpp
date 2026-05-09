@@ -1,15 +1,15 @@
 input:
-  graph_h5: ../data/rat_ode_medieval.h5
+  graph_h5: ../data/combined_graph.h5
   initial_state_h5: configs/medieval_run/initial_state.h5
 
 simulation:
-  dt: 0.1
+  dt: 0.2
   t_end: 2190 # 1460    # 731
 #  integrator: rk4
 
 output:
-  directory: results/medieval_run/
-  output_file: long_run_dt_0.1_euler_cascadeh_threshold_0.1.bin
+  directory: results/medieval_combined_run/
+  output_file: combined_graph_dt_0.2_euler_cascadeh_threshold_0.5.bin
   snapshot_interval_days: 2.0
   flush_interval_days: 31.0
   compartments:
@@ -19,8 +19,8 @@ output:
     - FS
     - FE
     - FI
-    # - hSS
-    # - hSI
+    - hSS
+    - hSI
     # - hSR
     # - hIS
     # - hII
@@ -89,7 +89,7 @@ round_down_compartments:
 #   - hSJ
 #   - hEJ
 #   - hIJ
-rounding_down_threshold: 0.1
+rounding_down_threshold: 0.5
 
 ode_params:
   # Transmission

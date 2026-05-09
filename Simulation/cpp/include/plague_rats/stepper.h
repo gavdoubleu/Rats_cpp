@@ -2,6 +2,7 @@
 #include "plague_rats/ode_params.h"
 #include "plague_rats/round_down_config.h"
 #include <functional>
+#include <random>
 #include <vector>
 
 namespace plague_rats {
@@ -62,6 +63,10 @@ public:
               const float*     human_pressure_buf = nullptr,
               HaloExchangeFn   halo_fn = nullptr);
 
+    /// Enable Poisson tau-leaping for the FS→FE human-contact step.
+    /// seed is combined with a rank offset in the plugin before calling.
+    void configure_stochastic(bool enabled, uint64_t seed);
+
     /// Accumulated timing for each sub-phase across all steps.
     const StepperDiagnostics& diagnostics() const { return diagnostics_; }
 
@@ -76,21 +81,30 @@ public:
 private:
     /// Compute living_rats → halo_fn → accessible_rats → rhs_ (no alloc).
     void eval_rhs_internal(const float* state, const int* row_ptr, const int* col_idx,
-                           const OdeParams& params, float t, HaloExchangeFn& halo_fn);
+                           const OdeParams& params, float t, HaloExchangeFn& halo_fn,
+                           const float* human_to_flea_override_buf = nullptr);
 
     void euler_step_internal(float* state, const int* row_ptr, const int* col_idx,
                              const OdeParams& params, float t, float dt,
-                             HaloExchangeFn& halo_fn);
+                             HaloExchangeFn& halo_fn,
+                             const float* human_to_flea_override_buf = nullptr);
 
     void rk4_step_internal(float* state, const int* row_ptr, const int* col_idx,
                            const OdeParams& params, float t, float dt,
-                           HaloExchangeFn& halo_fn);
+                           HaloExchangeFn& halo_fn,
+                           const float* human_to_flea_override_buf = nullptr);
 
     int             n_local_;
     int             n_ghost_;
     Method          method_;
     RoundDownConfig round_down_config_;
     const float*    human_pressure_buf_ = nullptr;  // set per step, not owned
+
+    // Stochastic FS→FE contact (tau-leaping)
+    bool                stochastic_flea_infection_       = false;
+    std::mt19937_64     rng_;
+    std::vector<float>  stochastic_human_to_flea_;       // [n_local], pre-computed each step
+    const float*        stochastic_human_to_flea_buf_   = nullptr;
 
     // Pre-allocated scratch — [n_local + n_ghost] for living-rats (ghost slots
     // filled by halo_fn), [n_local] for accessible_rats, [n_local*N_COMPS] for rhs.

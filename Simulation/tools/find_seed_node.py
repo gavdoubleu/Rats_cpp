@@ -15,7 +15,7 @@ def find_nearest_node(h5_path, target_lat, target_lon):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Find nearest graph node to a lat/lon coordinate")
-    parser.add_argument("h5_path", help="Path to rat_ode_medieval.h5")
+    parser.add_argument("h5_path", help="Path to .h5 node graph")
     parser.add_argument("lat", type=float, help="Target latitude")
     parser.add_argument("lon", type=float, help="Target longitude")
     args = parser.parse_args()

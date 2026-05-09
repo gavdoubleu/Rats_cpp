@@ -59,15 +59,16 @@ void compute_attachment_flux(
 /// sr must be pre-computed via compute_seasonal_rates(params, t) — hoisted outside
 /// the node loop so trig evaluations happen once per timestep, not once per node.
 void compute_node_rhs(
-    const float*        node_state,       // [N_COMPS]
+    const float*        node_state,         // [N_COMPS]
     const OdeParams&    params,
     float               attach_flux_s,
     float               attach_flux_e,
     float               attach_flux_i,
     float               accessible_rats_n,
     const SeasonalRates& sr,
-    float               human_pressure,   // person-hours/day from june deposition
-    float*              node_rhs          // [N_COMPS], output
+    float               human_pressure,     // person-hours/day from june deposition
+    float*              node_rhs,           // [N_COMPS], output
+    float               human_to_flea_override = -1.0f  // <0 → compute from human_pressure*FS
 );
 
 /// Compute RHS for all nodes (OpenMP parallel, two-phase).
@@ -87,6 +88,7 @@ void compute_rhs(
 /// Compute RHS given pre-computed accessible_rats — no heap allocation.
 /// Use from Stepper to avoid per-step allocations.
 /// human_pressure_buf: optional [n_nodes] external forcing from june deposition (nullptr = zero).
+/// human_to_flea_override_buf: optional [n_nodes] pre-computed FS→FE flux overrides (nullptr = auto).
 void compute_rhs(
     const float*     state,            // [n_nodes * N_COMPS]
     const int*       row_ptr,
@@ -96,7 +98,8 @@ void compute_rhs(
     float            t,
     const float*     accessible_rats,  // [n_nodes], pre-computed
     float*           rhs_out,          // [n_nodes * N_COMPS]
-    const float*     human_pressure_buf = nullptr
+    const float*     human_pressure_buf          = nullptr,
+    const float*     human_to_flea_override_buf  = nullptr
 );
 
 /// Advance state one Euler step in-place.

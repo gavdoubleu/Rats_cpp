@@ -126,6 +126,15 @@ SimConfig load_sim_config(const std::string& yaml_path) {
         o.larval_death_seasonality_phase               = gf("larval_death_seasonality_phase",               o.larval_death_seasonality_phase);
     }
 
+    // stochastic flea infection
+    if (root["simulation"]) {
+        const auto& s = root["simulation"];
+        if (s["stochastic_flea_infection"])
+            cfg.stochastic_flea_infection = s["stochastic_flea_infection"].as<bool>();
+        if (s["rng_seed"])
+            cfg.rng_seed = s["rng_seed"].as<uint64_t>();
+    }
+
     // round-down extinction
     if (root["round_down_compartments"]) {
         const float threshold = root["rounding_down_threshold"]
