@@ -64,6 +64,14 @@ cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j$(nproc)
 ```
 
+**Important:** when building `libplague_rats_june_plugin.so` for use as a JUNE2
+`compartmental_model_sidecar` plugin, build it in the **same environment**
+(same conda env / same HDF5 install) as `disease_sim`. JUNE2 `dlopen`s this
+library into its own process; if the two are linked against different HDF5
+C++ builds, the duplicate `DataSpace::ALL_` singleton corrupts HDF5's
+internal state and aborts with `DataSpace::getConstant is being invoked on
+an allocated ALL_`.
+
 Binaries land in `build/`:
 - `plague_rats_cpp` — main simulation runner
 - `gen_initial_state` — initial condition generator
