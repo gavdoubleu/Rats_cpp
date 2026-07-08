@@ -1,0 +1,38 @@
+# Rat Epidemic Simulation Output
+
+Vocabulary for how the C++ rat-plague ODE simulation represents and writes spatial state, consumed downstream by the Animations plotting code.
+
+## Language
+
+**Node**:
+A single point in the raw simulation graph (loaded from HDF5), carrying its own compartment state (RS/RI/FS/FI) and lat/lon.
+_Avoid_: Point, vertex (when referring to simulation state specifically).
+
+**Output bin**:
+A ~250m grid cell that one or more nodes are aggregated into at write-time (`buildGridBins`), when the writer is configured to spatially aggregate. Each output bin has a single summed compartment state and a `bin_centroid_lat`/`bin_centroid_lon`. When aggregation is on, `state.bin` rows are output bins, not nodes.
+_Avoid_: Grid cell, bin (ambiguous — use "output bin" to disambiguate from render cell), grid.
+
+**Render cell**:
+A cell in the unrelated, downstream heatmap grid built by the Animations plotting code (`compute_grid_indices`, `grid_resolution`) purely for visual rasterisation. Has no relationship to output bins other than both eventually holding a value per geographic cell.
+_Avoid_: Grid cell, bin, grid (ambiguous with output bin).
+
+**Aggregated run**:
+A simulation run whose `state.bin.meta.yaml` has `aggregated: true` — rows are output bins (count `n_rows`), coordinates come from `bin_centroid_lat`/`bin_centroid_lon` in the meta YAML, not from the HDF5 graph's node coordinates.
+
+**Row**:
+A generic term for one entry along `state.bin`'s second axis — a **Node** in a non-aggregated run, an **Output bin** in an **Aggregated run**. Used in code/logs that operate the same way regardless of which one it is (e.g. coordinate lookup, bounding-box filtering).
+
+## Relationships
+
+- A **Node** is aggregated into exactly one **Output bin** (many-to-one), only in an **Aggregated run**.
+- An **Output bin**'s coordinates are its member nodes' centroid, stored in the meta YAML — not derivable from the HDF5 graph.
+- A **Render cell** is populated by rasterising either raw **Node** values or **Output bin** values, depending on whether the run was aggregated; it never contains a reference back to nodes or output bins.
+
+## Example dialogue
+
+> **Dev:** "The animation script loads node coordinates from the H5 graph and indexes into the frame array — why is that failing?"
+> **Domain expert:** "Because that run is an **Aggregated run** — the frame array holds one row per **Output bin**, not per **Node**. You need the `bin_centroid_lat`/`bin_centroid_lon` from the meta YAML, not the H5 node coordinates."
+
+## Flagged ambiguities
+
+- "grid" and "bin" were used for both the write-time spatial aggregation and the downstream render heatmap — resolved: **Output bin** (write-time, 250m, from `buildGridBins`) vs **Render cell** (render-time, `grid_resolution`, purely visual). Code and docs should use these terms, not bare "grid"/"bin"/"node" when the meaning is ambiguous.
