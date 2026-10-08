@@ -400,3 +400,40 @@ TEST_CASE("Slice 3.4: SnapshotWriter aggregates nodes into bins via node_to_bin"
     fs::remove(bin_path);
     fs::remove(meta_path);
 }
+
+
+// ── Round-down config: Erlang chains named as a whole ─────────────────────────
+
+static std::string write_round_down_yaml(const std::string& round_down_block) {
+    const std::string path = tmp_path("round_down.yaml");
+    std::ofstream f(path);
+    f << "rounding_down_threshold: 0.5\n"
+      << "round_down_compartments:\n" << round_down_block;
+    return path;
+}
+
+TEST_CASE("round_down_compartments: 'J' selects the whole juvenile chain with cascade") {
+    const auto cfg = load_sim_config(write_round_down_yaml(
+        "  - FS\n"
+        "  - name: J\n"
+        "    cascades_to: [hSJ, hEJ, hIJ]\n"));
+    REQUIRE(cfg.round_down_cfg.enabled);
+    REQUIRE(cfg.round_down_cfg.entries.size() == 2);
+    const auto& juvenile_entry = cfg.round_down_cfg.entries[1];
+    CHECK(juvenile_entry.comp_idx      == J_STAGE_0);
+    CHECK(juvenile_entry.stage_count   == N_JUV);
+    CHECK(juvenile_entry.adj_threshold == 0.5f);
+    CHECK(juvenile_entry.cascades_to.size() == 3);
+}
+
+TEST_CASE("round_down_compartments: 'L' selects the whole larval chain") {
+    const auto cfg = load_sim_config(write_round_down_yaml("  - L\n"));
+    REQUIRE(cfg.round_down_cfg.entries.size() == 1);
+    CHECK(cfg.round_down_cfg.entries[0].comp_idx    == L_STAGE_0);
+    CHECK(cfg.round_down_cfg.entries[0].stage_count == N_LARV);
+}
+
+TEST_CASE("round_down_compartments: per-stage names are rejected") {
+    CHECK_THROWS_AS(load_sim_config(write_round_down_yaml("  - J0\n")), std::invalid_argument);
+    CHECK_THROWS_AS(load_sim_config(write_round_down_yaml("  - name: L0\n")), std::invalid_argument);
+}

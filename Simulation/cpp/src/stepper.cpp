@@ -96,12 +96,20 @@ void Stepper::apply_round_down(float* state)
             } else if (e.host_idx >= 0) {
                 eff_before = ns_before[e.comp_idx] * ns_before[e.host_idx];
                 eff_after  = ns       [e.comp_idx] * ns       [e.host_idx];
+            } else if (e.stage_count > 1) {
+                eff_before = 0.0f;
+                eff_after  = 0.0f;
+                for (int stage = 0; stage < e.stage_count; ++stage) {
+                    eff_before += ns_before[e.comp_idx + stage];
+                    eff_after  += ns       [e.comp_idx + stage];
+                }
             } else {
                 eff_before = ns_before[e.comp_idx];
                 eff_after  = ns       [e.comp_idx];
             }
             if (eff_after < e.adj_threshold && eff_after < eff_before)
-                zero_flag[e.comp_idx] = true;
+                for (int stage = 0; stage < e.stage_count; ++stage)
+                    zero_flag[e.comp_idx + stage] = true;
         }
 
         // Phase 2: cascade — for each zeroed host, zero its hXY compartments

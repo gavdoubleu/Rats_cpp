@@ -42,7 +42,7 @@ output:
 #   EXTENSIVE (total-count) compartments — effective = compartment value
 #     RS, RI, RR          : total adult rats in each class
 #     FS, FE, FI          : total free fleas (susceptible / exposed / infectious)
-#     J0, L0, ...         : Erlang-chain sub-stages (see note below)
+#     J, L                : Erlang chains, effective = sum over all stages
 #
 #   INTENSIVE (per-rat) compartments — effective = compartment value * host count
 #     hSS, hES, hIS  →  effective = h * RS   (fleas per susceptible rat × RS)
@@ -53,12 +53,12 @@ output:
 #   represents 9 real fleas.  The threshold is applied to the total h*host,
 #   not to h alone.
 #
-#   ERLANG CHAIN sub-stages (J0, L0, ...):
+#   ERLANG CHAINS (J, L):
 #     The number of sub-stages (N_JUV, N_LARV in compartments.h) is chosen
 #     to control the variance of the maturation-time distribution, not to
-#     subdivide a biological count.  A single stage with value 0.3 when
-#     N_JUV = 4 is equivalent to 0.3/4 = 0.075 of the total population, so
-#     the extinction threshold is scaled to threshold / N_stages.
+#     subdivide a biological count.  So a chain is rounded down as a whole:
+#     all stages are zeroed when the chain total falls below the threshold.
+#     Per-stage names (J0, L2, ...) are rejected here.
 round_down_compartments:
   # --- Rat compartments: cascade-zero hosted fleas and release to free pool ---
   - name: RS
@@ -72,10 +72,10 @@ round_down_compartments:
   - FE
   - FI
   # --- Juvenile rats: cascade-zero juvenile-hosted fleas ---
-  - name: J0
+  - name: J
     cascades_to: [hSJ, hEJ, hIJ]
-  # --- Erlang sub-stages (threshold = rounding_down_threshold / N_stages) ---
-#   - L0     # flea larval stage 0 of N_LARV  (threshold = 1.0 / N_LARV)
+  # --- Flea larval chain (whole chain, by total) ---
+#   - L
   # --- Individual h-compartment entries are NOT needed: cascade handles them ---
 #   - hSS
 #   - hES

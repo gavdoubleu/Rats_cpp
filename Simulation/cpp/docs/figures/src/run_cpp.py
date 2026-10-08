@@ -31,7 +31,7 @@ MEDIEVAL_ROUND_DOWN = [
     {"name": "RI", "cascades_to": ["hSI", "hEI", "hII"]},
     {"name": "RR", "cascades_to": ["hSR", "hER", "hIR"]},
     "FS", "FE", "FI",
-    {"name": "J0", "cascades_to": ["hSJ", "hEJ", "hIJ"]},
+    {"name": "J", "cascades_to": ["hSJ", "hEJ", "hIJ"]},
 ]
 
 

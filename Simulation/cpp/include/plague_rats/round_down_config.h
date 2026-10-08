@@ -32,8 +32,13 @@ inline CascadeTarget make_cascade_target(int h_idx) {
 /// Describes how to evaluate the "effective population" for one compartment
 /// when deciding whether to apply the round-down extinction rule.
 ///
-/// Extensive compartments (RS, RI, RR, FS, FE, FI, J stages, L stages):
+/// Extensive compartments (RS, RI, RR, FS, FE, FI):
 ///   effective_value = state[comp_idx]
+///
+/// Erlang chains (juvenile J, larval L), stage_count > 1:
+///   effective_value = sum of state[comp_idx .. comp_idx + stage_count - 1]
+///   All stages are zeroed together. The stages only shape the maturation-time
+///   distribution, so the chain total is the biologically meaningful count.
 ///
 /// Intensive h-compartments on a single rat class (hSS..hIR):
 ///   effective_value = state[comp_idx] * state[host_idx]
@@ -46,6 +51,7 @@ struct RoundDownEntry {
     int   comp_idx;        ///< compartment index to conditionally zero
     int   host_idx;        ///< >=0: multiply by state[host_idx]; -1 otherwise
     bool  host_is_J_total; ///< true for hSJ/hEJ/hIJ: multiply by J_total
+    int   stage_count;     ///< >1: comp_idx is the first stage of an Erlang chain
     float adj_threshold;   ///< extinction fires when effective_value < adj_threshold
     std::vector<CascadeTarget> cascades_to; ///< zero these (and release to FX) when comp_idx is zeroed
 };
@@ -57,6 +63,8 @@ struct RoundDownConfig {
 
 /// Build a RoundDownConfig from pre-resolved compartment indices and a base threshold.
 /// Classifies each index into its compartment type and computes adj_threshold.
+/// Any stage index of an Erlang chain (J or L) selects the whole chain; the
+/// entry is keyed on the chain's first stage (J_STAGE_0 / L_STAGE_0).
 /// cascade_map: maps a host compartment index to a list of h-compartment indices
 /// that should be cascade-zeroed (with fleas released to FX) when that host is zeroed.
 /// Returns a disabled config when indices is empty.
@@ -69,33 +77,33 @@ inline RoundDownConfig build_round_down_config(
     if (compartment_indices.empty()) return cfg;
 
     cfg.enabled = true;
-    for (const int idx : compartment_indices) {
+    for (int idx : compartment_indices) {
+        if (idx >= J_STAGE_0 && idx < J_STAGE_0 + N_JUV)   idx = J_STAGE_0;
+        if (idx >= L_STAGE_0 && idx < L_STAGE_0 + N_LARV)  idx = L_STAGE_0;
+
         RoundDownEntry e;
-        e.comp_idx       = idx;
+        e.comp_idx        = idx;
         e.host_is_J_total = false;
+        e.stage_count     = 1;
+        e.adj_threshold   = threshold;
 
         if (idx >= hSS && idx <= hIS) {
-            e.host_idx     = RS;
-            e.adj_threshold = threshold;
+            e.host_idx = RS;
         } else if (idx >= hSI && idx <= hII) {
-            e.host_idx     = RI;
-            e.adj_threshold = threshold;
+            e.host_idx = RI;
         } else if (idx >= hSR && idx <= hIR) {
-            e.host_idx     = RR;
-            e.adj_threshold = threshold;
+            e.host_idx = RR;
         } else if (idx == hSJ || idx == hEJ || idx == hIJ) {
-            e.host_idx      = -1;
+            e.host_idx        = -1;
             e.host_is_J_total = true;
-            e.adj_threshold  = threshold;
-        } else if (idx >= J_STAGE_0 && idx < J_STAGE_0 + N_JUV) {
-            e.host_idx     = -1;
-            e.adj_threshold = threshold / static_cast<float>(N_JUV);
-        } else if (idx >= L_STAGE_0 && idx < L_STAGE_0 + N_LARV) {
-            e.host_idx     = -1;
-            e.adj_threshold = threshold / static_cast<float>(N_LARV);
+        } else if (idx == J_STAGE_0) {
+            e.host_idx    = -1;
+            e.stage_count = N_JUV;
+        } else if (idx == L_STAGE_0) {
+            e.host_idx    = -1;
+            e.stage_count = N_LARV;
         } else {
-            e.host_idx     = -1;
-            e.adj_threshold = threshold;
+            e.host_idx = -1;
         }
 
         auto it = cascade_map.find(idx);

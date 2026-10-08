@@ -323,23 +323,75 @@ TEST_CASE("Slice 7.5: hIS with hIS*RS >= threshold is not zeroed") {
 }
 
 
-// ── Slice 7.6: J-stage threshold is threshold/N_JUV ──────────────────────────
+// ── Slice 7.6: juvenile Erlang chain is rounded down by its total ─────────────
 
-TEST_CASE("Slice 7.6: J0 below threshold/N_JUV and decreasing is zeroed") {
+TEST_CASE("Slice 7.6a: J chain total below threshold and decreasing zeroes every stage") {
     std::vector<int> rp, ci;
     make_isolated_graph(rp, ci);
 
-    // N_JUV=1, so adj_threshold = 1.0/1 = 1.0
-    // J[0]=0.5 < 1.0, birth_flux=0 → J[0] decreases via natural death and maturation
+    // Total J = 0.5 < 1.0 spread over all stages; no adults → no births,
+    // so the chain total only falls (natural death, maturation out).
     float state[N_COMPS] = {};
-    state[J_STAGE_0] = 0.5f;
+    for (int stage = 0; stage < N_JUV; ++stage)
+        state[J_STAGE_0 + stage] = 0.5f / N_JUV;
 
     OdeParams p = no_seasonality_params();
     RoundDownConfig rd = build_round_down_config({J_STAGE_0}, 1.0f);
     Stepper stepper(1, 0, Stepper::Method::Euler, rd);
     stepper.step(state, rp.data(), ci.data(), p, 0.0f, 1.0f);
 
-    CHECK(state[J_STAGE_0] == 0.0f);
+    for (int stage = 0; stage < N_JUV; ++stage)
+        CHECK(state[J_STAGE_0 + stage] == 0.0f);
+}
+
+TEST_CASE("Slice 7.6b: tiny J stage is kept while the chain total is above threshold") {
+    std::vector<int> rp, ci;
+    make_isolated_graph(rp, ci);
+
+    // First stage tiny, last stage holds the bulk: total ≈ 5 > 1.0.
+    // Under the old per-stage rule the first stage would have been zeroed.
+    float state[N_COMPS] = {};
+    state[J_STAGE_0]             = 0.01f;
+    state[J_STAGE_0 + N_JUV - 1] += 5.0f;
+
+    OdeParams p = no_seasonality_params();
+    RoundDownConfig rd = build_round_down_config({J_STAGE_0}, 1.0f);
+    Stepper stepper(1, 0, Stepper::Method::Euler, rd);
+    stepper.step(state, rp.data(), ci.data(), p, 0.0f, 1.0f);
+
+    float juvenile_total = 0.0f;
+    for (int stage = 0; stage < N_JUV; ++stage) juvenile_total += state[J_STAGE_0 + stage];
+    CHECK(juvenile_total > 1.0f);
+    CHECK(state[J_STAGE_0] > 0.0f);
+}
+
+TEST_CASE("Slice 7.6c: J chain total below threshold but rising is not zeroed") {
+    std::vector<int> rp, ci;
+    make_isolated_graph(rp, ci);
+
+    // RS=10 → birth flux ≈ 0.088·10·(1 − 10.5/35) ≈ 0.62/day into J[0],
+    // far above juvenile losses (≈ 0.06·0.5), so the total rises.
+    float state[N_COMPS] = {};
+    state[RS] = 10.0f;
+    for (int stage = 0; stage < N_JUV; ++stage)
+        state[J_STAGE_0 + stage] = 0.5f / N_JUV;
+
+    OdeParams p = no_seasonality_params();
+    RoundDownConfig rd = build_round_down_config({J_STAGE_0}, 1.0f);
+    Stepper stepper(1, 0, Stepper::Method::Euler, rd);
+    stepper.step(state, rp.data(), ci.data(), p, 0.0f, 0.5f);
+
+    float juvenile_total = 0.0f;
+    for (int stage = 0; stage < N_JUV; ++stage) juvenile_total += state[J_STAGE_0 + stage];
+    CHECK(juvenile_total > 0.5f);
+}
+
+TEST_CASE("Slice 7.6d: any J stage index selects the whole chain") {
+    const RoundDownConfig rd = build_round_down_config({J_STAGE_0 + N_JUV - 1}, 1.0f);
+    REQUIRE(rd.entries.size() == 1);
+    CHECK(rd.entries[0].comp_idx    == J_STAGE_0);
+    CHECK(rd.entries[0].stage_count == N_JUV);
+    CHECK(rd.entries[0].adj_threshold == 1.0f);
 }
 
 

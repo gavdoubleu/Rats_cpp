@@ -39,6 +39,18 @@ int compartment_index_from_name(const std::string& name) {
     throw std::invalid_argument("Unknown compartment name: " + name);
 }
 
+// Round-down entries name Erlang chains as a whole ("J", "L"); per-stage
+// names are rejected because the chain total, not a stage, is the count.
+static int round_down_index_from_name(const std::string& name) {
+    if (name == "J") return J_STAGE_0;
+    if (name == "L") return L_STAGE_0;
+    if (name.size() >= 2 && (name[0] == 'J' || name[0] == 'L') && std::isdigit(name[1]))
+        throw std::invalid_argument(
+            "round_down_compartments: per-stage name '" + name + "' not allowed; use '"
+            + name.substr(0, 1) + "' to round down the whole Erlang chain");
+    return compartment_index_from_name(name);
+}
+
 // ── YAML loading ──────────────────────────────────────────────────────────────
 
 static float get_float(const YAML::Node& node, const char* key, float default_val) {
@@ -146,9 +158,9 @@ SimConfig load_sim_config(const std::string& yaml_path) {
         for (const auto& node : root["round_down_compartments"]) {
             int idx;
             if (node.IsScalar()) {
-                idx = compartment_index_from_name(node.as<std::string>());
+                idx = round_down_index_from_name(node.as<std::string>());
             } else {
-                idx = compartment_index_from_name(node["name"].as<std::string>());
+                idx = round_down_index_from_name(node["name"].as<std::string>());
                 if (node["cascades_to"])
                     for (const auto& c : node["cascades_to"])
                         cascade_map[idx].push_back(
