@@ -22,6 +22,10 @@ A simulation run whose `state.bin.meta.yaml` has `aggregated: true` — rows are
 **Row**:
 A generic term for one entry along `state.bin`'s second axis — a **Node** in a non-aggregated run, an **Output bin** in an **Aggregated run**. Used in code/logs that operate the same way regardless of which one it is (e.g. coordinate lookup, bounding-box filtering).
 
+**Region query**:
+Filtering **Output bins** to those within a radius (km, haversine great-circle) of a supplied lat/lon, then summing compartments across the surviving bins per snapshot — used by `plot_snapshot.py`'s `--lat/--lon/--radius-km` mode. Only valid for an **Aggregated run** (needs `bin_centroid_lat`/`bin_centroid_lon`); errors on a non-aggregated run or a radius matching zero bins, rather than silently plotting zeros. If `--radius-km` is omitted, falls back to the single nearest **Output bin** to the supplied lat/lon (no summing).
+_Avoid_: "filter", "catchment" (use "region query" so it's greppable alongside the other terms here).
+
 ## Relationships
 
 - A **Node** is aggregated into exactly one **Output bin** (many-to-one), only in an **Aggregated run**.

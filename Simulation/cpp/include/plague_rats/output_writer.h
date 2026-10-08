@@ -7,7 +7,9 @@ namespace plague_rats {
 
 /// Writes state snapshots to a pre-allocated flat binary file.
 ///
-/// Layout: float32[n_snapshots, n_nodes, n_output_comps], row-major.
+/// Layout: float32[n_snapshots, n_rows, n_output_comps], row-major, where
+/// n_rows is n_nodes (unaggregated) or n_bins (spatially aggregated — see
+/// below).
 /// Snapshots accumulate in a RAM ring buffer; when the buffer reaches
 /// flush_capacity snapshots (or on destruction), they are written to disk
 /// in a single fwrite for maximum throughput.
@@ -15,7 +17,13 @@ namespace plague_rats {
 /// A companion YAML sidecar is written on close describing shape, dtype,
 /// compartment names, and time axis for numpy reconstruction:
 ///   np.fromfile('state.bin', dtype=np.float32)
-///     .reshape(n_snapshots, n_nodes, n_output_comps)
+///     .reshape(n_snapshots, n_rows, n_output_comps)
+///
+/// Optional spatial aggregation: pass node_to_bin (size n_nodes, values in
+/// [0, n_bins)) to sum each output compartment across all nodes sharing a
+/// bin before recording. bin_centroid_lat/lon (size n_bins) are written to
+/// the meta YAML so aggregated output stays georeferenceable. Leave
+/// node_to_bin empty (default) for the original one-row-per-node behaviour.
 class SnapshotWriter {
 public:
     SnapshotWriter(const std::string& bin_path,
@@ -26,7 +34,11 @@ public:
                    float              snapshot_interval_days,
                    float              flush_interval_days,
                    float              t_end,
-                   float              dt);
+                   float              dt,
+                   const std::vector<int>&   node_to_bin = {},
+                   int                        n_bins = 0,
+                   const std::vector<float>&  bin_centroid_lat = {},
+                   const std::vector<float>&  bin_centroid_lon = {});
 
     ~SnapshotWriter();
 
@@ -47,9 +59,14 @@ private:
     std::string meta_yaml_path_;
     FILE*       file_           = nullptr;
     int         n_nodes_;
+    int         n_rows_;         // n_nodes_ unaggregated, else n_bins
     int         n_output_comps_;
     std::vector<int>         output_comp_indices_;
     std::vector<std::string> output_comp_names_;
+
+    std::vector<int>   node_to_bin_;        // empty => no aggregation
+    std::vector<float> bin_centroid_lat_;
+    std::vector<float> bin_centroid_lon_;
 
     int   snapshot_step_interval_;  // record every N steps
     int   flush_capacity_;          // number of snapshots per flush

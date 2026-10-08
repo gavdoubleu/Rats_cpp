@@ -3,10 +3,12 @@
 #include "plague_rats/state_io.h"
 #include "plague_rats/network.h"
 #include "plague_rats/output_writer.h"
+#include "plague_rats/spatial_binning.h"
 #include "plague_rats/compartments.h"
 #include <cstring>
 #include <cmath>
 #include <fstream>
+#include <sstream>
 #include <filesystem>
 
 using namespace plague_rats;
@@ -143,6 +145,79 @@ TEST_CASE("Slice 3.2: load_graph_from_hdf5 reads rat_ode_medieval.h5 with correc
 }
 
 
+// ── Spatial binning (grid aggregation for plugin snapshot output) ────────────
+
+TEST_CASE("buildGridBins groups nearby nodes and separates distant ones") {
+    GraphData g;
+    g.n_nodes = 5;
+    g.row_ptr = {0, 0, 0, 0, 0, 0};
+    // Nodes 0,1: ~50m apart, same 250m cell.
+    // Node 2: ~50km east of nodes 0,1 -> distinct cell.
+    // Nodes 3,4: coincide with node 2's location -> same cell as node 2.
+    g.latitudes  = {52.000f, 52.000f, 52.000f, 52.000f, 52.000f};
+    g.longitudes = {-1.0000f, -0.9995f, -0.2500f, -0.2500f, -0.2500f};
+
+    std::vector<int>   node_to_bin;
+    int                n_bins = 0;
+    std::vector<float> centroid_lat, centroid_lon;
+    buildGridBins(g, 250.0f, node_to_bin, n_bins, centroid_lat, centroid_lon);
+
+    CHECK(n_bins == 2);
+    CHECK(node_to_bin[0] == node_to_bin[1]);
+    CHECK(node_to_bin[2] == node_to_bin[3]);
+    CHECK(node_to_bin[3] == node_to_bin[4]);
+    CHECK(node_to_bin[0] != node_to_bin[2]);
+
+    CHECK(static_cast<int>(centroid_lat.size()) == n_bins);
+    CHECK(static_cast<int>(centroid_lon.size()) == n_bins);
+    const int bin_a = node_to_bin[0];
+    const int bin_b = node_to_bin[2];
+    CHECK(centroid_lon[bin_a] == doctest::Approx(-0.99975f).epsilon(1e-4));
+    CHECK(centroid_lon[bin_b] == doctest::Approx(-0.25f).epsilon(1e-4));
+}
+
+TEST_CASE("buildGridBins on real rat_network_sparse.h5 aggregates ~868k nodes down "
+          "to a tractable bin count at 250m") {
+    const std::string h5_path =
+        "/home/gavin/Documents/June_plus_plus/JUNE2/data/data_plague/rat_network_sparse.h5";
+    if (!fs::exists(h5_path)) {
+        MESSAGE("Skipping real-graph binning test: " << h5_path << " not found");
+        return;
+    }
+
+    GraphData g = load_graph_from_hdf5(h5_path);
+    REQUIRE(!g.latitudes.empty());
+    REQUIRE(static_cast<int>(g.latitudes.size()) == g.n_nodes);
+
+    std::vector<int>   node_to_bin;
+    int                n_bins = 0;
+    std::vector<float> centroid_lat, centroid_lon;
+    buildGridBins(g, 250.0f, node_to_bin, n_bins, centroid_lat, centroid_lon);
+
+    CHECK(static_cast<int>(node_to_bin.size()) == g.n_nodes);
+    // Independently measured via a Python h5py check during design: 261,955
+    // unique 250m cells for this graph. Allow slack for float rounding.
+    CHECK(n_bins > 200000);
+    CHECK(n_bins < 300000);
+    CHECK(n_bins < g.n_nodes);  // aggregation must actually reduce row count
+
+    // Every node's coordinates must fall within 250m (well inside a ~354m
+    // diagonal tolerance) of its bin's centroid.
+    constexpr double kMetresPerDegreeLat = 111320.0;
+    double mean_lat = 0.0;
+    for (float lat : g.latitudes) mean_lat += lat;
+    mean_lat /= g.n_nodes;
+    const double metres_per_degree_lon =
+        kMetresPerDegreeLat * std::cos(mean_lat * M_PI / 180.0);
+    for (int n = 0; n < g.n_nodes; n += 9973) {  // sample, not exhaustive
+        const int bin = node_to_bin[n];
+        const double dlat = (g.latitudes[n] - centroid_lat[bin]) * kMetresPerDegreeLat;
+        const double dlon = (g.longitudes[n] - centroid_lon[bin]) * metres_per_degree_lon;
+        const double dist = std::sqrt(dlat * dlat + dlon * dlon);
+        CHECK(dist < 354.0);
+    }
+}
+
 // ── Slice 3.3: HDF5 initial state round-trip ──────────────────────────────────
 
 TEST_CASE("Slice 3.3: write then load initial state HDF5 round-trips values exactly") {
@@ -260,6 +335,67 @@ TEST_CASE("Slice 3.4: SnapshotWriter flushes in multiple batches correctly") {
     const int expected_snapshots = 21;  // t=0..20 inclusive
     const long expected_bytes = static_cast<long>(expected_snapshots) * n_nodes * 1 * sizeof(float);
     CHECK(static_cast<long>(fs::file_size(bin_path)) == expected_bytes);
+
+    fs::remove(bin_path);
+    fs::remove(meta_path);
+}
+
+TEST_CASE("Slice 3.4: SnapshotWriter aggregates nodes into bins via node_to_bin") {
+    // 4 nodes -> 2 bins: {0,1} -> bin 0, {2,3} -> bin 1
+    constexpr int   n_nodes        = 4;
+    constexpr int   n_bins         = 2;
+    constexpr float dt             = 1.0f;
+    constexpr float t_end          = 2.0f;
+    constexpr float snap_interval  = 1.0f;
+    constexpr float flush_interval = 10.0f;
+    const std::vector<int>         comp_idx    = {RS, RI};
+    const std::vector<std::string> comp_names  = {"RS", "RI"};
+    const std::vector<int>         node_to_bin = {0, 0, 1, 1};
+    const std::vector<float>       bin_lat     = {52.0f, 53.0f};
+    const std::vector<float>       bin_lon     = {-1.0f, -2.0f};
+
+    const std::string bin_path  = tmp_path("agg_state.bin");
+    const std::string meta_path = tmp_path("agg_state_meta.yaml");
+
+    {
+        SnapshotWriter writer(bin_path, meta_path, n_nodes,
+                              comp_idx, comp_names,
+                              snap_interval, flush_interval, t_end, dt,
+                              node_to_bin, n_bins, bin_lat, bin_lon);
+
+        // Node n contributes (RS=n+1, RI=10*(n+1)) at every step.
+        float state[n_nodes * N_COMPS] = {};
+        for (int step = 0; step <= static_cast<int>(t_end / dt); ++step) {
+            for (int n = 0; n < n_nodes; ++n) {
+                state[n * N_COMPS + RS] = static_cast<float>(n + 1);
+                state[n * N_COMPS + RI] = static_cast<float>(10 * (n + 1));
+            }
+            writer.maybe_record(state, static_cast<float>(step) * dt);
+        }
+    }
+
+    // 3 snapshots (t=0,1,2), 2 bins, 2 comps
+    const long expected_bytes = 3L * n_bins * 2 * sizeof(float);
+    CHECK(static_cast<long>(fs::file_size(bin_path)) == expected_bytes);
+
+    std::ifstream f(bin_path, std::ios::binary);
+    std::vector<float> snap0(n_bins * 2);
+    f.read(reinterpret_cast<char*>(snap0.data()), snap0.size() * sizeof(float));
+    // bin 0 = node0 + node1: RS=1+2=3, RI=10+20=30
+    CHECK(snap0[0] == doctest::Approx(3.0f));
+    CHECK(snap0[1] == doctest::Approx(30.0f));
+    // bin 1 = node2 + node3: RS=3+4=7, RI=30+40=70
+    CHECK(snap0[2] == doctest::Approx(7.0f));
+    CHECK(snap0[3] == doctest::Approx(70.0f));
+
+    const std::string meta_text = [&] {
+        std::ifstream mf(meta_path);
+        std::ostringstream ss;
+        ss << mf.rdbuf();
+        return ss.str();
+    }();
+    CHECK(meta_text.find("aggregated: true") != std::string::npos);
+    CHECK(meta_text.find("bin_centroid_lat") != std::string::npos);
 
     fs::remove(bin_path);
     fs::remove(meta_path);

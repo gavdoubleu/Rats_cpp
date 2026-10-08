@@ -26,6 +26,10 @@ struct SimConfig {
     float flush_interval_days     = 7.0f;
     std::vector<int>         output_compartment_indices;  // indices into [0, N_COMPS)
     std::vector<std::string> output_compartment_names;
+    // >0 enables spatial aggregation: nodes are binned into a square grid of
+    // this cell size (metres) before compartments are summed and written.
+    // 0 (default) writes one row per node, unaggregated.
+    float aggregation_cell_size_m = 0.0f;
 
     // ODE params
     OdeParams params;

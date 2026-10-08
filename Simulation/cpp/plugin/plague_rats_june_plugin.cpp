@@ -2,6 +2,7 @@
 #include "plague_rats/network.h"
 #include "plague_rats/ode_params.h"
 #include "plague_rats/output_writer.h"
+#include "plague_rats/spatial_binning.h"
 #include "plague_rats/state_io.h"
 #include "plague_rats/stepper.h"
 #include "simulation/compartmental_model_plugin.h"
@@ -39,6 +40,19 @@ public:
         if (!cfg.output_directory.empty() && !cfg.output_compartment_indices.empty()) {
             const std::string bin_path  = cfg.output_directory + "/" + cfg.output_file;
             const std::string meta_path = bin_path + ".meta.yaml";
+
+            std::vector<int> node_to_bin;
+            int n_bins = 0;
+            std::vector<float> bin_centroid_lat, bin_centroid_lon;
+            if (cfg.aggregation_cell_size_m > 0.0f) {
+                if (graph_.latitudes.empty() || graph_.longitudes.empty())
+                    throw std::runtime_error(
+                        "output.aggregation_cell_size_m set but graph HDF5 has no "
+                        "/nodes/latitudes,/nodes/longitudes datasets");
+                buildGridBins(graph_, cfg.aggregation_cell_size_m, node_to_bin, n_bins,
+                              bin_centroid_lat, bin_centroid_lon);
+            }
+
             snapshot_writer_ = std::make_unique<SnapshotWriter>(
                 bin_path, meta_path,
                 graph_.n_nodes,
@@ -47,7 +61,8 @@ public:
                 cfg.snapshot_interval_days,
                 cfg.flush_interval_days,
                 cfg.t_end,
-                cfg.dt);
+                cfg.dt,
+                node_to_bin, n_bins, bin_centroid_lat, bin_centroid_lon);
         }
     }
 

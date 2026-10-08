@@ -71,6 +71,7 @@ SimConfig load_sim_config(const std::string& yaml_path) {
         if (out["output_file"])             cfg.output_file              = out["output_file"].as<std::string>();
         cfg.snapshot_interval_days = get_float(out, "snapshot_interval_days", cfg.snapshot_interval_days);
         cfg.flush_interval_days    = get_float(out, "flush_interval_days",    cfg.flush_interval_days);
+        cfg.aggregation_cell_size_m = get_float(out, "aggregation_cell_size_m", cfg.aggregation_cell_size_m);
         if (out["compartments"]) {
             for (const auto& node : out["compartments"]) {
                 const std::string cname = node.as<std::string>();

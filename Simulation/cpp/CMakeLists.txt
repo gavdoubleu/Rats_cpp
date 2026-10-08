@@ -33,6 +33,7 @@ add_library(plague_rats STATIC
     src/network.cpp
     src/state_io.cpp
     src/output_writer.cpp
+    src/spatial_binning.cpp
     src/ic_generator.cpp
     src/stepper.cpp)
 

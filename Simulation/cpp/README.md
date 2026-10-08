@@ -72,6 +72,26 @@ C++ builds, the duplicate `DataSpace::ALL_` singleton corrupts HDF5's
 internal state and aborts with `DataSpace::getConstant is being invoked on
 an allocated ALL_`.
 
+### Building the JUNE2 plugin on a different machine
+
+```bash
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DJUNE2_INCLUDE_DIR=/path/to/june2/include
+cmake --build build -j$(nproc) --target plague_rats_june_plugin
+```
+
+`JUNE2_INCLUDE_DIR` must point to `june2/include` on that machine. Configure
+against the same HDF5 that machine's `disease_sim` links (see caveat above),
+not just any HDF5 on the system.
+
+### Rebuilding the initial state HDF5
+
+```bash
+./build/gen_initial_state <config.yaml> [--seed-node N] [--seed-frac F] \
+                                         [--rats-per-node R] [--fleas-per-rat F]
+```
+
+Writes to the `input.initial_state_h5` path given in `<config.yaml>`.
+
 Binaries land in `build/`:
 - `plague_rats_cpp` — main simulation runner
 - `gen_initial_state` — initial condition generator

@@ -46,6 +46,16 @@ GraphData load_graph_from_hdf5(const std::string& h5_path) {
     if (static_cast<int>(g.row_ptr.size()) != g.n_nodes + 1)
         throw std::runtime_error("CSR row_ptr length mismatch in " + h5_path);
 
+    // Optional: node coordinates, used only for spatial output aggregation.
+    // Absent in older graph files that predate that feature.
+    try {
+        g.latitudes  = read_float32_dataset(file, "/nodes/latitudes");
+        g.longitudes = read_float32_dataset(file, "/nodes/longitudes");
+    } catch (const H5::Exception&) {
+        g.latitudes.clear();
+        g.longitudes.clear();
+    }
+
     return g;
 }
 
