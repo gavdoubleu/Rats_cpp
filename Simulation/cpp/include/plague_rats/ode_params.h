@@ -36,21 +36,24 @@ struct OdeParams {
     // ── Cross-node dispersal ─────────────────────────────────────────────────
     float modifier_cross_node             = 0.02f;
 
-    // ── Seasonality: 1 + A*sin(2π*(t-phase)/365) ────────────────────────────
+    // ── Seasonality: 1 + A*sin(2π*(t-phase)/365), t = calendar day-of-year ──
+    // (t=0 == Jan 1). Birth-driven rates peak at the summer solstice (day
+    // 172, phase = 80.75); death-driven rates peak at the winter solstice
+    // (day 355, phase = 263.75). peak day = phase + 91.25 (mod 365).
     float rat_birth_seasonality_amplitude              = 0.3f;
-    float rat_birth_seasonality_phase                  = 0.0f;
+    float rat_birth_seasonality_phase                  = 80.75f;
     float flea_birth_seasonality_amplitude             = 0.3f;
-    float flea_birth_seasonality_phase                 = 36.5f;
+    float flea_birth_seasonality_phase                 = 80.75f;
     float larval_competition_seasonality_amplitude     = 0.3f;
-    float larval_competition_seasonality_phase         = 219.0f;
+    float larval_competition_seasonality_phase         = 80.75f;
     float rat_natural_death_seasonality_amplitude      = 0.3f;
-    float rat_natural_death_seasonality_phase          = 182.5f;
+    float rat_natural_death_seasonality_phase          = 263.75f;
     float free_flea_death_seasonality_amplitude        = 0.3f;
-    float free_flea_death_seasonality_phase            = 219.0f;
-    float infectious_flea_death_seasonality_amplitude  = 0.0f;
-    float infectious_flea_death_seasonality_phase      = 0.0f;
-    float larval_death_seasonality_amplitude           = 0.0f;
-    float larval_death_seasonality_phase               = 0.0f;
+    float free_flea_death_seasonality_phase            = 263.75f;
+    float infectious_flea_death_seasonality_amplitude  = 0.3f;
+    float infectious_flea_death_seasonality_phase      = 263.75f;
+    float larval_death_seasonality_amplitude           = 0.3f;
+    float larval_death_seasonality_phase               = 263.75f;
 };
 
 }  // namespace plague_rats
