@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 530" width="940" height="530" role="img" aria-labelledby="t d">
+<title id="t">Neighbouring places share fleas</title>
+<desc id="d">A home node with 30 rats ringed by six neighbours of 30 rats each, linked by thin two-way arrows. Rats within reach at home are 30 plus 6 times 30 times 0.02, giving 33.6.</desc>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #0b0b0b; }
+  .title { font-size: 17px; font-weight: 600; }
+  .sub { font-size: 13px; fill: #52514e; }
+  .tick { font-size: 12px; fill: #898781; font-variant-numeric: tabular-nums; }
+  .lab { font-size: 13px; fill: #52514e; }
+  .grid { stroke: #e1e0d9; stroke-width: 1; }
+  .axis { stroke: #c3c2b7; stroke-width: 1; }
+  .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  @media (prefers-color-scheme: dark) {
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #ffffff; }
+  .title { font-size: 17px; font-weight: 600; }
+  .sub { font-size: 13px; fill: #c3c2b7; }
+  .tick { font-size: 12px; fill: #898781; font-variant-numeric: tabular-nums; }
+  .lab { font-size: 13px; fill: #c3c2b7; }
+  .grid { stroke: #2c2c2a; stroke-width: 1; }
+  .axis { stroke: #383835; stroke-width: 1; }
+  .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    [fill="#fcfcfb"] { fill: #1a1a19; } [stroke="#fcfcfb"] { stroke: #1a1a19; }
+    [style*="fill:#fcfcfb"] { fill: #1a1a19 !important; } [style*="stroke:#fcfcfb"] { stroke: #1a1a19 !important; }
+    [fill="#0b0b0b"] { fill: #ffffff; } [stroke="#0b0b0b"] { stroke: #ffffff; }
+    [style*="fill:#0b0b0b"] { fill: #ffffff !important; } [style*="stroke:#0b0b0b"] { stroke: #ffffff !important; }
+    [fill="#52514e"] { fill: #c3c2b7; } [stroke="#52514e"] { stroke: #c3c2b7; }
+    [style*="fill:#52514e"] { fill: #c3c2b7 !important; } [style*="stroke:#52514e"] { stroke: #c3c2b7 !important; }
+    [fill="#e1e0d9"] { fill: #2c2c2a; } [stroke="#e1e0d9"] { stroke: #2c2c2a; }
+    [style*="fill:#e1e0d9"] { fill: #2c2c2a !important; } [style*="stroke:#e1e0d9"] { stroke: #2c2c2a !important; }
+    [fill="#c3c2b7"] { fill: #383835; } [stroke="#c3c2b7"] { stroke: #383835; }
+    [style*="fill:#c3c2b7"] { fill: #383835 !important; } [style*="stroke:#c3c2b7"] { stroke: #383835 !important; }
+    [fill="#2a78d6"] { fill: #3987e5; } [stroke="#2a78d6"] { stroke: #3987e5; }
+    [style*="fill:#2a78d6"] { fill: #3987e5 !important; } [style*="stroke:#2a78d6"] { stroke: #3987e5 !important; }
+    [fill="#eb6834"] { fill: #d95926; } [stroke="#eb6834"] { stroke: #d95926; }
+    [style*="fill:#eb6834"] { fill: #d95926 !important; } [style*="stroke:#eb6834"] { stroke: #d95926 !important; }
+    [fill="#1baf7a"] { fill: #199e70; } [stroke="#1baf7a"] { stroke: #199e70; }
+    [style*="fill:#1baf7a"] { fill: #199e70 !important; } [style*="stroke:#1baf7a"] { stroke: #199e70 !important; }
+    [fill="#eda100"] { fill: #c98500; } [stroke="#eda100"] { stroke: #c98500; }
+    [style*="fill:#eda100"] { fill: #c98500 !important; } [style*="stroke:#eda100"] { stroke: #c98500 !important; }
+    [fill="#4a3aa7"] { fill: #9085e9; } [stroke="#4a3aa7"] { stroke: #9085e9; }
+    [style*="fill:#4a3aa7"] { fill: #9085e9 !important; } [style*="stroke:#4a3aa7"] { stroke: #9085e9 !important; }
+    [fill="#e34948"] { fill: #e66767; } [stroke="#e34948"] { stroke: #e66767; }
+    [style*="fill:#e34948"] { fill: #e66767 !important; } [style*="stroke:#e34948"] { stroke: #e66767 !important; }
+    [fill="rgba(235,104,52,0.10)"] { fill: rgba(217,89,38,0.16); } [stroke="rgba(235,104,52,0.10)"] { stroke: rgba(217,89,38,0.16); }
+    [style*="fill:rgba(235,104,52,0.10)"] { fill: rgba(217,89,38,0.16) !important; } [style*="stroke:rgba(235,104,52,0.10)"] { stroke: rgba(217,89,38,0.16) !important; }
+  }
+</style>
+<rect width="940" height="530" fill="#fcfcfb"/>
+<style>
+  .box { fill: #fcfcfb; stroke: #c3c2b7; stroke-width: 1.5; }
+  .group { fill: none; stroke: #c3c2b7; stroke-width: 1; stroke-dasharray: 5 4; }
+  .name { font-size: 15px; font-weight: 600; }
+  .note { font-size: 12px; fill: #52514e; }
+  .flow { fill: none; stroke-width: 2; }
+  .halo { fill: none; stroke: #fcfcfb; stroke-width: 7; }
+  @media (prefers-color-scheme: dark) {
+  .box { fill: #1a1a19; stroke: #383835; stroke-width: 1.5; }
+  .group { fill: none; stroke: #383835; stroke-width: 1; stroke-dasharray: 5 4; }
+  .name { font-size: 15px; font-weight: 600; }
+  .note { font-size: 12px; fill: #c3c2b7; }
+  .flow { fill: none; stroke-width: 2; }
+  .halo { fill: none; stroke: #1a1a19; stroke-width: 7; }
+  }
+</style>
+<defs>
+<marker id="arrow-healthy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a78d6"/></marker>
+<marker id="arrow-infectious" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#eb6834"/></marker>
+<marker id="arrow-recovered" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1baf7a"/></marker>
+<marker id="arrow-exposed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#eda100"/></marker>
+<marker id="arrow-growth" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#008300"/></marker>
+<marker id="arrow-human" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a3aa7"/></marker>
+<marker id="arrow-plague" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e34948"/></marker>
+<marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#898781"/></marker>
+</defs>
+<text class="title" x="24" y="32">Fleas can reach the rats next door</text>
+<text class="sub" x="24" y="54">Each place counts its own rats fully and its neighbours' rats at a small weight</text>
+<line x1="429.9" y1="365.0" x2="540.0" y2="290.0" stroke="#e1e0d9" stroke-width="1.5"/>
+<line x1="429.9" y1="215.0" x2="540.0" y2="290.0" stroke="#e1e0d9" stroke-width="1.5"/>
+<circle cx="540.0" cy="290.0" r="16" fill="#fcfcfb" stroke="#e1e0d9" stroke-width="1.5"/>
+<line x1="429.9" y1="365.0" x2="420.0" y2="497.8" stroke="#e1e0d9" stroke-width="1.5"/>
+<line x1="300.0" y1="440.0" x2="420.0" y2="497.8" stroke="#e1e0d9" stroke-width="1.5"/>
+<circle cx="420.0" cy="497.8" r="16" fill="#fcfcfb" stroke="#e1e0d9" stroke-width="1.5"/>
+<line x1="300.0" y1="440.0" x2="180.0" y2="497.8" stroke="#e1e0d9" stroke-width="1.5"/>
+<line x1="170.1" y1="365.0" x2="180.0" y2="497.8" stroke="#e1e0d9" stroke-width="1.5"/>
+<circle cx="180.0" cy="497.8" r="16" fill="#fcfcfb" stroke="#e1e0d9" stroke-width="1.5"/>
+<line x1="170.1" y1="365.0" x2="60.0" y2="290.0" stroke="#e1e0d9" stroke-width="1.5"/>
+<line x1="170.1" y1="215.0" x2="60.0" y2="290.0" stroke="#e1e0d9" stroke-width="1.5"/>
+<circle cx="60.0" cy="290.0" r="16" fill="#fcfcfb" stroke="#e1e0d9" stroke-width="1.5"/>
+<line x1="170.1" y1="215.0" x2="180.0" y2="82.2" stroke="#e1e0d9" stroke-width="1.5"/>
+<line x1="300.0" y1="140.0" x2="180.0" y2="82.2" stroke="#e1e0d9" stroke-width="1.5"/>
+<circle cx="180.0" cy="82.2" r="16" fill="#fcfcfb" stroke="#e1e0d9" stroke-width="1.5"/>
+<line x1="300.0" y1="140.0" x2="420.0" y2="82.2" stroke="#e1e0d9" stroke-width="1.5"/>
+<line x1="429.9" y1="215.0" x2="420.0" y2="82.2" stroke="#e1e0d9" stroke-width="1.5"/>
+<circle cx="420.0" cy="82.2" r="16" fill="#fcfcfb" stroke="#e1e0d9" stroke-width="1.5"/>
+<path class="flow" d="M346.8,317.0 L395.3,345.0" stroke="#2a78d6" stroke-width="1.5" marker-start="url(#arrow-healthy)" marker-end="url(#arrow-healthy)"/>
+<circle cx="429.9" cy="365.0" r="34" fill="#fcfcfb" stroke="#2a78d6" stroke-width="1.5"/>
+<text class="lab" x="429.9" y="370.0" text-anchor="middle">30 rats</text>
+<path class="flow" d="M300.0,344.0 L300.0,400.0" stroke="#2a78d6" stroke-width="1.5" marker-start="url(#arrow-healthy)" marker-end="url(#arrow-healthy)"/>
+<circle cx="300.0" cy="440.0" r="34" fill="#fcfcfb" stroke="#2a78d6" stroke-width="1.5"/>
+<text class="lab" x="300.0" y="445.0" text-anchor="middle">30 rats</text>
+<path class="flow" d="M253.2,317.0 L204.7,345.0" stroke="#2a78d6" stroke-width="1.5" marker-start="url(#arrow-healthy)" marker-end="url(#arrow-healthy)"/>
+<circle cx="170.1" cy="365.0" r="34" fill="#fcfcfb" stroke="#2a78d6" stroke-width="1.5"/>
+<text class="lab" x="170.1" y="370.0" text-anchor="middle">30 rats</text>
+<path class="flow" d="M253.2,263.0 L204.7,235.0" stroke="#2a78d6" stroke-width="1.5" marker-start="url(#arrow-healthy)" marker-end="url(#arrow-healthy)"/>
+<circle cx="170.1" cy="215.0" r="34" fill="#fcfcfb" stroke="#2a78d6" stroke-width="1.5"/>
+<text class="lab" x="170.1" y="220.0" text-anchor="middle">30 rats</text>
+<path class="flow" d="M300.0,236.0 L300.0,180.0" stroke="#2a78d6" stroke-width="1.5" marker-start="url(#arrow-healthy)" marker-end="url(#arrow-healthy)"/>
+<circle cx="300.0" cy="140.0" r="34" fill="#fcfcfb" stroke="#2a78d6" stroke-width="1.5"/>
+<text class="lab" x="300.0" y="145.0" text-anchor="middle">30 rats</text>
+<path class="flow" d="M346.8,263.0 L395.3,235.0" stroke="#2a78d6" stroke-width="1.5" marker-start="url(#arrow-healthy)" marker-end="url(#arrow-healthy)"/>
+<circle cx="429.9" cy="215.0" r="34" fill="#fcfcfb" stroke="#2a78d6" stroke-width="1.5"/>
+<text class="lab" x="429.9" y="220.0" text-anchor="middle">30 rats</text>
+<circle cx="300" cy="290" r="50" fill="#fcfcfb" stroke="#2a78d6" stroke-width="3"/>
+<text class="name" x="300" y="286" text-anchor="middle">Home</text>
+<text class="lab" x="300" y="304" text-anchor="middle">30 rats</text>
+<text class="name" x="600" y="190" text-anchor="start">Rats within reach of a flea at home</text>
+<text class="lab" x="600" y="222" text-anchor="start">home rats, counted in full</text>
+<text class="name" x="900" y="222" text-anchor="end">30</text>
+<text class="lab" x="600" y="248" text-anchor="start">6 neighbours x 30 rats x 0.02</text>
+<text class="name" x="900" y="248" text-anchor="end">+ 3.6</text>
+<line class="axis" x1="600" x2="900" y1="262" y2="262"/>
+<text class="lab" x="600" y="286" text-anchor="start">total</text>
+<text class="name" x="900" y="286" text-anchor="end">33.6</text>
+<text class="note" x="600" y="340" text-anchor="start">A rat next door counts as one fiftieth</text>
+<text class="note" x="600" y="356" text-anchor="start">of a rat at home (weight 0.02). Free fleas</text>
+<text class="note" x="600" y="372" text-anchor="start">cross between places at the same weight,</text>
+<text class="note" x="600" y="388" text-anchor="start">so plague creeps outward place by place.</text>
+</svg>

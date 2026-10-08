@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" role="img" aria-labelledby="t d">
+<title id="t">Flea attachment slows as rats die out</title>
+<desc id="d">Curve of A over A plus 8.75, rising from zero to near one. Half speed at 8.75 rats; a healthy nest of 32 rats gives 78 percent.</desc>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #0b0b0b; }
+  .title { font-size: 17px; font-weight: 600; }
+  .sub { font-size: 13px; fill: #52514e; }
+  .tick { font-size: 12px; fill: #898781; font-variant-numeric: tabular-nums; }
+  .lab { font-size: 13px; fill: #52514e; }
+  .grid { stroke: #e1e0d9; stroke-width: 1; }
+  .axis { stroke: #c3c2b7; stroke-width: 1; }
+  .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  @media (prefers-color-scheme: dark) {
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #ffffff; }
+  .title { font-size: 17px; font-weight: 600; }
+  .sub { font-size: 13px; fill: #c3c2b7; }
+  .tick { font-size: 12px; fill: #898781; font-variant-numeric: tabular-nums; }
+  .lab { font-size: 13px; fill: #c3c2b7; }
+  .grid { stroke: #2c2c2a; stroke-width: 1; }
+  .axis { stroke: #383835; stroke-width: 1; }
+  .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    [fill="#fcfcfb"] { fill: #1a1a19; } [stroke="#fcfcfb"] { stroke: #1a1a19; }
+    [style*="fill:#fcfcfb"] { fill: #1a1a19 !important; } [style*="stroke:#fcfcfb"] { stroke: #1a1a19 !important; }
+    [fill="#0b0b0b"] { fill: #ffffff; } [stroke="#0b0b0b"] { stroke: #ffffff; }
+    [style*="fill:#0b0b0b"] { fill: #ffffff !important; } [style*="stroke:#0b0b0b"] { stroke: #ffffff !important; }
+    [fill="#52514e"] { fill: #c3c2b7; } [stroke="#52514e"] { stroke: #c3c2b7; }
+    [style*="fill:#52514e"] { fill: #c3c2b7 !important; } [style*="stroke:#52514e"] { stroke: #c3c2b7 !important; }
+    [fill="#e1e0d9"] { fill: #2c2c2a; } [stroke="#e1e0d9"] { stroke: #2c2c2a; }
+    [style*="fill:#e1e0d9"] { fill: #2c2c2a !important; } [style*="stroke:#e1e0d9"] { stroke: #2c2c2a !important; }
+    [fill="#c3c2b7"] { fill: #383835; } [stroke="#c3c2b7"] { stroke: #383835; }
+    [style*="fill:#c3c2b7"] { fill: #383835 !important; } [style*="stroke:#c3c2b7"] { stroke: #383835 !important; }
+    [fill="#2a78d6"] { fill: #3987e5; } [stroke="#2a78d6"] { stroke: #3987e5; }
+    [style*="fill:#2a78d6"] { fill: #3987e5 !important; } [style*="stroke:#2a78d6"] { stroke: #3987e5 !important; }
+    [fill="#eb6834"] { fill: #d95926; } [stroke="#eb6834"] { stroke: #d95926; }
+    [style*="fill:#eb6834"] { fill: #d95926 !important; } [style*="stroke:#eb6834"] { stroke: #d95926 !important; }
+    [fill="#1baf7a"] { fill: #199e70; } [stroke="#1baf7a"] { stroke: #199e70; }
+    [style*="fill:#1baf7a"] { fill: #199e70 !important; } [style*="stroke:#1baf7a"] { stroke: #199e70 !important; }
+    [fill="#eda100"] { fill: #c98500; } [stroke="#eda100"] { stroke: #c98500; }
+    [style*="fill:#eda100"] { fill: #c98500 !important; } [style*="stroke:#eda100"] { stroke: #c98500 !important; }
+    [fill="#4a3aa7"] { fill: #9085e9; } [stroke="#4a3aa7"] { stroke: #9085e9; }
+    [style*="fill:#4a3aa7"] { fill: #9085e9 !important; } [style*="stroke:#4a3aa7"] { stroke: #9085e9 !important; }
+    [fill="#e34948"] { fill: #e66767; } [stroke="#e34948"] { stroke: #e66767; }
+    [style*="fill:#e34948"] { fill: #e66767 !important; } [style*="stroke:#e34948"] { stroke: #e66767 !important; }
+    [fill="rgba(235,104,52,0.10)"] { fill: rgba(217,89,38,0.16); } [stroke="rgba(235,104,52,0.10)"] { stroke: rgba(217,89,38,0.16); }
+    [style*="fill:rgba(235,104,52,0.10)"] { fill: rgba(217,89,38,0.16) !important; } [style*="stroke:rgba(235,104,52,0.10)"] { stroke: rgba(217,89,38,0.16) !important; }
+  }
+</style>
+<rect width="720" height="400" fill="#fcfcfb"/>
+<text class="title" x="24" y="32">How quickly a free flea finds a rat</text>
+<text class="sub" x="24" y="54">Flea's finding speed as a share of its top speed, against rats within reach</text>
+<line class="grid" x1="70" x2="670" y1="340.0" y2="340.0"/>
+<text class="tick" x="62" y="344.0" text-anchor="end">0%</text>
+<line class="grid" x1="70" x2="670" y1="275.0" y2="275.0"/>
+<text class="tick" x="62" y="279.0" text-anchor="end">25%</text>
+<line class="grid" x1="70" x2="670" y1="210.0" y2="210.0"/>
+<text class="tick" x="62" y="214.0" text-anchor="end">50%</text>
+<line class="grid" x1="70" x2="670" y1="145.0" y2="145.0"/>
+<text class="tick" x="62" y="149.0" text-anchor="end">75%</text>
+<line class="grid" x1="70" x2="670" y1="80.0" y2="80.0"/>
+<text class="tick" x="62" y="84.0" text-anchor="end">100%</text>
+<line class="axis" x1="70" x2="670" y1="340" y2="340"/>
+<text class="tick" x="70.0" y="358" text-anchor="middle">0</text>
+<text class="tick" x="190.0" y="358" text-anchor="middle">10</text>
+<text class="tick" x="310.0" y="358" text-anchor="middle">20</text>
+<text class="tick" x="430.0" y="358" text-anchor="middle">30</text>
+<text class="tick" x="550.0" y="358" text-anchor="middle">40</text>
+<text class="tick" x="670.0" y="358" text-anchor="middle">50</text>
+<path class="line" stroke="#2a78d6" d="M70.0,340.0 L72.0,335.1 L74.0,330.4 L76.0,325.9 L78.0,321.5 L80.0,317.3 L82.0,313.3 L84.0,309.3 L86.1,305.5 L88.1,301.8 L90.1,298.3 L92.1,294.8 L94.1,291.5 L96.1,288.3 L98.1,285.1 L100.1,282.1 L102.1,279.1 L104.1,276.2 L106.1,273.5 L108.1,270.7 L110.1,268.1 L112.1,265.5 L114.1,263.0 L116.2,260.6 L118.2,258.2 L120.2,255.9 L122.2,253.7 L124.2,251.5 L126.2,249.4 L128.2,247.3 L130.2,245.3 L132.2,243.3 L134.2,241.3 L136.2,239.4 L138.2,237.6 L140.2,235.8 L142.2,234.0 L144.2,232.3 L146.3,230.6 L148.3,229.0 L150.3,227.4 L152.3,225.8 L154.3,224.2 L156.3,222.7 L158.3,221.2 L160.3,219.8 L162.3,218.4 L164.3,217.0 L166.3,215.6 L168.3,214.3 L170.3,213.0 L172.3,211.7 L174.3,210.4 L176.4,209.2 L178.4,208.0 L180.4,206.8 L182.4,205.6 L184.4,204.4 L186.4,203.3 L188.4,202.2 L190.4,201.1 L192.4,200.0 L194.4,199.0 L196.4,198.0 L198.4,197.0 L200.4,196.0 L202.4,195.0 L204.4,194.0 L206.5,193.1 L208.5,192.1 L210.5,191.2 L212.5,190.3 L214.5,189.4 L216.5,188.6 L218.5,187.7 L220.5,186.8 L222.5,186.0 L224.5,185.2 L226.5,184.4 L228.5,183.6 L230.5,182.8 L232.5,182.0 L234.5,181.3 L236.6,180.5 L238.6,179.8 L240.6,179.1 L242.6,178.4 L244.6,177.6 L246.6,176.9 L248.6,176.3 L250.6,175.6 L252.6,174.9 L254.6,174.3 L256.6,173.6 L258.6,173.0 L260.6,172.3 L262.6,171.7 L264.6,171.1 L266.7,170.5 L268.7,169.9 L270.7,169.3 L272.7,168.7 L274.7,168.2 L276.7,167.6 L278.7,167.0 L280.7,166.5 L282.7,165.9 L284.7,165.4 L286.7,164.9 L288.7,164.3 L290.7,163.8 L292.7,163.3 L294.7,162.8 L296.8,162.3 L298.8,161.8 L300.8,161.3 L302.8,160.8 L304.8,160.3 L306.8,159.9 L308.8,159.4 L310.8,158.9 L312.8,158.5 L314.8,158.0 L316.8,157.6 L318.8,157.2 L320.8,156.7 L322.8,156.3 L324.8,155.9 L326.9,155.4 L328.9,155.0 L330.9,154.6 L332.9,154.2 L334.9,153.8 L336.9,153.4 L338.9,153.0 L340.9,152.6 L342.9,152.2 L344.9,151.9 L346.9,151.5 L348.9,151.1 L350.9,150.7 L352.9,150.4 L354.9,150.0 L357.0,149.7 L359.0,149.3 L361.0,148.9 L363.0,148.6 L365.0,148.3 L367.0,147.9 L369.0,147.6 L371.0,147.2 L373.0,146.9 L375.0,146.6 L377.0,146.3 L379.0,145.9 L381.0,145.6 L383.0,145.3 L385.1,145.0 L387.1,144.7 L389.1,144.4 L391.1,144.1 L393.1,143.8 L395.1,143.5 L397.1,143.2 L399.1,142.9 L401.1,142.6 L403.1,142.3 L405.1,142.0 L407.1,141.7 L409.1,141.5 L411.1,141.2 L413.1,140.9 L415.2,140.6 L417.2,140.4 L419.2,140.1 L421.2,139.8 L423.2,139.6 L425.2,139.3 L427.2,139.1 L429.2,138.8 L431.2,138.6 L433.2,138.3 L435.2,138.1 L437.2,137.8 L439.2,137.6 L441.2,137.3 L443.2,137.1 L445.3,136.8 L447.3,136.6 L449.3,136.4 L451.3,136.1 L453.3,135.9 L455.3,135.7 L457.3,135.5 L459.3,135.2 L461.3,135.0 L463.3,134.8 L465.3,134.6 L467.3,134.3 L469.3,134.1 L471.3,133.9 L473.3,133.7 L475.4,133.5 L477.4,133.3 L479.4,133.1 L481.4,132.9 L483.4,132.7 L485.4,132.5 L487.4,132.3 L489.4,132.1 L491.4,131.9 L493.4,131.7 L495.4,131.5 L497.4,131.3 L499.4,131.1 L501.4,130.9 L503.4,130.7 L505.5,130.5 L507.5,130.3 L509.5,130.1 L511.5,130.0 L513.5,129.8 L515.5,129.6 L517.5,129.4 L519.5,129.2 L521.5,129.1 L523.5,128.9 L525.5,128.7 L527.5,128.5 L529.5,128.4 L531.5,128.2 L533.5,128.0 L535.6,127.8 L537.6,127.7 L539.6,127.5 L541.6,127.3 L543.6,127.2 L545.6,127.0 L547.6,126.9 L549.6,126.7 L551.6,126.5 L553.6,126.4 L555.6,126.2 L557.6,126.1 L559.6,125.9 L561.6,125.8 L563.6,125.6 L565.7,125.5 L567.7,125.3 L569.7,125.1 L571.7,125.0 L573.7,124.9 L575.7,124.7 L577.7,124.6 L579.7,124.4 L581.7,124.3 L583.7,124.1 L585.7,124.0 L587.7,123.8 L589.7,123.7 L591.7,123.6 L593.7,123.4 L595.8,123.3 L597.8,123.1 L599.8,123.0 L601.8,122.9 L603.8,122.7 L605.8,122.6 L607.8,122.5 L609.8,122.3 L611.8,122.2 L613.8,122.1 L615.8,121.9 L617.8,121.8 L619.8,121.7 L621.8,121.6 L623.8,121.4 L625.9,121.3 L627.9,121.2 L629.9,121.1 L631.9,120.9 L633.9,120.8 L635.9,120.7 L637.9,120.6 L639.9,120.5 L641.9,120.3 L643.9,120.2 L645.9,120.1 L647.9,120.0 L649.9,119.9 L651.9,119.7 L653.9,119.6 L656.0,119.5 L658.0,119.4 L660.0,119.3 L662.0,119.2 L664.0,119.1 L666.0,118.9 L668.0,118.8 L670.0,118.7"/>
+<line class="axis" stroke-dasharray="4 4" x1="175.0" x2="175.0" y1="210.0" y2="340"/>
+<circle cx="175.0" cy="210.0" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<text class="lab" x="185.0" y="228.0">8.75 rats: half speed</text>
+<circle cx="451.6" cy="136.1" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
+<text class="lab" x="451.6" y="160.1" text-anchor="middle">Healthy nest, ~32 rats: 78%</text>
+<text class="tick" x="370.0" y="380" text-anchor="middle">Rats within reach</text>
+</svg>

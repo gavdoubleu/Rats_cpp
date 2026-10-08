@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 720" width="920" height="720" role="img" aria-labelledby="t d">
+<title id="t">Rat, flea and human compartments</title>
+<desc id="d">Flow diagram. Young rats grow into healthy rats, which become sick when bitten by infectious fleas, then die or recover. Fleas ride on rats or live free in the nest, each clean, exposed or infectious. Sick rats expose fleas feeding on them. When sick rats die, their fleas fall into the free pool. Fleas lay eggs that become larvae and then free fleas. Free infectious fleas bite people, and sick people infect clean free fleas.</desc>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #0b0b0b; }
+  .title { font-size: 17px; font-weight: 600; }
+  .sub { font-size: 13px; fill: #52514e; }
+  .tick { font-size: 12px; fill: #898781; font-variant-numeric: tabular-nums; }
+  .lab { font-size: 13px; fill: #52514e; }
+  .grid { stroke: #e1e0d9; stroke-width: 1; }
+  .axis { stroke: #c3c2b7; stroke-width: 1; }
+  .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  @media (prefers-color-scheme: dark) {
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #ffffff; }
+  .title { font-size: 17px; font-weight: 600; }
+  .sub { font-size: 13px; fill: #c3c2b7; }
+  .tick { font-size: 12px; fill: #898781; font-variant-numeric: tabular-nums; }
+  .lab { font-size: 13px; fill: #c3c2b7; }
+  .grid { stroke: #2c2c2a; stroke-width: 1; }
+  .axis { stroke: #383835; stroke-width: 1; }
+  .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    [fill="#fcfcfb"] { fill: #1a1a19; } [stroke="#fcfcfb"] { stroke: #1a1a19; }
+    [style*="fill:#fcfcfb"] { fill: #1a1a19 !important; } [style*="stroke:#fcfcfb"] { stroke: #1a1a19 !important; }
+    [fill="#0b0b0b"] { fill: #ffffff; } [stroke="#0b0b0b"] { stroke: #ffffff; }
+    [style*="fill:#0b0b0b"] { fill: #ffffff !important; } [style*="stroke:#0b0b0b"] { stroke: #ffffff !important; }
+    [fill="#52514e"] { fill: #c3c2b7; } [stroke="#52514e"] { stroke: #c3c2b7; }
+    [style*="fill:#52514e"] { fill: #c3c2b7 !important; } [style*="stroke:#52514e"] { stroke: #c3c2b7 !important; }
+    [fill="#e1e0d9"] { fill: #2c2c2a; } [stroke="#e1e0d9"] { stroke: #2c2c2a; }
+    [style*="fill:#e1e0d9"] { fill: #2c2c2a !important; } [style*="stroke:#e1e0d9"] { stroke: #2c2c2a !important; }
+    [fill="#c3c2b7"] { fill: #383835; } [stroke="#c3c2b7"] { stroke: #383835; }
+    [style*="fill:#c3c2b7"] { fill: #383835 !important; } [style*="stroke:#c3c2b7"] { stroke: #383835 !important; }
+    [fill="#2a78d6"] { fill: #3987e5; } [stroke="#2a78d6"] { stroke: #3987e5; }
+    [style*="fill:#2a78d6"] { fill: #3987e5 !important; } [style*="stroke:#2a78d6"] { stroke: #3987e5 !important; }
+    [fill="#eb6834"] { fill: #d95926; } [stroke="#eb6834"] { stroke: #d95926; }
+    [style*="fill:#eb6834"] { fill: #d95926 !important; } [style*="stroke:#eb6834"] { stroke: #d95926 !important; }
+    [fill="#1baf7a"] { fill: #199e70; } [stroke="#1baf7a"] { stroke: #199e70; }
+    [style*="fill:#1baf7a"] { fill: #199e70 !important; } [style*="stroke:#1baf7a"] { stroke: #199e70 !important; }
+    [fill="#eda100"] { fill: #c98500; } [stroke="#eda100"] { stroke: #c98500; }
+    [style*="fill:#eda100"] { fill: #c98500 !important; } [style*="stroke:#eda100"] { stroke: #c98500 !important; }
+    [fill="#4a3aa7"] { fill: #9085e9; } [stroke="#4a3aa7"] { stroke: #9085e9; }
+    [style*="fill:#4a3aa7"] { fill: #9085e9 !important; } [style*="stroke:#4a3aa7"] { stroke: #9085e9 !important; }
+    [fill="#e34948"] { fill: #e66767; } [stroke="#e34948"] { stroke: #e66767; }
+    [style*="fill:#e34948"] { fill: #e66767 !important; } [style*="stroke:#e34948"] { stroke: #e66767 !important; }
+    [fill="rgba(235,104,52,0.10)"] { fill: rgba(217,89,38,0.16); } [stroke="rgba(235,104,52,0.10)"] { stroke: rgba(217,89,38,0.16); }
+    [style*="fill:rgba(235,104,52,0.10)"] { fill: rgba(217,89,38,0.16) !important; } [style*="stroke:rgba(235,104,52,0.10)"] { stroke: rgba(217,89,38,0.16) !important; }
+  }
+</style>
+<rect width="920" height="720" fill="#fcfcfb"/>
+<style>
+  .box { fill: #fcfcfb; stroke: #c3c2b7; stroke-width: 1.5; }
+  .group { fill: none; stroke: #c3c2b7; stroke-width: 1; stroke-dasharray: 5 4; }
+  .name { font-size: 15px; font-weight: 600; }
+  .note { font-size: 12px; fill: #52514e; }
+  .flow { fill: none; stroke-width: 2; }
+  .halo { fill: none; stroke: #fcfcfb; stroke-width: 7; }
+  @media (prefers-color-scheme: dark) {
+  .box { fill: #1a1a19; stroke: #383835; stroke-width: 1.5; }
+  .group { fill: none; stroke: #383835; stroke-width: 1; stroke-dasharray: 5 4; }
+  .name { font-size: 15px; font-weight: 600; }
+  .note { font-size: 12px; fill: #c3c2b7; }
+  .flow { fill: none; stroke-width: 2; }
+  .halo { fill: none; stroke: #1a1a19; stroke-width: 7; }
+  }
+</style>
+<defs>
+<marker id="arrow-healthy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a78d6"/></marker>
+<marker id="arrow-infectious" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#eb6834"/></marker>
+<marker id="arrow-recovered" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1baf7a"/></marker>
+<marker id="arrow-exposed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#eda100"/></marker>
+<marker id="arrow-growth" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#008300"/></marker>
+<marker id="arrow-human" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a3aa7"/></marker>
+<marker id="arrow-plague" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e34948"/></marker>
+<marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#898781"/></marker>
+</defs>
+<text class="title" x="24" y="32">How rats, fleas and people are linked</text>
+<text class="sub" x="24" y="54">Each box is a group the model counts; each arrow is a daily flow between groups</text>
+<rect class="box" x="30" y="120" width="130" height="56" rx="10"/>
+<text class="name" x="95.0" y="153.0" text-anchor="middle">Young rats</text>
+<rect class="box" x="220" y="120" width="130" height="56" rx="10" style="stroke:#2a78d6"/>
+<text class="name" x="285.0" y="145.0" text-anchor="middle">Healthy</text>
+<text class="note" x="285.0" y="162.0" text-anchor="middle">never infected</text>
+<rect class="box" x="410" y="120" width="130" height="56" rx="10" style="stroke:#eb6834"/>
+<text class="name" x="475.0" y="145.0" text-anchor="middle">Sick</text>
+<text class="note" x="475.0" y="162.0" text-anchor="middle">carrying plague</text>
+<rect class="box" x="600" y="120" width="130" height="56" rx="10" style="stroke:#1baf7a"/>
+<text class="name" x="665.0" y="145.0" text-anchor="middle">Recovered</text>
+<text class="note" x="665.0" y="162.0" text-anchor="middle">immune for now</text>
+<path class="flow" d="M162,148 L218,148" stroke="#008300" stroke-width="2" marker-end="url(#arrow-growth)"/>
+<text class="note" x="190" y="140" text-anchor="middle">grow up</text>
+<path class="flow" d="M352,148 L408,148" stroke="#eb6834" stroke-width="2" marker-end="url(#arrow-infectious)"/>
+<path class="flow" d="M542,148 L598,148" stroke="#1baf7a" stroke-width="2" marker-end="url(#arrow-recovered)"/>
+<text class="note" x="570" y="140" text-anchor="middle">recover</text>
+<path class="flow" d="M255,118 C255,90 95,90 95,116" stroke="#008300" stroke-width="2" marker-end="url(#arrow-growth)"/>
+<text class="note" x="175" y="92" text-anchor="middle">births</text>
+<path class="flow" d="M665,118 C665,90 315,90 315,116" stroke="#898781" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-muted)"/>
+<text class="note" x="490" y="92" text-anchor="middle">immunity fades</text>
+<rect class="group" x="215" y="262" width="520" height="100" rx="12"/>
+<text class="lab" x="229" y="282" text-anchor="start">Fleas on rats</text>
+<rect class="box" x="240" y="300" width="120" height="40" rx="20" style="stroke:#2a78d6"/>
+<text class="name" x="300.0" y="325.0" text-anchor="middle">Clean</text>
+<rect class="box" x="415" y="300" width="120" height="40" rx="20" style="stroke:#eda100"/>
+<text class="name" x="475.0" y="325.0" text-anchor="middle">Exposed</text>
+<rect class="box" x="590" y="300" width="120" height="40" rx="20" style="stroke:#eb6834"/>
+<text class="name" x="650.0" y="325.0" text-anchor="middle">Infectious</text>
+<path class="flow" d="M362,320 L413,320" stroke="#eda100" stroke-width="2" marker-end="url(#arrow-exposed)"/>
+<path class="flow" d="M537,320 L588,320" stroke="#eb6834" stroke-width="2" marker-end="url(#arrow-infectious)"/>
+<path class="flow" d="M475,178 L475,298" stroke="#eb6834" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-infectious)"/>
+<text class="note" x="483" y="242" text-anchor="start">feeding on a sick rat</text>
+<path class="halo" d="M650,298 L650,218 L380,218 L380,152"/><path class="flow" d="M650,298 L650,218 L380,218 L380,152" stroke="#eb6834" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-infectious)"/>
+<text class="note" x="560" y="212" text-anchor="middle">infectious bites</text>
+<path class="flow" d="M250,364 L250,474" stroke="#2a78d6" stroke-width="2" marker-end="url(#arrow-healthy)"/>
+<path class="flow" d="M272,474 L272,364" stroke="#2a78d6" stroke-width="2" marker-end="url(#arrow-healthy)"/>
+<text class="note" x="284" y="406" text-anchor="start">drop off</text>
+<text class="note" x="284" y="422" text-anchor="start">climb back on</text>
+<text class="note" x="284" y="438" text-anchor="start">(slower when few rats)</text>
+<path class="flow" d="M690,364 L690,474" stroke="#e34948" stroke-width="5" marker-end="url(#arrow-plague)"/>
+<text class="lab" x="678" y="414" text-anchor="end" style="font-weight:600">Sick rat dies:</text>
+<text class="note" x="678" y="431" text-anchor="end">all its fleas fall off at once</text>
+<rect class="group" x="215" y="476" width="520" height="100" rx="12"/>
+<text class="lab" x="229" y="496" text-anchor="start">Free fleas in the nest</text>
+<rect class="box" x="240" y="514" width="120" height="40" rx="20" style="stroke:#2a78d6"/>
+<text class="name" x="300.0" y="539.0" text-anchor="middle">Clean</text>
+<rect class="box" x="415" y="514" width="120" height="40" rx="20" style="stroke:#eda100"/>
+<text class="name" x="475.0" y="539.0" text-anchor="middle">Exposed</text>
+<rect class="box" x="590" y="514" width="120" height="40" rx="20" style="stroke:#eb6834"/>
+<text class="name" x="650.0" y="539.0" text-anchor="middle">Infectious</text>
+<path class="flow" d="M362,534 L413,534" stroke="#eda100" stroke-width="2" marker-end="url(#arrow-exposed)"/>
+<path class="flow" d="M537,534 L588,534" stroke="#eb6834" stroke-width="2" marker-end="url(#arrow-infectious)"/>
+<rect class="box" x="30" y="506" width="130" height="56" rx="10"/>
+<text class="name" x="95.0" y="531.0" text-anchor="middle">Larvae</text>
+<text class="note" x="95.0" y="548.0" text-anchor="middle">~2 weeks to adult</text>
+<path class="flow" d="M213,322 C120,322 95,392 95,504" stroke="#008300" stroke-width="2" marker-end="url(#arrow-growth)"/>
+<text class="note" x="150" y="378" text-anchor="middle">eggs</text>
+<path class="flow" d="M162,534 L238,534" stroke="#008300" stroke-width="2" marker-end="url(#arrow-growth)"/>
+<rect class="box" x="800" y="492" width="100" height="68" rx="10" style="stroke:#4a3aa7"/>
+<text class="name" x="850.0" y="523.0" text-anchor="middle">People</text>
+<text class="note" x="850.0" y="540.0" text-anchor="middle">human model</text>
+<path class="flow" d="M737,514 L798,514" stroke="#4a3aa7" stroke-width="2" marker-end="url(#arrow-human)"/>
+<text class="note" x="768" y="506" text-anchor="middle">bites</text>
+<path class="flow" d="M798,546 C770,546 770,604 475,604 L475,556" stroke="#4a3aa7" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-human)"/>
+<text class="note" x="640" y="622" text-anchor="middle">sick people infect clean free fleas</text>
+<line x1="30" x2="56" y1="670" y2="670" stroke="#eb6834" stroke-width="3"/>
+<text class="lab" x="64" y="674" text-anchor="start">disease spreads</text>
+<line x1="200.0" x2="226.0" y1="670" y2="670" stroke="#008300" stroke-width="3"/>
+<text class="lab" x="234.0" y="674" text-anchor="start">births and growing up</text>
+<line x1="413.20000000000005" x2="439.20000000000005" y1="670" y2="670" stroke="#2a78d6" stroke-width="3"/>
+<text class="lab" x="447.20000000000005" y="674" text-anchor="start">fleas move on and off</text>
+<line x1="626.4000000000001" x2="652.4000000000001" y1="670" y2="670" stroke="#e34948" stroke-width="3"/>
+<text class="lab" x="660.4000000000001" y="674" text-anchor="start">plague deaths</text>
+<line x1="782.0000000000001" x2="808.0000000000001" y1="670" y2="670" stroke="#4a3aa7" stroke-width="3"/>
+<text class="lab" x="816.0000000000001" y="674" text-anchor="start">link to people</text>
+<text class="note" x="30" y="700" text-anchor="start">Dashed arrows push a change of state; solid arrows move animals or fleas. When a rat changes group, its fleas move with it.</text>
+</svg>

@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 330" width="620" height="330" role="img" aria-labelledby="t d">
+<title id="t">Fate of 100 infected rats</title>
+<desc id="d">Grid of 100 dots: 87 die of plague, 9 recover, 4 die of other causes.</desc>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #0b0b0b; }
+  .title { font-size: 17px; font-weight: 600; }
+  .sub { font-size: 13px; fill: #52514e; }
+  .tick { font-size: 12px; fill: #898781; font-variant-numeric: tabular-nums; }
+  .lab { font-size: 13px; fill: #52514e; }
+  .grid { stroke: #e1e0d9; stroke-width: 1; }
+  .axis { stroke: #c3c2b7; stroke-width: 1; }
+  .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  @media (prefers-color-scheme: dark) {
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #ffffff; }
+  .title { font-size: 17px; font-weight: 600; }
+  .sub { font-size: 13px; fill: #c3c2b7; }
+  .tick { font-size: 12px; fill: #898781; font-variant-numeric: tabular-nums; }
+  .lab { font-size: 13px; fill: #c3c2b7; }
+  .grid { stroke: #2c2c2a; stroke-width: 1; }
+  .axis { stroke: #383835; stroke-width: 1; }
+  .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    [fill="#fcfcfb"] { fill: #1a1a19; } [stroke="#fcfcfb"] { stroke: #1a1a19; }
+    [style*="fill:#fcfcfb"] { fill: #1a1a19 !important; } [style*="stroke:#fcfcfb"] { stroke: #1a1a19 !important; }
+    [fill="#0b0b0b"] { fill: #ffffff; } [stroke="#0b0b0b"] { stroke: #ffffff; }
+    [style*="fill:#0b0b0b"] { fill: #ffffff !important; } [style*="stroke:#0b0b0b"] { stroke: #ffffff !important; }
+    [fill="#52514e"] { fill: #c3c2b7; } [stroke="#52514e"] { stroke: #c3c2b7; }
+    [style*="fill:#52514e"] { fill: #c3c2b7 !important; } [style*="stroke:#52514e"] { stroke: #c3c2b7 !important; }
+    [fill="#e1e0d9"] { fill: #2c2c2a; } [stroke="#e1e0d9"] { stroke: #2c2c2a; }
+    [style*="fill:#e1e0d9"] { fill: #2c2c2a !important; } [style*="stroke:#e1e0d9"] { stroke: #2c2c2a !important; }
+    [fill="#c3c2b7"] { fill: #383835; } [stroke="#c3c2b7"] { stroke: #383835; }
+    [style*="fill:#c3c2b7"] { fill: #383835 !important; } [style*="stroke:#c3c2b7"] { stroke: #383835 !important; }
+    [fill="#2a78d6"] { fill: #3987e5; } [stroke="#2a78d6"] { stroke: #3987e5; }
+    [style*="fill:#2a78d6"] { fill: #3987e5 !important; } [style*="stroke:#2a78d6"] { stroke: #3987e5 !important; }
+    [fill="#eb6834"] { fill: #d95926; } [stroke="#eb6834"] { stroke: #d95926; }
+    [style*="fill:#eb6834"] { fill: #d95926 !important; } [style*="stroke:#eb6834"] { stroke: #d95926 !important; }
+    [fill="#1baf7a"] { fill: #199e70; } [stroke="#1baf7a"] { stroke: #199e70; }
+    [style*="fill:#1baf7a"] { fill: #199e70 !important; } [style*="stroke:#1baf7a"] { stroke: #199e70 !important; }
+    [fill="#eda100"] { fill: #c98500; } [stroke="#eda100"] { stroke: #c98500; }
+    [style*="fill:#eda100"] { fill: #c98500 !important; } [style*="stroke:#eda100"] { stroke: #c98500 !important; }
+    [fill="#4a3aa7"] { fill: #9085e9; } [stroke="#4a3aa7"] { stroke: #9085e9; }
+    [style*="fill:#4a3aa7"] { fill: #9085e9 !important; } [style*="stroke:#4a3aa7"] { stroke: #9085e9 !important; }
+    [fill="#e34948"] { fill: #e66767; } [stroke="#e34948"] { stroke: #e66767; }
+    [style*="fill:#e34948"] { fill: #e66767 !important; } [style*="stroke:#e34948"] { stroke: #e66767 !important; }
+    [fill="rgba(235,104,52,0.10)"] { fill: rgba(217,89,38,0.16); } [stroke="rgba(235,104,52,0.10)"] { stroke: rgba(217,89,38,0.16); }
+    [style*="fill:rgba(235,104,52,0.10)"] { fill: rgba(217,89,38,0.16) !important; } [style*="stroke:rgba(235,104,52,0.10)"] { stroke: rgba(217,89,38,0.16) !important; }
+  }
+</style>
+<rect width="620" height="330" fill="#fcfcfb"/>
+<text class="title" x="24" y="32">What happens to 100 sick rats</text>
+<circle cx="48" cy="72" r="10" fill="#e34948"/>
+<circle cx="74" cy="72" r="10" fill="#e34948"/>
+<circle cx="100" cy="72" r="10" fill="#e34948"/>
+<circle cx="126" cy="72" r="10" fill="#e34948"/>
+<circle cx="152" cy="72" r="10" fill="#e34948"/>
+<circle cx="178" cy="72" r="10" fill="#e34948"/>
+<circle cx="204" cy="72" r="10" fill="#e34948"/>
+<circle cx="230" cy="72" r="10" fill="#e34948"/>
+<circle cx="256" cy="72" r="10" fill="#e34948"/>
+<circle cx="282" cy="72" r="10" fill="#e34948"/>
+<circle cx="48" cy="98" r="10" fill="#e34948"/>
+<circle cx="74" cy="98" r="10" fill="#e34948"/>
+<circle cx="100" cy="98" r="10" fill="#e34948"/>
+<circle cx="126" cy="98" r="10" fill="#e34948"/>
+<circle cx="152" cy="98" r="10" fill="#e34948"/>
+<circle cx="178" cy="98" r="10" fill="#e34948"/>
+<circle cx="204" cy="98" r="10" fill="#e34948"/>
+<circle cx="230" cy="98" r="10" fill="#e34948"/>
+<circle cx="256" cy="98" r="10" fill="#e34948"/>
+<circle cx="282" cy="98" r="10" fill="#e34948"/>
+<circle cx="48" cy="124" r="10" fill="#e34948"/>
+<circle cx="74" cy="124" r="10" fill="#e34948"/>
+<circle cx="100" cy="124" r="10" fill="#e34948"/>
+<circle cx="126" cy="124" r="10" fill="#e34948"/>
+<circle cx="152" cy="124" r="10" fill="#e34948"/>
+<circle cx="178" cy="124" r="10" fill="#e34948"/>
+<circle cx="204" cy="124" r="10" fill="#e34948"/>
+<circle cx="230" cy="124" r="10" fill="#e34948"/>
+<circle cx="256" cy="124" r="10" fill="#e34948"/>
+<circle cx="282" cy="124" r="10" fill="#e34948"/>
+<circle cx="48" cy="150" r="10" fill="#e34948"/>
+<circle cx="74" cy="150" r="10" fill="#e34948"/>
+<circle cx="100" cy="150" r="10" fill="#e34948"/>
+<circle cx="126" cy="150" r="10" fill="#e34948"/>
+<circle cx="152" cy="150" r="10" fill="#e34948"/>
+<circle cx="178" cy="150" r="10" fill="#e34948"/>
+<circle cx="204" cy="150" r="10" fill="#e34948"/>
+<circle cx="230" cy="150" r="10" fill="#e34948"/>
+<circle cx="256" cy="150" r="10" fill="#e34948"/>
+<circle cx="282" cy="150" r="10" fill="#e34948"/>
+<circle cx="48" cy="176" r="10" fill="#e34948"/>
+<circle cx="74" cy="176" r="10" fill="#e34948"/>
+<circle cx="100" cy="176" r="10" fill="#e34948"/>
+<circle cx="126" cy="176" r="10" fill="#e34948"/>
+<circle cx="152" cy="176" r="10" fill="#e34948"/>
+<circle cx="178" cy="176" r="10" fill="#e34948"/>
+<circle cx="204" cy="176" r="10" fill="#e34948"/>
+<circle cx="230" cy="176" r="10" fill="#e34948"/>
+<circle cx="256" cy="176" r="10" fill="#e34948"/>
+<circle cx="282" cy="176" r="10" fill="#e34948"/>
+<circle cx="48" cy="202" r="10" fill="#e34948"/>
+<circle cx="74" cy="202" r="10" fill="#e34948"/>
+<circle cx="100" cy="202" r="10" fill="#e34948"/>
+<circle cx="126" cy="202" r="10" fill="#e34948"/>
+<circle cx="152" cy="202" r="10" fill="#e34948"/>
+<circle cx="178" cy="202" r="10" fill="#e34948"/>
+<circle cx="204" cy="202" r="10" fill="#e34948"/>
+<circle cx="230" cy="202" r="10" fill="#e34948"/>
+<circle cx="256" cy="202" r="10" fill="#e34948"/>
+<circle cx="282" cy="202" r="10" fill="#e34948"/>
+<circle cx="48" cy="228" r="10" fill="#e34948"/>
+<circle cx="74" cy="228" r="10" fill="#e34948"/>
+<circle cx="100" cy="228" r="10" fill="#e34948"/>
+<circle cx="126" cy="228" r="10" fill="#e34948"/>
+<circle cx="152" cy="228" r="10" fill="#e34948"/>
+<circle cx="178" cy="228" r="10" fill="#e34948"/>
+<circle cx="204" cy="228" r="10" fill="#e34948"/>
+<circle cx="230" cy="228" r="10" fill="#e34948"/>
+<circle cx="256" cy="228" r="10" fill="#e34948"/>
+<circle cx="282" cy="228" r="10" fill="#e34948"/>
+<circle cx="48" cy="254" r="10" fill="#e34948"/>
+<circle cx="74" cy="254" r="10" fill="#e34948"/>
+<circle cx="100" cy="254" r="10" fill="#e34948"/>
+<circle cx="126" cy="254" r="10" fill="#e34948"/>
+<circle cx="152" cy="254" r="10" fill="#e34948"/>
+<circle cx="178" cy="254" r="10" fill="#e34948"/>
+<circle cx="204" cy="254" r="10" fill="#e34948"/>
+<circle cx="230" cy="254" r="10" fill="#e34948"/>
+<circle cx="256" cy="254" r="10" fill="#e34948"/>
+<circle cx="282" cy="254" r="10" fill="#e34948"/>
+<circle cx="48" cy="280" r="10" fill="#e34948"/>
+<circle cx="74" cy="280" r="10" fill="#e34948"/>
+<circle cx="100" cy="280" r="10" fill="#e34948"/>
+<circle cx="126" cy="280" r="10" fill="#e34948"/>
+<circle cx="152" cy="280" r="10" fill="#e34948"/>
+<circle cx="178" cy="280" r="10" fill="#e34948"/>
+<circle cx="204" cy="280" r="10" fill="#e34948"/>
+<circle cx="230" cy="280" r="10" fill="#1baf7a"/>
+<circle cx="256" cy="280" r="10" fill="#1baf7a"/>
+<circle cx="282" cy="280" r="10" fill="#1baf7a"/>
+<circle cx="48" cy="306" r="10" fill="#1baf7a"/>
+<circle cx="74" cy="306" r="10" fill="#1baf7a"/>
+<circle cx="100" cy="306" r="10" fill="#1baf7a"/>
+<circle cx="126" cy="306" r="10" fill="#1baf7a"/>
+<circle cx="152" cy="306" r="10" fill="#1baf7a"/>
+<circle cx="178" cy="306" r="10" fill="#1baf7a"/>
+<circle cx="204" cy="306" r="10" fill="#898781"/>
+<circle cx="230" cy="306" r="10" fill="#898781"/>
+<circle cx="256" cy="306" r="10" fill="#898781"/>
+<circle cx="282" cy="306" r="10" fill="#898781"/>
+<circle cx="316" cy="87" r="7" fill="#e34948"/>
+<text class="title" x="332" y="92">87</text>
+<text class="lab" x="360" y="92">die of plague, within about a week</text>
+<circle cx="316" cy="155" r="7" fill="#1baf7a"/>
+<text class="title" x="332" y="160">9</text>
+<text class="lab" x="360" y="160">recover, immune for about 4 months</text>
+<circle cx="316" cy="223" r="7" fill="#898781"/>
+<text class="title" x="332" y="228">4</text>
+<text class="lab" x="360" y="228">die of other causes first</text>
+</svg>
