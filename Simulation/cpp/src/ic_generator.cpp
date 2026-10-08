@@ -36,7 +36,8 @@ std::vector<float> generate_dfe_initial_state(int              n_nodes,
 
     // ── Larval equilibrium L* from dL/dt = 0 (quadratic) ─────────────────
     //   0 = b_f*H - (m_L + d_L)*L - c_L * L^2 / (fleas_per_rat * R_L)
-    const float H_init = ic.fleas_per_rat_init * ic.rats_per_node;
+    // Only adults host fleas.
+    const float H_init = ic.fleas_per_rat_init * adult_per_node;
     const float a_coef = p.larval_competition_rate / (p.fleas_per_rat * ic.rats_per_node);
     const float b_coef = p.larval_maturation_rate + p.larval_death_rate;
     const float c_coef = p.flea_birth_rate * H_init;
@@ -63,7 +64,6 @@ std::vector<float> generate_dfe_initial_state(int              n_nodes,
         for (int i = 0; i < N_JUV; ++i) ns[J_STAGE_0 + i] = j_per_stage;
 
         ns[hSS] = ic.fleas_per_rat_init;
-        ns[hSJ] = ic.fleas_per_rat_init;
         ns[hSR] = 0.0f;  // RR=0 everywhere initially
         ns[hSI] = (n == ic.seed_node) ? ic.fleas_per_rat_init : 0.0f;
 

@@ -111,7 +111,6 @@ TEST_CASE("Slice 3.1: compartment_index_from_name maps all fixed and dynamic nam
     CHECK(compartment_index_from_name("RI")  == RI);
     CHECK(compartment_index_from_name("FS")  == FS);
     CHECK(compartment_index_from_name("FI")  == FI);
-    CHECK(compartment_index_from_name("hSJ") == hSJ);
     // Dynamic sub-stages: test first and last valid index for compiled N_JUV / N_LARV
     CHECK(compartment_index_from_name("J0") == J_STAGE_0);
     CHECK(compartment_index_from_name("J" + std::to_string(N_JUV  - 1)) == J_STAGE_0  + N_JUV  - 1);
@@ -412,18 +411,22 @@ static std::string write_round_down_yaml(const std::string& round_down_block) {
     return path;
 }
 
-TEST_CASE("round_down_compartments: 'J' selects the whole juvenile chain with cascade") {
+TEST_CASE("round_down_compartments: 'J' selects the whole juvenile chain") {
     const auto cfg = load_sim_config(write_round_down_yaml(
         "  - FS\n"
-        "  - name: J\n"
-        "    cascades_to: [hSJ, hEJ, hIJ]\n"));
+        "  - name: J\n"));
     REQUIRE(cfg.round_down_cfg.enabled);
     REQUIRE(cfg.round_down_cfg.entries.size() == 2);
     const auto& juvenile_entry = cfg.round_down_cfg.entries[1];
     CHECK(juvenile_entry.comp_idx      == J_STAGE_0);
     CHECK(juvenile_entry.stage_count   == N_JUV);
     CHECK(juvenile_entry.adj_threshold == 0.5f);
-    CHECK(juvenile_entry.cascades_to.size() == 3);
+    CHECK(juvenile_entry.cascades_to.empty());
+}
+
+TEST_CASE("Juvenile flea-burden compartments no longer exist") {
+    CHECK_THROWS_AS(compartment_index_from_name("hSJ"), std::invalid_argument);
+    CHECK_THROWS_AS(compartment_index_from_name("hIJ"), std::invalid_argument);
 }
 
 TEST_CASE("round_down_compartments: 'L' selects the whole larval chain") {

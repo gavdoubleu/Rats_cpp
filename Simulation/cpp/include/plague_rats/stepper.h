@@ -9,7 +9,7 @@ namespace plague_rats {
 
 /// Accumulated wall-clock seconds for each sub-phase of the stepper.
 struct StepperDiagnostics {
-    double living_rats_seconds     = 0.0;
+    double flea_host_rats_seconds     = 0.0;
     double accessible_rats_seconds = 0.0;
     double compute_rhs_seconds     = 0.0;
     double state_update_seconds    = 0.0;
@@ -27,20 +27,20 @@ struct StepperDiagnostics {
 ///      by other ranks) appear in col_idx with indices [n_local, n_local+n_ghost).
 ///   2. Construct Stepper(n_local, n_ghost, method).
 ///   3. Per step: call stepper.step(..., halo_fn) where halo_fn performs
-///      MPI_Sendrecv to fill ghost living_rats from remote ranks.
+///      MPI_Sendrecv to fill ghost flea_host_rats from remote ranks.
 ///
 /// Single-rank usage: pass halo_fn = nullptr (default).
 class Stepper {
 public:
     enum class Method { Euler, RK4 };
 
-    /// Callback called once per step, between computing local living_rats and
+    /// Callback called once per step, between computing local flea_host_rats and
     /// computing accessible_rats. Fills ghost entries so neighbours are current.
-    ///   local_living_rats — [n_local] read-only input
-    ///   ghost_living_rats — [n_ghost] to be written by caller
+    ///   local_flea_host_rats — [n_local] read-only input
+    ///   ghost_flea_host_rats — [n_ghost] to be written by caller
     using HaloExchangeFn = std::function<void(
-        const float* local_living_rats,
-        float*       ghost_living_rats
+        const float* local_flea_host_rats,
+        float*       ghost_flea_host_rats
     )>;
 
     /// Construct a Stepper for n_local_nodes local nodes plus n_ghost_nodes ghost
@@ -79,7 +79,7 @@ public:
     size_t scratch_k_accum_capacity()    const { return k_accum_.capacity(); }
 
 private:
-    /// Compute living_rats → halo_fn → accessible_rats → rhs_ (no alloc).
+    /// Compute flea_host_rats → halo_fn → accessible_rats → rhs_ (no alloc).
     void eval_rhs_internal(const float* state, const int* row_ptr, const int* col_idx,
                            const OdeParams& params, float t, HaloExchangeFn& halo_fn,
                            const float* human_to_flea_override_buf = nullptr);
@@ -108,7 +108,7 @@ private:
 
     // Pre-allocated scratch — [n_local + n_ghost] for living-rats (ghost slots
     // filled by halo_fn), [n_local] for accessible_rats, [n_local*N_COMPS] for rhs.
-    std::vector<float> all_living_rats_;   // [n_local + n_ghost]
+    std::vector<float> all_flea_host_rats_;   // [n_local + n_ghost]
     std::vector<float> accessible_rats_;   // [n_local]
     std::vector<float> rhs_;              // [n_local * N_COMPS]
     std::vector<float> state_before_;     // [n_local * N_COMPS] — pre-step snapshot for rounding

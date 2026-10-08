@@ -17,7 +17,6 @@ int compartment_index_from_name(const std::string& name) {
         {"hSI", hSI}, {"hEI", hEI}, {"hII", hII},
         {"hSR", hSR}, {"hER", hER}, {"hIR", hIR},
         {"FS",  FS},  {"FE",  FE},  {"FI",  FI},
-        {"hSJ", hSJ}, {"hEJ", hEJ}, {"hIJ", hIJ},
     };
 
     auto it = fixed.find(name);

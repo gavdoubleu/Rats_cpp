@@ -44,7 +44,7 @@ struct SimConfig {
 
 /// Map a compartment name string to its flat index.
 /// Supports: "RS","RI","RR", "hSS".."hIR", "FS","FE","FI",
-///           "J0".."J<N_JUV-1>", "hSJ","hEJ","hIJ",
+///           "J0".."J<N_JUV-1>",
 ///           "L0".."L<N_LARV-1>"
 /// Throws std::invalid_argument on unknown name.
 int compartment_index_from_name(const std::string& name);

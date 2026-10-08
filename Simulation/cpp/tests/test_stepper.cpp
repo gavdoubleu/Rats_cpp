@@ -98,9 +98,9 @@ TEST_CASE("Slice 6.2: halo_fn is called exactly once per step") {
 }
 
 
-// ── Slice 6.3: halo_fn receives correct living_rats values ────────────────────
+// ── Slice 6.3: halo_fn receives correct flea_host_rats values ─────────────────
 
-TEST_CASE("Slice 6.3: halo_fn receives living_rats matching RS+RI+RR+J_total") {
+TEST_CASE("Slice 6.3: halo_fn receives flea_host_rats matching RS+RI+RR (juveniles excluded)") {
     constexpr int N_NODES = 5;
     constexpr float dt    = 0.5f;
 
@@ -111,13 +111,11 @@ TEST_CASE("Slice 6.3: halo_fn receives living_rats matching RS+RI+RR+J_total") {
     fill_ring5_state(state);
     OdeParams p = no_seasonality_params();
 
-    // Compute expected living_rats from the PRE-STEP state (halo_fn fires before mutation)
+    // Compute expected flea_host_rats from the PRE-STEP state (halo_fn fires before mutation)
     std::vector<float> expected_living(N_NODES);
     for (int n = 0; n < N_NODES; ++n) {
         const float* ns = &state[n * N_COMPS];
-        float j_total = 0.0f;
-        for (int i = 0; i < N_JUV; ++i) j_total += ns[J_STAGE_0 + i];
-        expected_living[n] = ns[RS] + ns[RI] + ns[RR] + j_total;
+        expected_living[n] = ns[RS] + ns[RI] + ns[RR];
     }
 
     std::vector<float> captured_living(N_NODES, -1.0f);

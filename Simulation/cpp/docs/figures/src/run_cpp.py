@@ -26,8 +26,7 @@ def read_erlang_stage_counts():
 
 N_JUV, N_LARV = read_erlang_stage_counts()
 names = ["RS", "RI", "RR", "hSS", "hES", "hIS", "hSI", "hEI", "hII", "hSR", "hER", "hIR",
-         "FS", "FE", "FI"] + [f"J{i}" for i in range(N_JUV)] + ["hSJ", "hEJ", "hIJ"] + \
-        [f"L{i}" for i in range(N_LARV)]
+         "FS", "FE", "FI"] + [f"J{i}" for i in range(N_JUV)] + [f"L{i}" for i in range(N_LARV)]
 ix = {name: i for i, name in enumerate(names)}
 
 # Seasonality off, so a single node shows the bare dynamics.
@@ -41,7 +40,7 @@ MEDIEVAL_ROUND_DOWN = [
     {"name": "RI", "cascades_to": ["hSI", "hEI", "hII"]},
     {"name": "RR", "cascades_to": ["hSR", "hER", "hIR"]},
     "FS", "FE", "FI",
-    {"name": "J", "cascades_to": ["hSJ", "hEJ", "hIJ"]},
+    "J",
 ]
 
 
@@ -88,11 +87,11 @@ def run(initial_state, t_end, ode_params=None, round_down=True, threshold=0.5,
 
 
 def disease_free_state(settle_days=3000):
-    """Settle 25 rats with 4 fleas each to the disease-free state, transmission off."""
+    """Settle 25 rats (4 fleas per adult) to the disease-free state, transmission off."""
     state = np.zeros(len(names))
     state[ix["RS"]] = 22.0
     state[ix["J0"]:ix["J0"] + N_JUV] = 3.0 / N_JUV
-    state[ix["hSS"]] = state[ix["hSJ"]] = 4.0
+    state[ix["hSS"]] = 4.0
     state[ix["L0"]:ix["L0"] + N_LARV] = 10.0 / N_LARV
     _, states = run(state, settle_days, {"flea_bite_transmission_rate": 0.0,
                                          "flea_exposure_rate": 0.0},

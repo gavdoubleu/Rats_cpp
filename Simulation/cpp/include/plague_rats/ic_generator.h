@@ -8,7 +8,7 @@ namespace plague_rats {
 
 struct IcConfig {
     float rats_per_node      = 25.0f;  // total rats (adults + juveniles) at t=0
-    float fleas_per_rat_init = 4.0f;   // initial susceptible flea burden (hSS, hSJ)
+    float fleas_per_rat_init = 4.0f;   // initial susceptible flea burden (hSS)
     int   seed_node          = 0;      // node where infection is seeded
     float seed_infected_frac = 0.01f;  // fraction of adults infected at seed node
 

@@ -110,7 +110,7 @@ int main(int argc, char* argv[]) {
 
         // ── Diagnostics breakdown ─────────────────────────────────────────────
         const auto& diag = stepper.diagnostics();
-        const double stepper_seconds = diag.living_rats_seconds
+        const double stepper_seconds = diag.flea_host_rats_seconds
                                      + diag.accessible_rats_seconds
                                      + diag.compute_rhs_seconds
                                      + diag.state_update_seconds;
@@ -120,8 +120,8 @@ int main(int argc, char* argv[]) {
                   << n_steps << " steps, "
                   << (cfg.integrator) << ", "
                   << diag.rhs_eval_count << " RHS evals) ===\n";
-        std::cout << "  compute_living_rats     : " << diag.living_rats_seconds
-                  << " s  (" << pct(diag.living_rats_seconds) << "%)\n";
+        std::cout << "  compute_flea_host_rats  : " << diag.flea_host_rats_seconds
+                  << " s  (" << pct(diag.flea_host_rats_seconds) << "%)\n";
         std::cout << "  compute_accessible_rats : " << diag.accessible_rats_seconds
                   << " s  (" << pct(diag.accessible_rats_seconds) << "%)\n";
         std::cout << "  compute_rhs             : " << diag.compute_rhs_seconds

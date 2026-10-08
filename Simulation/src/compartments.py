@@ -13,7 +13,6 @@ hSI = hEI = hII = None
 hSR = hER = hIR = None
 FS = FE = FI = None
 J_stages = None
-hSJ = hEJ = hIJ = None
 L_stages = None
 N_COMPS = None
 N_JUVENILE_STAGES = N_LARVAL_STAGES = None
@@ -28,7 +27,7 @@ def setup(n_juvenile_stages, n_larval_stages):
     global RS, RI, RR
     global hSS, hES, hIS, hSI, hEI, hII, hSR, hER, hIR
     global FS, FE, FI
-    global J_stages, hSJ, hEJ, hIJ
+    global J_stages
     global L_stages, N_COMPS
     global N_JUVENILE_STAGES, N_LARVAL_STAGES
     global COMP
@@ -43,10 +42,9 @@ def setup(n_juvenile_stages, n_larval_stages):
     hSR, hER, hIR  = 9, 10, 11
     FS, FE, FI     = 12, 13, 14
 
-    # Dynamic blocks
+    # Dynamic blocks (juveniles carry no fleas, so no juvenile flea-burden block)
     _next = 15
     J_stages          = list(range(_next, _next + n_juvenile_stages)); _next += n_juvenile_stages
-    hSJ, hEJ, hIJ     = _next, _next + 1, _next + 2;                   _next += 3
     L_stages          = list(range(_next, _next + n_larval_stages));    _next += n_larval_stages
     N_COMPS           = _next
 
@@ -70,8 +68,5 @@ def setup(n_juvenile_stages, n_larval_stages):
         'F_E':   lambda s: s[FE],
         'F_I':   lambda s: s[FI],
         'J':     lambda s: sum(s[j] for j in _j),
-        'H_SJ':  lambda s: s[hSJ] * sum(s[j] for j in _j),
-        'H_EJ':  lambda s: s[hEJ] * sum(s[j] for j in _j),
-        'H_IJ':  lambda s: s[hIJ] * sum(s[j] for j in _j),
         'L':     lambda s: sum(s[l] for l in _l),
     }

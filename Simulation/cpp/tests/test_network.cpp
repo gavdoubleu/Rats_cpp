@@ -35,7 +35,6 @@ static void fill_ring3_state(float* state) {
         ns[hSI] = 3.0f;  ns[hEI] = 0.5f;  ns[hII] = 0.1f;
         ns[hSR] = 2.5f;  ns[hER] = 0.3f;  ns[hIR] = 0.1f;
         ns[FS]  = 10.0f + n;  ns[FE] = 2.0f;  ns[FI] = 1.0f;
-        ns[hSJ] = 2.0f;  ns[hEJ] = 0.2f;  ns[hIJ] = 0.05f;
         for (int i = 0; i < N_LARV; ++i) ns[L_STAGE_0 + i] = 5.0f + n;
     }
 }
@@ -43,8 +42,8 @@ static void fill_ring3_state(float* state) {
 
 // ── Slice 2.1: compute_accessible_rats ───────────────────────────────────────
 
-TEST_CASE("Slice 2.1: accessible_rats is living_rats plus modifier * neighbour living_rats") {
-    // living_rats: node0=29, node1=31, node2=33
+TEST_CASE("Slice 2.1: accessible_rats is flea_host_rats plus modifier * neighbour flea_host_rats") {
+    // flea_host_rats (arbitrary inputs): node0=29, node1=31, node2=33
     const float living[RING3_NODES] = {29.0f, 31.0f, 33.0f};
 
     auto rp = ring3_row_ptr();
@@ -63,7 +62,7 @@ TEST_CASE("Slice 2.1: accessible_rats is living_rats plus modifier * neighbour l
     CHECK(accessible[2] == doctest::Approx(34.20000000f).epsilon(1e-6f));
 }
 
-TEST_CASE("Slice 2.1: isolated node (no neighbours) accessible_rats equals living_rats") {
+TEST_CASE("Slice 2.1: isolated node (no neighbours) accessible_rats equals flea_host_rats") {
     const float living[1] = {42.0f};
     const int rp[2] = {0, 0};   // no edges
     float accessible[1] = {};

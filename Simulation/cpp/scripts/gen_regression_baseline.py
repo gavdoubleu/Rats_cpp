@@ -90,7 +90,6 @@ def make_single_node_state():
     state[0, C.hSR] = 2.5;   state[0, C.hER] = 0.3;   state[0, C.hIR] = 0.1
     state[0, C.FS]  = 10.0;  state[0, C.FE]  = 2.0;   state[0, C.FI]  = 1.0
     for j_idx in C.J_stages: state[0, j_idx] = 1.5
-    state[0, C.hSJ] = 2.0;   state[0, C.hEJ] = 0.2;   state[0, C.hIJ] = 0.05
     for l_idx in C.L_stages: state[0, l_idx] = 5.0
     return state
 
@@ -105,7 +104,6 @@ def make_ring3_state():
         state[node_idx, C.hSR] = 2.5;   state[node_idx, C.hER] = 0.3;  state[node_idx, C.hIR] = 0.1
         state[node_idx, C.FS]  = 10.0 + node_idx
         state[node_idx, C.FE]  = 2.0;   state[node_idx, C.FI]  = 1.0
-        state[node_idx, C.hSJ] = 2.0;   state[node_idx, C.hEJ] = 0.2;  state[node_idx, C.hIJ] = 0.05
         for l_idx in C.L_stages: state[node_idx, l_idx] = 5.0 + node_idx
     return state
 
@@ -127,7 +125,6 @@ def build_compartment_labels():
               'hSR', 'hER', 'hIR',
               'FS', 'FE', 'FI']
     labels += [f'J{i}' for i in range(n_juv)]
-    labels += ['hSJ', 'hEJ', 'hIJ']
     labels += [f'L{i}' for i in range(n_larv)]
     return labels
 

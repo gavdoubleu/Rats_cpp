@@ -19,7 +19,7 @@ Stepper::Stepper(int n_local_nodes, int n_ghost_nodes, Method method,
     , n_ghost_(n_ghost_nodes)
     , method_(method)
     , round_down_config_(std::move(round_down_cfg))
-    , all_living_rats_(n_local_nodes + n_ghost_nodes, 0.0f)
+    , all_flea_host_rats_(n_local_nodes + n_ghost_nodes, 0.0f)
     , accessible_rats_(n_local_nodes, 0.0f)
     , rhs_(static_cast<size_t>(n_local_nodes) * N_COMPS, 0.0f)
     , state_before_(round_down_config_.enabled
@@ -51,11 +51,11 @@ void Stepper::eval_rhs_internal(
         const float*     human_to_flea_override_buf)
 {
     auto t0 = Clock::now();
-    compute_living_rats(state, n_local_, all_living_rats_.data());
+    compute_flea_host_rats(state, n_local_, all_flea_host_rats_.data());
     auto t1 = Clock::now();
     if (halo_fn)
-        halo_fn(all_living_rats_.data(), all_living_rats_.data() + n_local_);
-    compute_accessible_rats(all_living_rats_.data(), row_ptr, col_idx, n_local_,
+        halo_fn(all_flea_host_rats_.data(), all_flea_host_rats_.data() + n_local_);
+    compute_accessible_rats(all_flea_host_rats_.data(), row_ptr, col_idx, n_local_,
                             params.modifier_cross_node, accessible_rats_.data());
     auto t2 = Clock::now();
     compute_rhs(state, row_ptr, col_idx, n_local_, params, t,
@@ -63,7 +63,7 @@ void Stepper::eval_rhs_internal(
                 human_to_flea_override_buf);
     auto t3 = Clock::now();
 
-    diagnostics_.living_rats_seconds     += Seconds(t1 - t0).count();
+    diagnostics_.flea_host_rats_seconds     += Seconds(t1 - t0).count();
     diagnostics_.accessible_rats_seconds += Seconds(t2 - t1).count();
     diagnostics_.compute_rhs_seconds     += Seconds(t3 - t2).count();
     ++diagnostics_.rhs_eval_count;
@@ -78,22 +78,12 @@ void Stepper::apply_round_down(float* state)
         float*       ns        = &state        [n * N_COMPS];
         const float* ns_before = &state_before_[n * N_COMPS];
 
-        // Compute J_total before and after for the hSJ/hEJ/hIJ case.
-        float J_total_before = 0.0f, J_total_after = 0.0f;
-        for (int i = 0; i < N_JUV; ++i) {
-            J_total_before += ns_before[J_STAGE_0 + i];
-            J_total_after  += ns       [J_STAGE_0 + i];
-        }
-
         // Phase 1: collect flags — decisions based on pre-cascade state only.
         bool zero_flag[N_COMPS] = {};
 
         for (const auto& e : round_down_config_.entries) {
             float eff_before, eff_after;
-            if (e.host_is_J_total) {
-                eff_before = ns_before[e.comp_idx] * J_total_before;
-                eff_after  = ns       [e.comp_idx] * J_total_after;
-            } else if (e.host_idx >= 0) {
+            if (e.host_idx >= 0) {
                 eff_before = ns_before[e.comp_idx] * ns_before[e.host_idx];
                 eff_after  = ns       [e.comp_idx] * ns       [e.host_idx];
             } else if (e.stage_count > 1) {
@@ -117,10 +107,7 @@ void Stepper::apply_round_down(float* state)
         for (const auto& e : round_down_config_.entries) {
             if (!zero_flag[e.comp_idx]) continue;
             for (const auto& ct : e.cascades_to) {
-                const float host_count = ct.host_is_J_total
-                                             ? J_total_after
-                                             : ns[ct.host_idx];
-                ns[ct.f_idx] += ns[ct.h_idx] * host_count;
+                ns[ct.f_idx] += ns[ct.h_idx] * ns[ct.host_idx];
                 zero_flag[ct.h_idx] = true;
             }
         }

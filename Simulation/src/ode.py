@@ -9,18 +9,17 @@ from src import compartments as _C
 
 # -- Layer 1: Network pre-computation -----------------------------------------
 
-def compute_living_rats(state):
-    """Living rat count per node (all juvenile sub-stages included).  Shape: (N,)"""
-    return (state[:, _C.RS] + state[:, _C.RI] + state[:, _C.RR]
-            + state[:, _C.J_stages].sum(axis=1))
+def compute_flea_host_rats(state):
+    """Flea-host rat count per node: adults only (juveniles carry no fleas).  Shape: (N,)"""
+    return state[:, _C.RS] + state[:, _C.RI] + state[:, _C.RR]
 
 
-def compute_accessible_rats(living_rats, adj, modifier_cross_node):
+def compute_accessible_rats(flea_host_rats, adj, modifier_cross_node):
     """Rats accessible to fleas at each node (self + modifier_cross_node * neighbours).  Shape: (N,)"""
-    accessible_rats = living_rats.copy()
+    accessible_rats = flea_host_rats.copy()
     for node_idx in range(len(adj)):
         for neighbour_idx in adj[node_idx]:
-            accessible_rats[node_idx] += modifier_cross_node * living_rats[neighbour_idx]
+            accessible_rats[node_idx] += modifier_cross_node * flea_host_rats[neighbour_idx]
     return accessible_rats
 
 
@@ -64,30 +63,30 @@ def compute_attachment_flux_saturating(state, flea_compartment_idx, accessible_r
 def compute_network_quantities(state, adj, params):
     """
     Pre-compute all network-level quantities for one dydt call.
-    Returns living_rats, accessible_rats, attach_flux_s, attach_flux_e, attach_flux_i.
+    Returns flea_host_rats, accessible_rats, attach_flux_s, attach_flux_e, attach_flux_i.
     """
     modifier_cross_node             = params['modifier_cross_node']
     flea_attachment_half_saturation = params['flea_attachment_half_saturation']
-    living_rats     = compute_living_rats(state)
-    accessible_rats = compute_accessible_rats(living_rats, adj, modifier_cross_node)
+    flea_host_rats  = compute_flea_host_rats(state)
+    accessible_rats = compute_accessible_rats(flea_host_rats, adj, modifier_cross_node)
     attach_flux_s   = compute_attachment_flux_saturating(
         state, _C.FS, accessible_rats, adj, modifier_cross_node, flea_attachment_half_saturation)
     attach_flux_e   = compute_attachment_flux_saturating(
         state, _C.FE, accessible_rats, adj, modifier_cross_node, flea_attachment_half_saturation)
     attach_flux_i   = compute_attachment_flux_saturating(
         state, _C.FI, accessible_rats, adj, modifier_cross_node, flea_attachment_half_saturation)
-    return living_rats, accessible_rats, attach_flux_s, attach_flux_e, attach_flux_i
+    return flea_host_rats, accessible_rats, attach_flux_s, attach_flux_e, attach_flux_i
 
 
 # -- Layer 2: Per-node ODE group functions ------------------------------------
 
-def drat_dt(node_state, params, foi_j):
+def drat_dt(node_state, params):
     """
     d/dt [R_S, R_I, R_R]
 
     Maturation: only the last juvenile sub-stage _C.J_stages[-1] drains into R_S,
     at the stage rate k*m (same mean throughput as the single-stage model).
-    foi_j: total force of infection from all juvenile sub-stages, pre-computed.
+    Juveniles carry no fleas, so only adults R_S are infected.
     """
     flea_bite_transmission_rate = params['flea_bite_transmission_rate']
     rat_recovery_rate           = params['rat_recovery_rate']
@@ -104,7 +103,7 @@ def drat_dt(node_state, params, foi_j):
         + stage_rate             * node_state[_C.J_stages[-1]]
         + rat_waning_immunity_rate * node_state[_C.RR],
 
-        +force_of_infection + foi_j
+        +force_of_infection
         - (rat_recovery_rate + rat_death_rate + rat_natural_death_rate) * node_state[_C.RI],
 
         +rat_recovery_rate * node_state[_C.RI]
@@ -114,13 +113,13 @@ def drat_dt(node_state, params, foi_j):
     return drat_dt
 
 
-def djuv_chain_dt(node_state, params, foi_j_per_stage, birth_flux):
+def djuv_chain_dt(node_state, params, birth_flux):
     """
     d/dt [_C.J_stages[0] .. _C.J_stages[k-1]]  — Erlang-k maturation chain
 
     Birth enters stage 0 only.  Each stage drains to the next at rate k*m.
     The last stage drains into R_S (accounted for in drat_dt).
-    Infection removes rats from each stage proportionally.
+    Juveniles carry no fleas, so are never infected.
     """
     k          = _C.N_JUVENILE_STAGES
     stage_rate = k * params['rat_maturation_rate']
@@ -129,31 +128,35 @@ def djuv_chain_dt(node_state, params, foi_j_per_stage, birth_flux):
     for i, j_idx in enumerate(_C.J_stages):
         J_i    = node_state[j_idx]
         inflow = birth_flux if i == 0 else stage_rate * node_state[_C.J_stages[i - 1]]
-        derivs[i] = inflow - (stage_rate + d_nat) * J_i - foi_j_per_stage[i]
+        derivs[i] = inflow - (stage_rate + d_nat) * J_i
     return derivs
 
 
 def dh_S_dt(node_state, params, attach_flux_s, attach_flux_e, attach_flux_i,
             rho_eff_s, maturation_dilution, waning_dilution):
-    """d/dt [h_SS, h_ES, h_IS]  — flea burden on susceptible rats"""
+    """
+    d/dt [h_SS, h_ES, h_IS]  — flea burden on susceptible rats
+
+    Maturing juveniles join R_S flea-free, diluting the per-rat burden.
+    """
     flea_attachment_rate            = params['flea_attachment_rate']
     infectious_flea_attachment_rate = params['infectious_flea_attachment_rate']
     flea_progression_rate           = params['flea_progression_rate']
     infectious_flea_death_rate      = params['infectious_flea_death_rate']
     return np.array([
         -rho_eff_s * node_state[_C.hSS]
-        + maturation_dilution * (node_state[_C.hSJ] - node_state[_C.hSS])
+        - maturation_dilution * node_state[_C.hSS]
         + waning_dilution     * (node_state[_C.hSR] - node_state[_C.hSS])
         + flea_attachment_rate * attach_flux_s,
 
         -(rho_eff_s + flea_progression_rate) * node_state[_C.hES]
-        + maturation_dilution * (node_state[_C.hEJ] - node_state[_C.hES])
+        - maturation_dilution * node_state[_C.hES]
         + waning_dilution     * (node_state[_C.hER] - node_state[_C.hES])
         + flea_attachment_rate * attach_flux_e,
 
         -(rho_eff_s + infectious_flea_death_rate) * node_state[_C.hIS]
         + flea_progression_rate * node_state[_C.hES]
-        + maturation_dilution * (node_state[_C.hIJ] - node_state[_C.hIS])
+        - maturation_dilution * node_state[_C.hIS]
         + waning_dilution     * (node_state[_C.hIR] - node_state[_C.hIS])
         + infectious_flea_attachment_rate * attach_flux_i,
     ])
@@ -207,40 +210,10 @@ def dh_R_dt(node_state, params, attach_flux_s, attach_flux_e, attach_flux_i,
     ])
 
 
-def dh_J_dt(node_state, params, attach_flux_s, attach_flux_e, attach_flux_i,
-            rho_eff_j, birth_dilution):
-    """
-    d/dt [_C.hSJ, _C.hEJ, _C.hIJ]  — shared flea burden across all juvenile sub-stages
-
-    All J sub-stages are treated as carrying the same per-rat burden h_{f|J}.
-    Birth dilution: new J_1 rats born with zero fleas reduce the pool average.
-    Maturation does not change h_{f|J} (departing and remaining rats have equal burden).
-    """
-    flea_attachment_rate            = params['flea_attachment_rate']
-    infectious_flea_attachment_rate = params['infectious_flea_attachment_rate']
-    flea_progression_rate           = params['flea_progression_rate']
-    infectious_flea_death_rate      = params['infectious_flea_death_rate']
-    return np.array([
-        -rho_eff_j * node_state[_C.hSJ]
-        - birth_dilution * node_state[_C.hSJ]
-        + flea_attachment_rate * attach_flux_s,
-
-        -(rho_eff_j + flea_progression_rate) * node_state[_C.hEJ]
-        - birth_dilution * node_state[_C.hEJ]
-        + flea_attachment_rate * attach_flux_e,
-
-        -(rho_eff_j + infectious_flea_death_rate) * node_state[_C.hIJ]
-        + flea_progression_rate * node_state[_C.hEJ]
-        - birth_dilution * node_state[_C.hIJ]
-        + infectious_flea_attachment_rate * attach_flux_i,
-    ])
-
-
-def dfree_flea_dt(node_state, params, J_total, accessible_rats_n):
+def dfree_flea_dt(node_state, params, accessible_rats_n):
     """
     d/dt [F_S, F_E, F_I]  — free flea absolute counts
 
-    J_total: sum of all juvenile sub-stages, pre-computed in dydt_node.
     accessible_rats_n: R_A at this node (local + modifier * neighbour rats), pre-computed.
     Larval emergence: from the last L sub-stage at rate _C.N_LARVAL_STAGES * larval_maturation_rate.
 
@@ -265,26 +238,17 @@ def dfree_flea_dt(node_state, params, J_total, accessible_rats_n):
 
     total_detach_s = (node_state[_C.hSS]*node_state[_C.RS]
                       + node_state[_C.hSI]*node_state[_C.RI]
-                      + node_state[_C.hSR]*node_state[_C.RR]
-                      + node_state[_C.hSJ]*J_total)
+                      + node_state[_C.hSR]*node_state[_C.RR])
     total_detach_e = (node_state[_C.hES]*node_state[_C.RS]
                       + node_state[_C.hEI]*node_state[_C.RI]
-                      + node_state[_C.hER]*node_state[_C.RR]
-                      + node_state[_C.hEJ]*J_total)
+                      + node_state[_C.hER]*node_state[_C.RR])
     total_detach_i = (node_state[_C.hIS]*node_state[_C.RS]
                       + node_state[_C.hII]*node_state[_C.RI]
-                      + node_state[_C.hIR]*node_state[_C.RR]
-                      + node_state[_C.hIJ]*J_total)
+                      + node_state[_C.hIR]*node_state[_C.RR])
 
-    natural_release_s = rat_natural_death_rate * (
-        node_state[_C.hSJ]*J_total + node_state[_C.hSS]*node_state[_C.RS]
-        + node_state[_C.hSI]*node_state[_C.RI] + node_state[_C.hSR]*node_state[_C.RR])
-    natural_release_e = rat_natural_death_rate * (
-        node_state[_C.hEJ]*J_total + node_state[_C.hES]*node_state[_C.RS]
-        + node_state[_C.hEI]*node_state[_C.RI] + node_state[_C.hER]*node_state[_C.RR])
-    natural_release_i = rat_natural_death_rate * (
-        node_state[_C.hIJ]*J_total + node_state[_C.hIS]*node_state[_C.RS]
-        + node_state[_C.hII]*node_state[_C.RI] + node_state[_C.hIR]*node_state[_C.RR])
+    natural_release_s = rat_natural_death_rate * total_detach_s
+    natural_release_e = rat_natural_death_rate * total_detach_e
+    natural_release_i = rat_natural_death_rate * total_detach_i
 
     larval_emergence = (_C.N_LARVAL_STAGES * larval_maturation_rate) * node_state[_C.L_stages[-1]]
 
@@ -399,10 +363,7 @@ def dydt_node(node_state, params, attach_flux_s, attach_flux_e, attach_flux_i,
                   * (1.0 - living_rats / params['rat_carrying_capacity']))
     birth_flux = max(birth_flux, 0.0)
 
-    # ── Force of infection on juveniles: per-stage array and total ────────────
-    beta            = params['flea_bite_transmission_rate']
-    foi_j_per_stage = np.array([beta * node_state[_C.hIJ] * node_state[j] for j in _C.J_stages])
-    foi_j_total     = foi_j_per_stage.sum()
+    beta = params['flea_bite_transmission_rate']
 
     # ── Dilution factors ──────────────────────────────────────────────────────
     infection_dilution  = (beta * node_state[_C.hIS] * node_state[_C.RS]
@@ -413,26 +374,23 @@ def dydt_node(node_state, params, attach_flux_s, attach_flux_e, attach_flux_i,
                            * node_state[_C.J_stages[-1]] / max(node_state[_C.RS], 1.0))
     waning_dilution     = (params['rat_waning_immunity_rate'] * node_state[_C.RR]
                            / max(node_state[_C.RS], 1.0))
-    birth_dilution      = birth_flux / max(J_total, 1.0)
 
     # ── Effective detachment rates ────────────────────────────────────────────
     ir        = params['flea_immune_response_rate']
     rho_eff_s = params['flea_detachment_rate'] + ir * (node_state[_C.hSS] + node_state[_C.hES] + node_state[_C.hIS])
     rho_eff_i = params['flea_detachment_rate'] + ir * (node_state[_C.hSI] + node_state[_C.hEI] + node_state[_C.hII])
     rho_eff_r = params['flea_detachment_rate'] + ir * (node_state[_C.hSR] + node_state[_C.hER] + node_state[_C.hIR])
-    rho_eff_j = params['flea_detachment_rate'] + ir * (node_state[_C.hSJ] + node_state[_C.hEJ] + node_state[_C.hIJ])
 
     # ── Hosted-flea total and larval capacity (for larval chain) ──────────────
     hosted_total = (
         (node_state[_C.hSS] + node_state[_C.hES] + node_state[_C.hIS]) * node_state[_C.RS]
       + (node_state[_C.hSI] + node_state[_C.hEI] + node_state[_C.hII]) * node_state[_C.RI]
       + (node_state[_C.hSR] + node_state[_C.hER] + node_state[_C.hIR]) * node_state[_C.RR]
-      + (node_state[_C.hSJ] + node_state[_C.hEJ] + node_state[_C.hIJ]) * J_total
     )
     larval_capacity = params['fleas_per_rat'] * max(living_rats, near_zero)  # C_f^n = c * R_L
 
     node_deriv = np.empty(_C.N_COMPS)
-    node_deriv[_C.RS  : _C.RR  + 1] = drat_dt(node_state, eff_params, foi_j_total)
+    node_deriv[_C.RS  : _C.RR  + 1] = drat_dt(node_state, eff_params)
     node_deriv[_C.hSS : _C.hIS + 1] = dh_S_dt(node_state, eff_params,
                                           attach_flux_s, attach_flux_e, attach_flux_i,
                                           rho_eff_s, maturation_dilution, waning_dilution)
@@ -442,11 +400,8 @@ def dydt_node(node_state, params, attach_flux_s, attach_flux_e, attach_flux_i,
     node_deriv[_C.hSR : _C.hIR + 1] = dh_R_dt(node_state, eff_params,
                                           attach_flux_s, attach_flux_e, attach_flux_i,
                                           recovery_dilution, rho_eff_r)
-    node_deriv[_C.FS  : _C.FI  + 1] = dfree_flea_dt(node_state, eff_params, J_total, accessible_rats_n)
-    node_deriv[_C.J_stages]       = djuv_chain_dt(node_state, eff_params, foi_j_per_stage, birth_flux)
-    node_deriv[_C.hSJ : _C.hIJ + 1] = dh_J_dt(node_state, eff_params,
-                                          attach_flux_s, attach_flux_e, attach_flux_i,
-                                          rho_eff_j, birth_dilution)
+    node_deriv[_C.FS  : _C.FI  + 1] = dfree_flea_dt(node_state, eff_params, accessible_rats_n)
+    node_deriv[_C.J_stages]       = djuv_chain_dt(node_state, eff_params, birth_flux)
     node_deriv[_C.L_stages]       = dlarval_chain_dt(node_state, eff_params,
                                           flea_birth_rate_eff, larval_competition_rate_eff,
                                           hosted_total, larval_capacity)

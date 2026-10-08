@@ -28,9 +28,6 @@ output:
     # - hES
     # - hEI
     # - hER
-    # - hSJ
-    # - hIJ
-    # - hEJ
     # - J0
 
 # Round-down extinction: after each ODE step, zero a compartment when its
@@ -48,7 +45,6 @@ output:
 #     hSS, hES, hIS  →  effective = h * RS   (fleas per susceptible rat × RS)
 #     hSI, hEI, hII  →  effective = h * RI   (fleas per infected rat × RI)
 #     hSR, hER, hIR  →  effective = h * RR   (fleas per recovered rat × RR)
-#     hSJ, hEJ, hIJ  →  effective = h * J_total
 #   These h-compartments store fleas-per-rat, so hIS = 0.3 with RS = 30
 #   represents 9 real fleas.  The threshold is applied to the total h*host,
 #   not to h alone.
@@ -71,9 +67,8 @@ round_down_compartments:
   - FS
   - FE
   - FI
-  # --- Juvenile rats: cascade-zero juvenile-hosted fleas ---
-  - name: J
-    cascades_to: [hSJ, hEJ, hIJ]
+  # --- Juvenile rats (whole chain, by total; juveniles carry no fleas) ---
+  - J
   # --- Flea larval chain (whole chain, by total) ---
 #   - L
   # --- Individual h-compartment entries are NOT needed: cascade handles them ---
@@ -86,9 +81,6 @@ round_down_compartments:
   # - hSR
   # - hER
   # - hIR
-#   - hSJ
-#   - hEJ
-#   - hIJ
 rounding_down_threshold: 0.5
 
 ode_params:

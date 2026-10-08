@@ -60,7 +60,7 @@ TEST_CASE("IC generator: seed node has infected rats; others do not") {
 
 TEST_CASE("IC generator: larval L* satisfies equilibrium condition") {
     // At DFE: b_f*H = (m_L + d_L)*L + c_L * L^2 / (c_f * R_L)
-    // where H = fleas_per_rat_init * rats_per_node, R_L = rats_per_node
+    // where H = fleas_per_rat_init * adult rats (juveniles carry no fleas), R_L = rats_per_node
     const OdeParams p = default_params();
     IcConfig ic;
     ic.rats_per_node      = 25.0f;
@@ -73,7 +73,9 @@ TEST_CASE("IC generator: larval L* satisfies equilibrium condition") {
     float L_total = 0.0f;
     for (int i = 0; i < N_LARV; ++i) L_total += ns[L_STAGE_0 + i];
 
-    const float H     = ic.fleas_per_rat_init * ic.rats_per_node;
+    float J_total = 0.0f;
+    for (int i = 0; i < N_JUV; ++i) J_total += ns[J_STAGE_0 + i];
+    const float H     = ic.fleas_per_rat_init * (ic.rats_per_node - J_total);
     const float R_L   = ic.rats_per_node;
     const float lhs   = p.flea_birth_rate * H;
     const float rhs_v = (p.larval_maturation_rate + p.larval_death_rate) * L_total
@@ -91,7 +93,6 @@ TEST_CASE("IC generator: initial flea burden matches fleas_per_rat_init on susce
     for (int n = 0; n < 2; ++n) {
         const float* ns = &state[n * N_COMPS];
         CHECK(ns[hSS] == doctest::Approx(6.0f).epsilon(1e-7f));
-        CHECK(ns[hSJ] == doctest::Approx(6.0f).epsilon(1e-7f));
         // Exposed/infected flea burdens start at zero (DFE)
         CHECK(ns[hES] == doctest::Approx(0.0f).epsilon(1e-7f));
         CHECK(ns[hIS] == doctest::Approx(0.0f).epsilon(1e-7f));

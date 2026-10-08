@@ -25,7 +25,7 @@ static void print_help(const char* program_name) {
               << "  --seed-node N      Node index where infection is seeded.        [default: 0]\n"
               << "  --seed-frac F      Fraction of adults infected at seed node.    [default: 0.01]\n"
               << "  --rats-per-node R  Initial total rats (adults+juveniles)/node.  [default: 25.0]\n"
-              << "  --fleas-per-rat F  Initial susceptible flea burden (hSS, hSJ).  [default: 4.0]\n"
+              << "  --fleas-per-rat F  Initial susceptible flea burden (hSS).  [default: 4.0]\n"
               << "  -h, --help         Show this message and exit.\n\n"
               << "Example:\n"
               << "  ./build/gen_initial_state configs/medieval_run/run.yaml --seed-node 42\n";

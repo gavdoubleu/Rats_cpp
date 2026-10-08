@@ -11,10 +11,9 @@ namespace plague_rats {
 /// and release its extensive value (h * host_count) to the corresponding free-
 /// flea compartment.
 struct CascadeTarget {
-    int  h_idx;           ///< intensive compartment to zero
-    int  f_idx;           ///< FS/FE/FI to receive released fleas
-    int  host_idx;        ///< host compartment index; -1 if host_is_J_total
-    bool host_is_J_total; ///< true for hSJ/hEJ/hIJ
+    int h_idx;     ///< intensive compartment to zero
+    int f_idx;     ///< FS/FE/FI to receive released fleas
+    int host_idx;  ///< host compartment index (RS, RI or RR)
 };
 
 /// Build a CascadeTarget from an h-compartment index.
@@ -22,10 +21,9 @@ struct CascadeTarget {
 /// layout: within each hXY group, offset 0/1/2 maps to S/E/I flea type →
 /// FS/FE/FI.
 inline CascadeTarget make_cascade_target(int h_idx) {
-    if (h_idx >= hSS && h_idx <= hIS) return {h_idx, FS + (h_idx - hSS), RS, false};
-    if (h_idx >= hSI && h_idx <= hII) return {h_idx, FS + (h_idx - hSI), RI, false};
-    if (h_idx >= hSR && h_idx <= hIR) return {h_idx, FS + (h_idx - hSR), RR, false};
-    if (h_idx >= hSJ && h_idx <= hIJ) return {h_idx, FS + (h_idx - hSJ), -1, true};
+    if (h_idx >= hSS && h_idx <= hIS) return {h_idx, FS + (h_idx - hSS), RS};
+    if (h_idx >= hSI && h_idx <= hII) return {h_idx, FS + (h_idx - hSI), RI};
+    if (h_idx >= hSR && h_idx <= hIR) return {h_idx, FS + (h_idx - hSR), RR};
     throw std::invalid_argument("not an h-compartment: " + std::to_string(h_idx));
 }
 
@@ -43,14 +41,9 @@ inline CascadeTarget make_cascade_target(int h_idx) {
 /// Intensive h-compartments on a single rat class (hSS..hIR):
 ///   effective_value = state[comp_idx] * state[host_idx]
 ///   (host_idx is RS, RI, or RR)
-///
-/// Intensive h-compartments on juveniles (hSJ, hEJ, hIJ):
-///   effective_value = state[comp_idx] * J_total
-///   (host_is_J_total == true)
 struct RoundDownEntry {
     int   comp_idx;        ///< compartment index to conditionally zero
     int   host_idx;        ///< >=0: multiply by state[host_idx]; -1 otherwise
-    bool  host_is_J_total; ///< true for hSJ/hEJ/hIJ: multiply by J_total
     int   stage_count;     ///< >1: comp_idx is the first stage of an Erlang chain
     float adj_threshold;   ///< extinction fires when effective_value < adj_threshold
     std::vector<CascadeTarget> cascades_to; ///< zero these (and release to FX) when comp_idx is zeroed
@@ -83,7 +76,6 @@ inline RoundDownConfig build_round_down_config(
 
         RoundDownEntry e;
         e.comp_idx        = idx;
-        e.host_is_J_total = false;
         e.stage_count     = 1;
         e.adj_threshold   = threshold;
 
@@ -93,9 +85,6 @@ inline RoundDownConfig build_round_down_config(
             e.host_idx = RI;
         } else if (idx >= hSR && idx <= hIR) {
             e.host_idx = RR;
-        } else if (idx == hSJ || idx == hEJ || idx == hIJ) {
-            e.host_idx        = -1;
-            e.host_is_J_total = true;
         } else if (idx == J_STAGE_0) {
             e.host_idx    = -1;
             e.stage_count = N_JUV;

@@ -45,7 +45,9 @@ Growing juvenile rats can be split into several 'stages', known as Erlang stages
 
 ## The fleas
 
-Fleas lead a double life. Some ride on rats, and some wander free somewhere in the rat colony's territory, waiting for the next blood meal. Each flea is also in one of three disease states: clean ($S$), exposed ($E$), meaning it has swallowed bacteria that have not yet multiplied to block its gut and become infectious, or infectious ($I$). We count fleas on rats as an average load per rat, $h$, for each kind of rat (susceptible, infected, recovered, young). Free fleas, $F$, we count as a total per node.
+Fleas lead a double life. Some ride on rats, and some wander free somewhere in the rat colony's territory, waiting for the next blood meal. Each flea is also in one of three disease states: clean ($S$), exposed ($E$), meaning it has swallowed bacteria that have not yet multiplied to block its gut and become infectious, or infectious ($I$). We count fleas on rats as an average load per rat, $h$, for each kind of adult rat (susceptible, infected, recovered). Free fleas, $F$, we count as a total per node.
+
+Juvenile rats carry no fleas. They are never bitten, so never infected, and join the susceptible adults flea-free when they grow up, which thins out the average flea load $h$ on susceptible rats. This is a deliberate test of a hypothesis: in an earlier version fleas, including infectious ones, attached to juveniles straight away, and after an outbreak a small tail of infected rats (about 0.3--0.9 rats from day 90 to day 200+) lingered instead of dying out. Removing juvenile flea hosting tests whether that immediate seeding of young rats sustained the tail.
 
 Every number below is a rate per day, so a rate of 0.05 means about 5% of a group changes state each day, or that the average wait is 1/0.05 = 20 days. A clean flea feeding on an infected rat becomes exposed at $\lambda = 0.3$ per day. About four days later ($\sigma = 0.25$) the bacteria block its gut and it becomes infectious. A blocked flea is starving, so it bites more often and seeks new hosts nearly four times faster than a clean one (1.875 against 0.5 per day). It also dies sooner, within about ten days.
 
@@ -82,7 +84,7 @@ where $h^{(I)}$ is the flea load on one infected rat.
 
 As plague kills off the rats, the free pool fills with hungry, often infectious fleas while the number of hosts falls. The attachment term above then slows, so fleas pile up in the nests with nowhere to go. All the while, there is a small rate at which free fleas attach to humans. The build up of free infectious flea numbers leads to a large force of infection on humans.
 
-The fourth link is bookkeeping, but it matters. When a rat changes group, e.g. by falling ill or recovering, its fleas move with it. The model tracks this by shifting each flea load towards that of the group the rat came from, in proportion to how many rats crossed over. 
+The fourth link is bookkeeping, but it matters. When a rat changes group, e.g. by falling ill or recovering, its fleas move with it. The model tracks this by shifting each flea load towards that of the group the rat came from, in proportion to how many rats crossed over. A juvenile growing up brings no fleas, so it only dilutes the load on susceptible rats. 
 
 The figure below shows this in a single nest of about 31 rats after one sick rat arrives. Within 40 days about four rats in five have gone, and free infectious fleas peak at around 27 on day 41. The small step near day 35 is the model rounding down: once a rat-compartment falls below half a rat, it counts as gone, and its fleas drop off. This rounding down enables populations of rats/fleas to fully die off, rather than become unrealistically small and reemerge later.
 
@@ -115,8 +117,10 @@ with $A = 0.3$, a swing of 30% either side of the average. Birth rates peak at m
 Rats and fleas do not live in sealed boxes. Each node is linked to its neighbours, forming a network of rat nodes in space. The simple approximation is that rats do not change nodes, but a flea may leave the rat from one nodes and reattach to a rat from a different node. It can be thought of as the territories of neighbouring rat colonies overlapping, so a flea may detatch from a rat at the border of the territory and reattach on a rat that will return to the neighbouring colony. Free fleas reach rats next door with a small weight, $\epsilon$:
 
 $$
-A_n = N_n + \epsilon \sum_{m\,\in\,\text{neighbours}} N_m .
+A_n = H_n + \epsilon \sum_{m\,\in\,\text{neighbours}} H_m ,
 $$
+
+where $H = S + I + R$ counts the adult rats, the only flea hosts. Juveniles still count towards $N$ for births and larval crowding.
 
 Free fleas from neighbouring nodes also attach to node $n$'s rats with that same weight. With $\epsilon = 0.02$, a rat next door counts as one fiftieth of a rat at home. That is enough for plague to creep slowly from node to node.
 
@@ -133,5 +137,7 @@ $$
 In a small town only a handful of people are ill at a time, so this step can be drawn at random each day (a Poisson draw) rather than smoothed out. On a quiet day, then, no flea at all may catch plague from a person, just as in real life.
 
 ## Figures
+
+The figures were made before juvenile flea hosting was removed, so their numbers differ slightly from the current model.
 
 All figures are SVG files in `figures/`, built by `figures/src/gen_figures.py` and `figures/src/gen_diagrams.py`; run both with the output folder as the only argument. The outbreak figure is real output from `build/plague_rats_cpp`, run by `figures/src/run_cpp.py` on a single node with no neighbours, people or seasons, and with the same rounding-down rule as the medieval run. Each figure switches to dark colours when the reader's system is in dark mode.

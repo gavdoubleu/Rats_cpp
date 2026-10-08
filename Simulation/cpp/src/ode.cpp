@@ -29,18 +29,17 @@ SeasonalRates compute_seasonal_rates(const OdeParams& p, float t) {
 
 // ── Network pre-computation ───────────────────────────────────────────────────
 
-void compute_living_rats(const float* state, int n_nodes, float* living_rats_out) {
+// Juveniles carry no fleas, so only adults count as flea hosts.
+void compute_flea_host_rats(const float* state, int n_nodes, float* flea_host_rats_out) {
     #pragma omp parallel for schedule(static)
     for (int n = 0; n < n_nodes; ++n) {
         const float* ns = &state[n * N_COMPS];
-        float jt = 0.0f;
-        for (int i = 0; i < N_JUV; ++i) jt += ns[J_STAGE_0 + i];
-        living_rats_out[n] = ns[RS] + ns[RI] + ns[RR] + jt;
+        flea_host_rats_out[n] = ns[RS] + ns[RI] + ns[RR];
     }
 }
 
 void compute_accessible_rats(
-        const float* living_rats_per_node,
+        const float* flea_host_rats_per_node,
         const int*   row_ptr,
         const int*   col_idx,
         int          n_nodes,
@@ -49,9 +48,9 @@ void compute_accessible_rats(
 {
     #pragma omp parallel for schedule(static)
     for (int node = 0; node < n_nodes; ++node) {
-        float acc = living_rats_per_node[node];
+        float acc = flea_host_rats_per_node[node];
         for (int edge = row_ptr[node]; edge < row_ptr[node + 1]; ++edge)
-            acc += modifier_cross_node * living_rats_per_node[col_idx[edge]];
+            acc += modifier_cross_node * flea_host_rats_per_node[col_idx[edge]];
         accessible_rats_out[node] = acc;
     }
 }
@@ -108,16 +107,9 @@ void compute_node_rhs(
                       * (1.0f - living_rats / p.rat_carrying_capacity);
     if (birth_flux < 0.0f) birth_flux = 0.0f;
 
-    // ── Force of infection ────────────────────────────────────────────────────
+    // ── Force of infection (juveniles carry no fleas, so are never infected) ──
     const float beta          = p.flea_bite_transmission_rate;
     const float foi_adult     = beta * ns[hIS] * ns[RS];
-
-    float foi_j_total = 0.0f;
-    float foi_j[N_JUV];
-    for (int i = 0; i < N_JUV; ++i) {
-        foi_j[i]  = beta * ns[hIJ] * ns[J_STAGE_0 + i];
-        foi_j_total += foi_j[i];
-    }
 
     // ── Dilution factors ──────────────────────────────────────────────────────
     const float stage_rate = N_JUV * p.rat_maturation_rate;
@@ -125,20 +117,17 @@ void compute_node_rhs(
     const float recovery_dilution   = p.rat_recovery_rate * ns[RI] / std::max(ns[RR], 1.0f);
     const float maturation_dilution = stage_rate * ns[J_STAGE_0 + N_JUV - 1] / std::max(ns[RS], 1.0f);
     const float waning_dilution     = p.rat_waning_immunity_rate * ns[RR] / std::max(ns[RS], 1.0f);
-    const float birth_dilution      = birth_flux / std::max(J_total, 1.0f);
 
     // ── Effective detachment rates (density-dependent immune response) ────────
     const float ir        = p.flea_immune_response_rate;
     const float rho_eff_s = p.flea_detachment_rate + ir * (ns[hSS] + ns[hES] + ns[hIS]);
     const float rho_eff_i = p.flea_detachment_rate + ir * (ns[hSI] + ns[hEI] + ns[hII]);
     const float rho_eff_r = p.flea_detachment_rate + ir * (ns[hSR] + ns[hER] + ns[hIR]);
-    const float rho_eff_j = p.flea_detachment_rate + ir * (ns[hSJ] + ns[hEJ] + ns[hIJ]);
 
     // ── Hosted-flea total and larval capacity ─────────────────────────────────
     const float hosted_total = (ns[hSS] + ns[hES] + ns[hIS]) * ns[RS]
                              + (ns[hSI] + ns[hEI] + ns[hII]) * ns[RI]
-                             + (ns[hSR] + ns[hER] + ns[hIR]) * ns[RR]
-                             + (ns[hSJ] + ns[hEJ] + ns[hIJ]) * J_total;
+                             + (ns[hSR] + ns[hER] + ns[hIR]) * ns[RR];
     const float larval_cap = p.fleas_per_rat * std::max(living_rats, near_zero);
 
     // ── Larval total for density-dependent mortality ───────────────────────────
@@ -153,13 +142,13 @@ void compute_node_rhs(
     const float attach_rate_i = p.infectious_flea_attachment_rate * sat_factor;
 
     // ── Detach totals for free flea equations ─────────────────────────────────
-    const float detach_S = ns[hSS]*ns[RS] + ns[hSI]*ns[RI] + ns[hSR]*ns[RR] + ns[hSJ]*J_total;
-    const float detach_E = ns[hES]*ns[RS] + ns[hEI]*ns[RI] + ns[hER]*ns[RR] + ns[hEJ]*J_total;
-    const float detach_I = ns[hIS]*ns[RS] + ns[hII]*ns[RI] + ns[hIR]*ns[RR] + ns[hIJ]*J_total;
+    const float detach_S = ns[hSS]*ns[RS] + ns[hSI]*ns[RI] + ns[hSR]*ns[RR];
+    const float detach_E = ns[hES]*ns[RS] + ns[hEI]*ns[RI] + ns[hER]*ns[RR];
+    const float detach_I = ns[hIS]*ns[RS] + ns[hII]*ns[RI] + ns[hIR]*ns[RR];
 
-    const float nat_rel_S = sr.rat_natural_death_rate * (ns[hSJ]*J_total + ns[hSS]*ns[RS] + ns[hSI]*ns[RI] + ns[hSR]*ns[RR]);
-    const float nat_rel_E = sr.rat_natural_death_rate * (ns[hEJ]*J_total + ns[hES]*ns[RS] + ns[hEI]*ns[RI] + ns[hER]*ns[RR]);
-    const float nat_rel_I = sr.rat_natural_death_rate * (ns[hIJ]*J_total + ns[hIS]*ns[RS] + ns[hII]*ns[RI] + ns[hIR]*ns[RR]);
+    const float nat_rel_S = sr.rat_natural_death_rate * detach_S;
+    const float nat_rel_E = sr.rat_natural_death_rate * detach_E;
+    const float nat_rel_I = sr.rat_natural_death_rate * detach_I;
 
     const float larval_emergence = (N_LARV * p.larval_maturation_rate) * ns[L_STAGE_0 + N_LARV - 1];
 
@@ -173,26 +162,27 @@ void compute_node_rhs(
             + stage_rate * ns[J_STAGE_0 + N_JUV - 1]
             + p.rat_waning_immunity_rate * ns[RR];
 
-    d[RI] = foi_adult + foi_j_total
+    d[RI] = foi_adult
             - (p.rat_recovery_rate + p.rat_death_rate + sr.rat_natural_death_rate) * ns[RI];
 
     d[RR] = p.rat_recovery_rate * ns[RI]
             - (sr.rat_natural_death_rate + p.rat_waning_immunity_rate) * ns[RR];
 
     // ── Flea burden on susceptible adults [hSS, hES, hIS] ────────────────────
+    // Maturing juveniles join RS flea-free, diluting the per-rat burden.
     d[hSS] = -rho_eff_s * ns[hSS]
-             + maturation_dilution * (ns[hSJ] - ns[hSS])
+             - maturation_dilution * ns[hSS]
              + waning_dilution     * (ns[hSR] - ns[hSS])
              + p.flea_attachment_rate * attach_s;
 
     d[hES] = -(rho_eff_s + p.flea_progression_rate) * ns[hES]
-             + maturation_dilution * (ns[hEJ] - ns[hES])
+             - maturation_dilution * ns[hES]
              + waning_dilution     * (ns[hER] - ns[hES])
              + p.flea_attachment_rate * attach_e;
 
     d[hIS] = -(rho_eff_s + sr.infectious_flea_death_rate) * ns[hIS]
              + p.flea_progression_rate * ns[hES]
-             + maturation_dilution * (ns[hIJ] - ns[hIS])
+             - maturation_dilution * ns[hIS]
              + waning_dilution     * (ns[hIR] - ns[hIS])
              + p.infectious_flea_attachment_rate * attach_i;
 
@@ -258,23 +248,8 @@ void compute_node_rhs(
             ? birth_flux
             : stage_rate * ns[J_STAGE_0 + i - 1];
         d[J_STAGE_0 + i] = inflow
-                          - (stage_rate + sr.rat_natural_death_rate) * ns[J_STAGE_0 + i]
-                          - foi_j[i];
+                          - (stage_rate + sr.rat_natural_death_rate) * ns[J_STAGE_0 + i];
     }
-
-    // ── Flea burden on juveniles [hSJ, hEJ, hIJ] ─────────────────────────────
-    d[hSJ] = -rho_eff_j * ns[hSJ]
-             - birth_dilution * ns[hSJ]
-             + p.flea_attachment_rate * attach_s;
-
-    d[hEJ] = -(rho_eff_j + p.flea_progression_rate) * ns[hEJ]
-             - birth_dilution * ns[hEJ]
-             + p.flea_attachment_rate * attach_e;
-
-    d[hIJ] = -(rho_eff_j + sr.infectious_flea_death_rate) * ns[hIJ]
-             + p.flea_progression_rate * ns[hEJ]
-             - birth_dilution * ns[hIJ]
-             + p.infectious_flea_attachment_rate * attach_i;
 
     // ── Flea larval Erlang chain [L_STAGE_0 .. L_STAGE_0+N_LARV-1] ───────────
     const float larval_stage_rate = N_LARV * p.larval_maturation_rate;
@@ -331,7 +306,7 @@ void compute_rhs(
     }
 }
 
-// Convenience wrapper: allocates living_rats and accessible_rats internally.
+// Convenience wrapper: allocates flea_host_rats and accessible_rats internally.
 void compute_rhs(
         const float*     state,
         const int*       row_ptr,
@@ -342,11 +317,11 @@ void compute_rhs(
         float*           rhs_out,
         const float*     human_pressure_buf)
 {
-    std::vector<float> living_rats(n_nodes);
-    compute_living_rats(state, n_nodes, living_rats.data());
+    std::vector<float> flea_host_rats(n_nodes);
+    compute_flea_host_rats(state, n_nodes, flea_host_rats.data());
 
     std::vector<float> accessible_rats(n_nodes);
-    compute_accessible_rats(living_rats.data(), row_ptr, col_idx, n_nodes,
+    compute_accessible_rats(flea_host_rats.data(), row_ptr, col_idx, n_nodes,
                             params.modifier_cross_node, accessible_rats.data());
 
     compute_rhs(state, row_ptr, col_idx, n_nodes, params, t,

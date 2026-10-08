@@ -8,7 +8,7 @@ to an on-host/off-host flea lifecycle with seasonal forcing and cross-node flea 
 
 ## Model overview
 
-### State variables (26 compartments per node, default)
+### State variables (23 compartments per node, default)
 
 | Block | Compartments | Description |
 |-------|-------------|-------------|
@@ -17,8 +17,7 @@ to an on-host/off-host flea lifecycle with seasonal forcing and cross-node flea 
 | Hosted fleas — on infected rats | `hSI`, `hEI`, `hII` | S/E/I fleas on infected rats |
 | Hosted fleas — on recovered rats | `hSR`, `hER`, `hIR` | S/E/I fleas on recovered rats |
 | Free fleas | `FS`, `FE`, `FI` | S/E/I fleas off-host |
-| Juvenile rats | `J[0..N_JUV-1]` | Erlang chain (default 4 stages) |
-| Hosted fleas — on juveniles | `hSJ`, `hEJ`, `hIJ` | S/E/I fleas on juvenile rats |
+| Juvenile rats | `J[0..N_JUV-1]` | Erlang chain (default 4 stages); carry no fleas |
 | Flea larvae | `L[0..N_LARV-1]` | Erlang chain (default 4 stages) |
 
 **`N_JUV` and `N_LARV`** are compile-time constants in `include/plague_rats/compartments.h`.

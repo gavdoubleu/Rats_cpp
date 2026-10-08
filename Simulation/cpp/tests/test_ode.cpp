@@ -21,30 +21,29 @@ static void fill_regression_state(float* state) {
     state[hSR] = 2.5f;   state[hER] = 0.3f;   state[hIR] = 0.1f;
     state[FS]  = 10.0f;  state[FE]  = 2.0f;   state[FI]  = 1.0f;
     for (int i = 0; i < N_JUV;  ++i) state[J_STAGE_0 + i] = 1.5f;
-    state[hSJ] = 2.0f;   state[hEJ] = 0.2f;   state[hIJ] = 0.05f;
     for (int i = 0; i < N_LARV; ++i) state[L_STAGE_0 + i] = 5.0f;
 }
 
-// living_rats for the regression state: RS+RI+RR + N_JUV*1.5
-static constexpr float REGRESSION_LIVING_RATS = 20.0f + 2.0f + 1.0f + N_JUV * 1.5f; // 29.0
+// Flea-host (adult) rats for the regression state: RS+RI+RR; juveniles carry no fleas.
+static constexpr float REGRESSION_FLEA_HOST_RATS = 20.0f + 2.0f + 1.0f;
 
 // Attach fluxes for isolated node (no neighbours):
-// attach = F / (living_rats + R_half)
+// attach = F / (flea_host_rats + R_half)
 static float regression_attach_flux_s() {
-    return 10.0f / (REGRESSION_LIVING_RATS + OdeParams{}.flea_attachment_half_saturation);
+    return 10.0f / (REGRESSION_FLEA_HOST_RATS + OdeParams{}.flea_attachment_half_saturation);
 }
 static float regression_attach_flux_e() {
-    return 2.0f  / (REGRESSION_LIVING_RATS + OdeParams{}.flea_attachment_half_saturation);
+    return 2.0f  / (REGRESSION_FLEA_HOST_RATS + OdeParams{}.flea_attachment_half_saturation);
 }
 static float regression_attach_flux_i() {
-    return 1.0f  / (REGRESSION_LIVING_RATS + OdeParams{}.flea_attachment_half_saturation);
+    return 1.0f  / (REGRESSION_FLEA_HOST_RATS + OdeParams{}.flea_attachment_half_saturation);
 }
 
 
 // ── Slice 1.1: Rat SIR sub-terms ─────────────────────────────────────────────
 
 TEST_CASE("Slice 1.1: dRS sign and magnitude with no fleas and no infected rats") {
-    // In a plague-free state (RI=0, hIS=0, hIJ=0) with waning=0:
+    // In a plague-free state (RI=0, hIS=0) with waning=0:
     //   dRS = -d_nat*RS + k*m*J[last] + waning*RR
     float state[N_COMPS] = {};
     state[RS] = 20.0f;
@@ -52,8 +51,8 @@ TEST_CASE("Slice 1.1: dRS sign and magnitude with no fleas and no infected rats"
 
     OdeParams p = no_seasonality_params();
     float rhs[N_COMPS] = {};
-    // isolated node: accessible_rats = living_rats = RS + J_total = 24
-    const float living = 20.0f + N_JUV * 1.0f;
+    // isolated node: accessible_rats = flea-host rats = RS
+    const float living = 20.0f;
     const float denom  = living + p.flea_attachment_half_saturation;
 
     compute_node_rhs(state, p, 0.0f, 0.0f, 0.0f, living, compute_seasonal_rates(p, 0.0f), 0.0f, rhs);
@@ -77,7 +76,7 @@ TEST_CASE("Slice 1.1: dRS + dRI + dRR accounts only for adult rat natural death"
 
     OdeParams p = no_seasonality_params();
     float rhs[N_COMPS] = {};
-    const float living = 23.0f + N_JUV * 1.0f;
+    const float living = 23.0f;
     compute_node_rhs(state, p, 0.0f, 0.0f, 0.0f, living, compute_seasonal_rates(p, 0.0f), 0.0f, rhs);
 
     const float stage_rate        = N_JUV * p.rat_maturation_rate;
@@ -100,7 +99,7 @@ TEST_CASE("Slice 1.2: Juvenile chain - inflow enters only stage 0") {
 
     OdeParams p = no_seasonality_params();
     float rhs[N_COMPS] = {};
-    const float living = 25.0f + N_JUV * 2.0f;
+    const float living = 25.0f;
     compute_node_rhs(state, p, 0.0f, 0.0f, 0.0f, living, compute_seasonal_rates(p, 0.0f), 0.0f, rhs);
 
     // Stage 0 gets birth flux; stage 1+ only get outflow from previous stage.
@@ -122,7 +121,7 @@ TEST_CASE("Slice 1.2: Last juvenile stage drains into RS") {
 
     OdeParams p = no_seasonality_params();
     float rhs[N_COMPS] = {};
-    const float living = 20.0f + N_JUV * 1.0f;
+    const float living = 20.0f;
     compute_node_rhs(state, p, 0.0f, 0.0f, 0.0f, living, compute_seasonal_rates(p, 0.0f), 0.0f, rhs);
 
     const float stage_rate = N_JUV * p.rat_maturation_rate;
@@ -220,6 +219,84 @@ TEST_CASE("Slice 1.4: Free flea + hosted flea total conserved when birth/death b
 }
 
 
+// ── Slice 1.4b: Juveniles carry no fleas ──────────────────────────────────────
+
+static void fill_all_classes_state(float* state, float juvenile_per_stage) {
+    std::memset(state, 0, N_COMPS * sizeof(float));
+    state[RS]  = 20.0f;  state[RI]  = 3.0f;   state[RR]  = 2.0f;
+    state[hSS] = 3.0f;   state[hES] = 0.5f;   state[hIS] = 0.2f;
+    state[hSI] = 3.0f;   state[hEI] = 0.5f;   state[hII] = 0.1f;
+    state[hSR] = 2.5f;   state[hER] = 0.3f;   state[hIR] = 0.1f;
+    state[FS]  = 10.0f;  state[FE]  = 2.0f;   state[FI]  = 1.0f;
+    for (int i = 0; i < N_JUV; ++i) state[J_STAGE_0 + i] = juvenile_per_stage;
+}
+
+TEST_CASE("Slice 1.4b: dRI does not depend on the juvenile count") {
+    const OdeParams p = no_seasonality_params();
+    const SeasonalRates seasonal_rates = compute_seasonal_rates(p, 0.0f);
+    float state_few_juveniles[N_COMPS], state_many_juveniles[N_COMPS];
+    fill_all_classes_state(state_few_juveniles,  0.0f);
+    fill_all_classes_state(state_many_juveniles, 10.0f);
+
+    const float flea_host_rats = 25.0f;
+    float rhs_few[N_COMPS] = {}, rhs_many[N_COMPS] = {};
+    compute_node_rhs(state_few_juveniles,  p, 0.1f, 0.02f, 0.01f, flea_host_rats, seasonal_rates, 0.0f, rhs_few);
+    compute_node_rhs(state_many_juveniles, p, 0.1f, 0.02f, 0.01f, flea_host_rats, seasonal_rates, 0.0f, rhs_many);
+    CHECK(rhs_few[RI] == doctest::Approx(rhs_many[RI]).epsilon(1e-6f));
+}
+
+TEST_CASE("Slice 1.4b: compute_flea_host_rats counts adults only") {
+    float state[N_COMPS];
+    fill_all_classes_state(state, 7.0f);
+    float flea_host_rats = -1.0f;
+    compute_flea_host_rats(state, 1, &flea_host_rats);
+    CHECK(flea_host_rats == doctest::Approx(25.0f).epsilon(1e-7f));
+}
+
+TEST_CASE("Slice 1.4b: total fleas conserved across all classes, incl. maturation, waning, recovery, infection") {
+    // With flea births, all deaths, progression, immune response and human forcing
+    // off, fleas only move between hosts and the free pool, so the total
+    //   sum_X sum_Y hXY * R_Y + FS + FE + FI
+    // is conserved. Maturing juveniles join RS flea-free, so maturation must not
+    // create or destroy fleas; attachment conserves only if R_A excludes juveniles.
+    OdeParams p = no_seasonality_params();
+    p.flea_birth_rate            = 0.0f;
+    p.rat_birth_rate             = 0.0f;
+    p.rat_natural_death_rate     = 0.0f;
+    p.rat_death_rate             = 0.0f;
+    p.free_flea_death_rate       = 0.0f;
+    p.infectious_flea_death_rate = 0.0f;
+    p.flea_progression_rate      = 0.0f;
+    p.flea_immune_response_rate  = 0.0f;
+    p.larval_maturation_rate     = 0.0f;
+
+    float state[N_COMPS];
+    fill_all_classes_state(state, 2.0f);   // juveniles present and maturing
+
+    float flea_host_rats = 0.0f;
+    compute_flea_host_rats(state, 1, &flea_host_rats);
+    const float denominator = flea_host_rats + p.flea_attachment_half_saturation;
+    float rhs[N_COMPS] = {};
+    compute_node_rhs(state, p, state[FS] / denominator, state[FE] / denominator, state[FI] / denominator,
+                     flea_host_rats, compute_seasonal_rates(p, 0.0f), 0.0f, rhs);
+
+    // Sanity: maturation into RS is active.
+    REQUIRE(rhs[RS] != doctest::Approx(0.0f));
+
+    const int host_of_burden_group[3] = {RS, RI, RR};
+    const int first_burden_of_group[3] = {hSS, hSI, hSR};
+    float total_flea_rate = rhs[FS] + rhs[FE] + rhs[FI];
+    for (int group = 0; group < 3; ++group) {
+        const int host = host_of_burden_group[group];
+        for (int flea_class = 0; flea_class < 3; ++flea_class) {
+            const int burden = first_burden_of_group[group] + flea_class;
+            total_flea_rate += rhs[burden] * state[host] + state[burden] * rhs[host];
+        }
+    }
+    CHECK(total_flea_rate == doctest::Approx(0.0f).epsilon(1e-4f).scale(1.0f));
+}
+
+
 // ── Slice 1.5: Larval chain ───────────────────────────────────────────────────
 
 TEST_CASE("Slice 1.5: Larval stage 0 receives flea birth flux, stage 1+ do not directly") {
@@ -271,7 +348,7 @@ TEST_CASE("Slice 1.6: Full node RHS matches Python dydt_node to 1e-4 relative to
                      regression_attach_flux_s(),
                      regression_attach_flux_e(),
                      regression_attach_flux_i(),
-                     REGRESSION_LIVING_RATS,
+                     REGRESSION_FLEA_HOST_RATS,
                      compute_seasonal_rates(p, 0.0f), 0.0f, rhs);
 
     const float abs_threshold = 1e-3f;  // for near-zero values
@@ -303,7 +380,7 @@ TEST_CASE("Slice 1.7: compute_node_rhs with pre-hoisted SeasonalRates matches Sl
                      regression_attach_flux_s(),
                      regression_attach_flux_e(),
                      regression_attach_flux_i(),
-                     REGRESSION_LIVING_RATS,
+                     REGRESSION_FLEA_HOST_RATS,
                      sr, 0.0f, rhs);
 
     const float abs_threshold = 1e-3f;

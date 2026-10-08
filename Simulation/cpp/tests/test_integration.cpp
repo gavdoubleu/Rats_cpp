@@ -155,6 +155,7 @@ TEST_CASE("Slice 5.2: 5-node Euler trajectory regression (20 steps, dt=0.5, no s
     //   Node0 RS=23.3386 RI=0.47104 RR=0.078553 FS=116.339
     //   Node1 RS=24.633000 RI=0.018906
     // (4,4) values recorded 2026-10-08 when N_JUV = N_LARV = 4 became the default.
+    // Both re-recorded 2026-10-08 after removing juvenile flea hosting (hSJ/hEJ/hIJ).
 
     constexpr int N = 5;
     float state[N * N_COMPS];
@@ -173,8 +174,8 @@ TEST_CASE("Slice 5.2: 5-node Euler trajectory regression (20 steps, dt=0.5, no s
     static_assert((N_JUV == 1 && N_LARV == 1) || (N_JUV == 4 && N_LARV == 4),
                   "No 5-node trajectory baseline for these N_JUV/N_LARV; record one");
     constexpr TrajectoryBaseline expected = (N_JUV == 1)
-        ? TrajectoryBaseline{23.3386f, 0.47104f, 0.0786f, 116.339f, 24.633f, 0.01891f}
-        : TrajectoryBaseline{23.9446f, 0.450105f, 0.0778276f, 107.44f, 25.2029f, 0.0177401f};
+        ? TrajectoryBaseline{23.2757f, 0.48133f, 0.0789234f, 116.339f, 24.6295f, 0.0194185f}
+        : TrajectoryBaseline{23.8431f, 0.479039f, 0.0789062f, 107.68f, 25.1973f, 0.0193622f};
 
     // Node 0
     CHECK(state[0 * N_COMPS + RS] == doctest::Approx(expected.node0_RS).epsilon(1e-4f));

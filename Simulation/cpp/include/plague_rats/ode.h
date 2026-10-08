@@ -19,20 +19,23 @@ struct SeasonalRates {
 /// Returns a SeasonalRates struct for use in compute_node_rhs.
 SeasonalRates compute_seasonal_rates(const OdeParams& params, float t);
 
-/// Compute total living rats per node: RS[n] + RI[n] + RR[n] + sum(J[n]).
+/// Compute flea-host rats per node: RS[n] + RI[n] + RR[n]. Juveniles carry no
+/// fleas, so are excluded (they still count as living rats for births and
+/// larval capacity inside compute_node_rhs).
 /// Extracted so Stepper can call this before the MPI halo exchange.
-void compute_living_rats(
-    const float* state,            // [n_nodes * N_COMPS]
+void compute_flea_host_rats(
+    const float* state,               // [n_nodes * N_COMPS]
     int          n_nodes,
-    float*       living_rats_out   // [n_nodes]
+    float*       flea_host_rats_out   // [n_nodes]
 );
 
-/// Compute accessible rats at each node: R_A[n] = R_L[n] + modifier * sum_{m in N(n)} R_L[m]
-/// living_rats_per_node must be precomputed (length n_local_nodes).
+/// Compute accessible rats at each node: R_A[n] = R_H[n] + modifier * sum_{m in N(n)} R_H[m],
+/// where R_H is the flea-host (adult) rat count.
+/// flea_host_rats_per_node must be precomputed (length n_local_nodes).
 /// For MPI: col_idx may reference ghost node indices [n_local, n_local+n_ghost);
-/// those entries in living_rats_per_node must be pre-filled by the halo exchange.
+/// those entries in flea_host_rats_per_node must be pre-filled by the halo exchange.
 void compute_accessible_rats(
-    const float* living_rats_per_node,
+    const float* flea_host_rats_per_node,
     const int*   row_ptr,
     const int*   col_idx,
     int          n_nodes,
@@ -72,7 +75,7 @@ void compute_node_rhs(
 );
 
 /// Compute RHS for all nodes (OpenMP parallel, two-phase).
-/// Allocates living_rats and accessible_rats internally — convenient but allocates each call.
+/// Allocates flea_host_rats and accessible_rats internally — convenient but allocates each call.
 /// human_pressure_buf: optional [n_nodes] external forcing from june deposition (nullptr = zero).
 void compute_rhs(
     const float*     state,            // [n_nodes * N_COMPS]
