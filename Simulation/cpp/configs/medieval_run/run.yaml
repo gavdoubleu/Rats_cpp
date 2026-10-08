@@ -9,7 +9,7 @@ simulation:
 
 output:
   directory: results/medieval_combined_run/
-  output_file: combined_graph_dt_0.2_euler_cascadeh_threshold_0.5.bin
+  output_file: run.bin
   snapshot_interval_days: 2.0
   flush_interval_days: 31.0
   compartments:

@@ -1,0 +1,12 @@
+rats_per_node: 25.0
+fleas_per_rat: 4.0
+seed_infected_frac: 0.0  # use seed_compartments below instead
+
+# Compartment values set at the seed node after DFE defaults.
+# Any compartment name valid in run.yaml can be used.
+# If RI or RR are specified without RS, RS is adjusted automatically
+# to conserve the total adult rat count.
+seed_compartments:
+  RI: 5.0
+  hII: 0.1   # susceptible fleas per infected rat (5 total / 5 rats)
+  FI: 5.0
