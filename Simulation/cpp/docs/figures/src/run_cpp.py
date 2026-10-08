@@ -4,6 +4,7 @@ Builds a one-node graph HDF5, writes the initial state and a config YAML into a 
 directory, runs build/plague_rats_cpp and reads back every compartment.
 """
 import os
+import re
 import subprocess
 import tempfile
 
@@ -14,7 +15,16 @@ import yaml
 CPP_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 BINARY = os.path.join(CPP_ROOT, "build", "plague_rats_cpp")
 
-N_JUV, N_LARV = 1, 1   # must match include/plague_rats/compartments.h
+
+def read_erlang_stage_counts():
+    """Read N_JUV and N_LARV from compartments.h so the layout matches the binary."""
+    with open(os.path.join(CPP_ROOT, "include", "plague_rats", "compartments.h")) as header_file:
+        header_text = header_file.read()
+    return tuple(int(re.search(rf"constexpr\s+int\s+{name}\s*=\s*(\d+)", header_text).group(1))
+                 for name in ("N_JUV", "N_LARV"))
+
+
+N_JUV, N_LARV = read_erlang_stage_counts()
 names = ["RS", "RI", "RR", "hSS", "hES", "hIS", "hSI", "hEI", "hII", "hSR", "hER", "hIR",
          "FS", "FE", "FI"] + [f"J{i}" for i in range(N_JUV)] + ["hSJ", "hEJ", "hIJ"] + \
         [f"L{i}" for i in range(N_LARV)]
@@ -80,9 +90,10 @@ def run(initial_state, t_end, ode_params=None, round_down=True, threshold=0.5,
 def disease_free_state(settle_days=3000):
     """Settle 25 rats with 4 fleas each to the disease-free state, transmission off."""
     state = np.zeros(len(names))
-    state[ix["RS"]], state[ix["J0"]] = 22.0, 3.0
+    state[ix["RS"]] = 22.0
+    state[ix["J0"]:ix["J0"] + N_JUV] = 3.0 / N_JUV
     state[ix["hSS"]] = state[ix["hSJ"]] = 4.0
-    state[ix["L0"]] = 10.0
+    state[ix["L0"]:ix["L0"] + N_LARV] = 10.0 / N_LARV
     _, states = run(state, settle_days, {"flea_bite_transmission_rate": 0.0,
                                          "flea_exposure_rate": 0.0},
                     round_down=False, snapshot_days=settle_days / 10)

@@ -154,6 +154,7 @@ TEST_CASE("Slice 5.2: 5-node Euler trajectory regression (20 steps, dt=0.5, no s
     // Last updated: 2026-05-04 (suppress Λ when RI < 1: infection_dilution=0 when RI<1)
     //   Node0 RS=23.3386 RI=0.47104 RR=0.078553 FS=116.339
     //   Node1 RS=24.633000 RI=0.018906
+    // (4,4) values recorded 2026-10-08 when N_JUV = N_LARV = 4 became the default.
 
     constexpr int N = 5;
     float state[N * N_COMPS];
@@ -167,14 +168,22 @@ TEST_CASE("Slice 5.2: 5-node Euler trajectory regression (20 steps, dt=0.5, no s
     for (int step = 0; step < 20; ++step)
         euler_step(state, rp.data(), ci.data(), N, p, step * dt, dt);
 
+    // Baseline depends on the Erlang chain depths; values recorded per (N_JUV, N_LARV).
+    struct TrajectoryBaseline { float node0_RS, node0_RI, node0_RR, node0_FS, node1_RS, node1_RI; };
+    static_assert((N_JUV == 1 && N_LARV == 1) || (N_JUV == 4 && N_LARV == 4),
+                  "No 5-node trajectory baseline for these N_JUV/N_LARV; record one");
+    constexpr TrajectoryBaseline expected = (N_JUV == 1)
+        ? TrajectoryBaseline{23.3386f, 0.47104f, 0.0786f, 116.339f, 24.633f, 0.01891f}
+        : TrajectoryBaseline{23.9446f, 0.450105f, 0.0778276f, 107.44f, 25.2029f, 0.0177401f};
+
     // Node 0
-    CHECK(state[0 * N_COMPS + RS] == doctest::Approx(23.3386f).epsilon(1e-4f));
-    CHECK(state[0 * N_COMPS + RI] == doctest::Approx( 0.47104f).epsilon(1e-4f));
-    CHECK(state[0 * N_COMPS + RR] == doctest::Approx( 0.0786f).epsilon(1e-4f));
-    CHECK(state[0 * N_COMPS + FS] == doctest::Approx(116.339f).epsilon(1e-4f));
+    CHECK(state[0 * N_COMPS + RS] == doctest::Approx(expected.node0_RS).epsilon(1e-4f));
+    CHECK(state[0 * N_COMPS + RI] == doctest::Approx(expected.node0_RI).epsilon(1e-4f));
+    CHECK(state[0 * N_COMPS + RR] == doctest::Approx(expected.node0_RR).epsilon(1e-4f));
+    CHECK(state[0 * N_COMPS + FS] == doctest::Approx(expected.node0_FS).epsilon(1e-4f));
     // Node 1 and 4 are symmetric (equidistant from seed node 0)
-    CHECK(state[1 * N_COMPS + RS] == doctest::Approx(24.633f).epsilon(1e-4f));
-    CHECK(state[1 * N_COMPS + RI] == doctest::Approx( 0.01891f).epsilon(1e-4f));
+    CHECK(state[1 * N_COMPS + RS] == doctest::Approx(expected.node1_RS).epsilon(1e-4f));
+    CHECK(state[1 * N_COMPS + RI] == doctest::Approx(expected.node1_RI).epsilon(1e-4f));
     CHECK(state[4 * N_COMPS + RS] == doctest::Approx(state[1 * N_COMPS + RS]).epsilon(1e-5f));
     CHECK(state[4 * N_COMPS + RI] == doctest::Approx(state[1 * N_COMPS + RI]).epsilon(1e-5f));
 }
