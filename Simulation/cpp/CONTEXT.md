@@ -49,6 +49,14 @@ _Avoid_: "rounding", "truncation", "flooring" (it never rounds to integers).
 **Cascade**:
 When **Round-down** zeroes a **Flea host rats** class, that class's **Hosted flea counts** are zeroed and released unchanged to the free pool of matching flea state (H_{f|x} → F_f). Conserves fleas; only zeroed free/larval compartments destroy fleas.
 
+**Seasonal disease-free state**:
+The state on the annual periodic orbit of the disease-free system (no infected rats or fleas), sampled at day-of-year 0. Used as the pre-seeding initial condition so compartments start where they would naturally sit in their yearly cycle.
+_Avoid_: "equilibrium", "steady state", "DFE" (only valid when all seasonal amplitudes are 0).
+
+**Burn-in**:
+Integrating the disease-free system for a whole number of years from a guessed state to reach the **Seasonal disease-free state**. Discarded; not part of the reported run.
+_Avoid_: "warm-up", "spin-up".
+
 ## Relationships
 
 - A **Node** is aggregated into exactly one **Output bin** (many-to-one), only in an **Aggregated run**.
