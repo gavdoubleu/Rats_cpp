@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-from single_node import P, ix, J0  # noqa: E402
+from single_node import PARAMS  # noqa: E402
 import run_cpp  # noqa: E402
 
 OUT = Path(sys.argv[1])
@@ -99,7 +99,7 @@ class Axes:
 # ── Figure 2: Erlang stages ─────────────────────────────────────────────────
 def erlang():
     days = np.linspace(0, 80, 400)
-    mean = 1 / P["m"]
+    mean = 1 / PARAMS["rat_maturation_rate"]
     pdf = lambda k: (k / mean) ** k * days ** (k - 1) * np.exp(-k * days / mean) / math.factorial(k - 1)
     ax = Axes(70, 80, 600, 260, (0, 80), (0, 0.06))
     one, four = pdf(1), pdf(4)
@@ -123,7 +123,7 @@ def erlang():
 # ── Figure 3: attachment saturation ─────────────────────────────────────────
 def attachment():
     rats = np.linspace(0, 50, 300)
-    half = P["A_half"]
+    half = PARAMS["flea_attachment_half_saturation"]
     frac = rats / (rats + half)
     ax = Axes(70, 80, 600, 260, (0, 50), (0, 1))
     typical = 31.8
@@ -147,10 +147,13 @@ def cascade():
     # Real C++ binary, one isolated node, medieval round-down rule on.
     t_end = 120
     days, states = run_cpp.run(run_cpp.seeded(run_cpp.disease_free_state(), 1.0), t_end)
-    s = states.T
-    healthy = s[ix["RS"]] + s[ix["RR"]] + s[J0]
-    infected = s[ix["RI"]]
-    free_inf = s[ix["FI"]]
+    series = states.T
+    index = run_cpp.ix
+    juvenile_start = index["J0"]
+    healthy = (series[index["RS"]] + series[index["RR"]]
+               + series[juvenile_start:juvenile_start + run_cpp.N_JUV].sum(axis=0))
+    infected = series[index["RI"]]
+    free_inf = series[index["FI"]]
     peak = days[np.argmax(free_inf)]
     above = days[free_inf > 0.5 * free_inf.max()]
     top = Axes(80, 84, 590, 170, (0, t_end), (0, 35))
@@ -203,9 +206,9 @@ def seasonality():
 
 # ── Figure 7: rat fate ──────────────────────────────────────────────────────
 def rat_fate():
-    total = P["alpha"] + P["gamma"] + P["mu"]
-    plague = round(100 * P["alpha"] / total)
-    recover = round(100 * P["gamma"] / total)
+    total = PARAMS["rat_death_rate"] + PARAMS["rat_recovery_rate"] + PARAMS["rat_natural_death_rate"]
+    plague = round(100 * PARAMS["rat_death_rate"] / total)
+    recover = round(100 * PARAMS["rat_recovery_rate"] / total)
     other = 100 - plague - recover
     colours = ["--plague"] * plague + ["--recovered"] * recover + ["--muted"] * other
     body = ['<text class="title" x="24" y="32">What happens to 100 sick rats</text>']

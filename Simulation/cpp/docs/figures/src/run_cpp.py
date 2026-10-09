@@ -91,7 +91,7 @@ def disease_free_state(settle_days=3000):
     state = np.zeros(len(names))
     state[ix["RS"]] = 22.0
     state[ix["J0"]:ix["J0"] + N_JUV] = 3.0 / N_JUV
-    state[ix["HSS"]] = 4.0
+    state[ix["HSS"]] = 4.0 * state[ix["RS"]]
     state[ix["L0"]:ix["L0"] + N_LARV] = 10.0 / N_LARV
     _, states = run(state, settle_days, {"flea_bite_transmission_rate": 0.0,
                                          "flea_exposure_rate": 0.0},
@@ -100,10 +100,13 @@ def disease_free_state(settle_days=3000):
 
 
 def seeded(state, infected_rats):
-    """Move `infected_rats` from RS to RI, carrying the healthy flea load with them."""
+    """Move `infected_rats` from RS to RI, carrying their share of each hosted S-rat flea total."""
     state = state.copy()
-    state[ix["RS"]] -= infected_rats
-    state[ix["RI"]] = infected_rats
+    moved_fraction = infected_rats / state[ix["RS"]]
     for flea in "SEI":
-        state[ix[f"h{flea}I"]] = state[ix[f"h{flea}S"]]
+        moved_fleas = moved_fraction * state[ix[f"H{flea}S"]]
+        state[ix[f"H{flea}S"]] -= moved_fleas
+        state[ix[f"H{flea}I"]] += moved_fleas
+    state[ix["RS"]] -= infected_rats
+    state[ix["RI"]] += infected_rats
     return state

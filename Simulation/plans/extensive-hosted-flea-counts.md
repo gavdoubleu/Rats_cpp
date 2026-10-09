@@ -84,11 +84,13 @@ IC generator writes `HXY = fleas_per_rat_init × R_x`; IC config values for `HXY
 
 Single-node model in `cpp/docs/figures/src/single_node.py` uses extensive equations (matching Python reference). Replace single-letter names with descriptive ones. Regenerate affected figures.
 
+Scope extension: `run_cpp.py` (drives C++ binary for `dead_rat_cascade.svg`) also per-rat: `disease_free_state` seeds `HSS = 4 x RS`; `seeded` moves fraction `infected/RS` of each `HfS` into `HfI`. `gen_figures.py` indexes C++ output via `run_cpp.ix`, sums all juvenile stages.
+
 ### Acceptance criteria
 
-- [ ] Figure-script RHS uses totals, no dilution, no floors
-- [ ] No single-letter variable names except standard (indices, plot x/y)
-- [ ] Figures regenerate without error
+- [x] Figure-script RHS uses totals, no dilution, no floors
+- [x] No single-letter variable names except standard (indices, plot x/y)
+- [x] Figures regenerate without error
 
 ---
 
