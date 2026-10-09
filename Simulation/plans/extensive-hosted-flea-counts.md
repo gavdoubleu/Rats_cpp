@@ -62,7 +62,7 @@ Full simulations temporarily inconsistent (IC/round-down still per-rat) until Ph
 
 ### What to build
 
-IC generator writes `HXY = fleas_per_rat_init × R_x`; IC config values for `HXY` read as totals. Round-down compares stored `HXY` total with threshold directly; cascade releases stored total to matching free flea compartment. Output writes stored totals. Update shipped run/init config comments explaining effective values. Regenerate shipped `initial_state.h5` files (`cpp/configs/initial_state.h5`, `medieval_run/`, `sparse_run/`). Regenerate C++ regression baseline; commit message records old→new values.
+IC generator writes `HXY = fleas_per_rat_init × R_x`; IC config values for `HXY` read as totals. Round-down compares stored `HXY` total with threshold directly; cascade releases stored total to matching free flea compartment. Output writes stored totals. Update shipped run/init config comments explaining effective values. Regenerate shipped `initial_state.h5` files (`medieval_run/` seeded node 119377 as before, `sparse_run/` unseeded); delete stale 5-node `cpp/configs/initial_state.h5` (its graph is gone, cannot be regenerated). Regenerate C++ regression baseline if affected; commit message records old→new values (none affected: baselines are pure RHS).
 
 ### Acceptance criteria
 

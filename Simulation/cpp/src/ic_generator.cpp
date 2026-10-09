@@ -63,17 +63,14 @@ std::vector<float> generate_dfe_initial_state(int              n_nodes,
         const float j_per_stage = juv_per_node / N_JUV;
         for (int i = 0; i < N_JUV; ++i) ns[J_STAGE_0 + i] = j_per_stage;
 
-        ns[HSS] = ic.fleas_per_rat_init;
-        ns[HSR] = 0.0f;  // RR=0 everywhere initially
-        ns[HSI] = (n == ic.seed_node) ? ic.fleas_per_rat_init : 0.0f;
-
         // Larvae distributed uniformly across sub-stages
         const float l_per_stage = L_star / N_LARV;
         for (int i = 0; i < N_LARV; ++i) ns[L_STAGE_0 + i] = l_per_stage;
 
         // Apply seed_overrides. If RI or RR are overridden without RS,
         // adjust RS to conserve total adult count.
-        if (n == ic.seed_node && !ic.seed_overrides.empty()) {
+        const bool apply_overrides = (n == ic.seed_node && !ic.seed_overrides.empty());
+        if (apply_overrides) {
             const bool has_ri = ic.seed_overrides.count(RI);
             const bool has_rr = ic.seed_overrides.count(RR);
             const bool has_rs = ic.seed_overrides.count(RS);
@@ -85,6 +82,17 @@ std::vector<float> generate_dfe_initial_state(int              n_nodes,
             for (const auto& [idx, val] : ic.seed_overrides)
                 ns[idx] = val;
         }
+
+        // Hosted susceptible fleas: class totals from final rat counts, so
+        // rat overrides above carry their fleas. An HXY override is itself a
+        // total and wins.
+        const auto set_hosted_total = [&](int hosted_idx, int rat_idx) {
+            if (apply_overrides && ic.seed_overrides.count(hosted_idx)) return;
+            ns[hosted_idx] = ic.fleas_per_rat_init * ns[rat_idx];
+        };
+        set_hosted_total(HSS, RS);
+        set_hosted_total(HSI, RI);
+        set_hosted_total(HSR, RR);
     }
 
     return state;

@@ -6,8 +6,10 @@
 #include "plague_rats/ode_params.h"
 #include "plague_rats/round_down_config.h"
 #include "test_helpers.h"
+#include <algorithm>
 #include <cstring>
 #include <cmath>
+#include <unordered_map>
 #include <vector>
 
 using namespace plague_rats;
@@ -282,16 +284,16 @@ TEST_CASE("Slice 7.3: RI above threshold is not zeroed even while decreasing") {
 }
 
 
-// ── Slice 7.4: h-compartment total fleas below threshold → zeroed ─────────────
+// ── Slice 7.4: hosted flea total below threshold → zeroed ─────────────────────
 
-TEST_CASE("Slice 7.4: HIS with HIS*RS < threshold and decreasing is zeroed") {
+TEST_CASE("Slice 7.4: HIS total below threshold and decreasing is zeroed") {
     std::vector<int> rp, ci;
     make_isolated_graph(rp, ci);
 
-    // HIS=0.3, RS=2 → effective=0.6 < 1.0; HIS decays rapidly via detachment
+    // HIS=0.6 fleas in total on RS=2 → 0.6 < 1.0; HIS decays via detachment
     float state[N_COMPS] = {};
     state[RS]  = 2.0f;
-    state[HIS] = 0.3f;
+    state[HIS] = 0.6f;
 
     OdeParams p = no_seasonality_params();
     RoundDownConfig rd = build_round_down_config({HIS}, 1.0f);
@@ -302,16 +304,16 @@ TEST_CASE("Slice 7.4: HIS with HIS*RS < threshold and decreasing is zeroed") {
 }
 
 
-// ── Slice 7.5: h-compartment total fleas above threshold → NOT zeroed ─────────
+// ── Slice 7.5: hosted flea total above threshold → NOT zeroed ─────────────────
 
-TEST_CASE("Slice 7.5: HIS with HIS*RS >= threshold is not zeroed") {
+TEST_CASE("Slice 7.5: HIS total above threshold is not zeroed") {
     std::vector<int> rp, ci;
     make_isolated_graph(rp, ci);
 
-    // HIS=0.3, RS=5 → effective=1.5 > 1.0 → must not be zeroed
+    // HIS=1.5 fleas in total on RS=5 → 1.5 > 1.0 → must not be zeroed
     float state[N_COMPS] = {};
     state[RS]  = 5.0f;
-    state[HIS] = 0.3f;
+    state[HIS] = 1.5f;
 
     OdeParams p = no_seasonality_params();
     RoundDownConfig rd = build_round_down_config({HIS}, 1.0f);
@@ -319,6 +321,65 @@ TEST_CASE("Slice 7.5: HIS with HIS*RS >= threshold is not zeroed") {
     stepper.step(state, rp.data(), ci.data(), p, 0.0f, 0.1f);
 
     CHECK(state[HIS] > 0.0f);
+}
+
+
+// ── Slice 7.5b: threshold compares stored total, not total × host count ───────
+
+TEST_CASE("Slice 7.5b: HIS total below threshold is zeroed however many hosts") {
+    std::vector<int> rp, ci;
+    make_isolated_graph(rp, ci);
+
+    // HIS=0.6 total on RS=100: a host multiply would give 60 and keep it
+    float state[N_COMPS] = {};
+    state[RS]  = 100.0f;
+    state[HIS] = 0.6f;
+
+    OdeParams p = no_seasonality_params();
+    RoundDownConfig rd = build_round_down_config({HIS}, 1.0f);
+    Stepper stepper(1, 0, Stepper::Method::Euler, rd);
+    stepper.step(state, rp.data(), ci.data(), p, 0.0f, 0.1f);
+
+    CHECK(state[HIS] == 0.0f);
+}
+
+
+// ── Slice 7.5c: cascade releases exactly the stored hosted total ──────────────
+
+TEST_CASE("Slice 7.5c: zeroing RS releases stored HSS/HES/HIS totals to FS/FE/FI") {
+    std::vector<int> rp, ci;
+    make_isolated_graph(rp, ci);
+
+    // RS=0.8 decays below threshold; its hosted fleas must move to free pools
+    float initial[N_COMPS] = {};
+    initial[RS]  = 0.8f;
+    initial[HSS] = 3.0f;
+    initial[HES] = 2.0f;
+    initial[HIS] = 1.5f;
+
+    OdeParams p = no_seasonality_params();
+
+    // Reference step without round-down gives the pre-cascade state
+    float reference[N_COMPS];
+    std::copy(initial, initial + N_COMPS, reference);
+    Stepper reference_stepper(1, 0, Stepper::Method::Euler);
+    reference_stepper.step(reference, rp.data(), ci.data(), p, 0.0f, 0.5f);
+    REQUIRE(reference[RS] < 0.8f);
+
+    float state[N_COMPS];
+    std::copy(initial, initial + N_COMPS, state);
+    const std::unordered_map<int, std::vector<int>> cascade_map{{RS, {HSS, HES, HIS}}};
+    RoundDownConfig rd = build_round_down_config({RS}, 1.0f, cascade_map);
+    Stepper stepper(1, 0, Stepper::Method::Euler, rd);
+    stepper.step(state, rp.data(), ci.data(), p, 0.0f, 0.5f);
+
+    CHECK(state[RS]  == 0.0f);
+    CHECK(state[HSS] == 0.0f);
+    CHECK(state[HES] == 0.0f);
+    CHECK(state[HIS] == 0.0f);
+    CHECK(state[FS] == doctest::Approx(reference[FS] + reference[HSS]).epsilon(1e-6f));
+    CHECK(state[FE] == doctest::Approx(reference[FE] + reference[HES]).epsilon(1e-6f));
+    CHECK(state[FI] == doctest::Approx(reference[FI] + reference[HIS]).epsilon(1e-6f));
 }
 
 

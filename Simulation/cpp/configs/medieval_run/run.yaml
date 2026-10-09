@@ -36,18 +36,17 @@ output:
 #
 # How the effective population is computed (hardcoded in round_down_config.h):
 #
-#   EXTENSIVE (total-count) compartments — effective = compartment value
+#   Every compartment holds a total count — effective = compartment value
 #     RS, RI, RR          : total adult rats in each class
+#     HSS..HIR            : total fleas hosted by each rat class (e.g. HIS = 9
+#                           is 9 infectious fleas on susceptible rats in total,
+#                           however many rats share them)
 #     FS, FE, FI          : total free fleas (susceptible / exposed / infectious)
 #     J, L                : Erlang chains, effective = sum over all stages
+#   No host-count multiply: the threshold applies to the stored value.
 #
-#   INTENSIVE (per-rat) compartments — effective = compartment value * host count
-#     HSS, HES, HIS  →  effective = h * RS   (fleas per susceptible rat × RS)
-#     HSI, HEI, HII  →  effective = h * RI   (fleas per infected rat × RI)
-#     HSR, HER, HIR  →  effective = h * RR   (fleas per recovered rat × RR)
-#   These h-compartments store fleas-per-rat, so HIS = 0.3 with RS = 30
-#   represents 9 real fleas.  The threshold is applied to the total h*host,
-#   not to h alone.
+#   CASCADES: when a rat class is zeroed, its listed hosted flea totals are
+#   zeroed and added unchanged to the matching free pool (HXS/HXI/HXR → FX).
 #
 #   ERLANG CHAINS (J, L):
 #     The number of sub-stages (N_JUV, N_LARV in compartments.h) is chosen

@@ -83,10 +83,7 @@ void Stepper::apply_round_down(float* state)
 
         for (const auto& e : round_down_config_.entries) {
             float eff_before, eff_after;
-            if (e.host_idx >= 0) {
-                eff_before = ns_before[e.comp_idx] * ns_before[e.host_idx];
-                eff_after  = ns       [e.comp_idx] * ns       [e.host_idx];
-            } else if (e.stage_count > 1) {
+            if (e.stage_count > 1) {
                 eff_before = 0.0f;
                 eff_after  = 0.0f;
                 for (int stage = 0; stage < e.stage_count; ++stage) {
@@ -102,12 +99,12 @@ void Stepper::apply_round_down(float* state)
                     zero_flag[e.comp_idx + stage] = true;
         }
 
-        // Phase 2: cascade — for each zeroed host, zero its hXY compartments
-        // and release the extensive value H_XY = hXY * host_count to FX.
+        // Phase 2: cascade — for each zeroed host, zero its HXY compartments
+        // and release their stored totals to FX.
         for (const auto& e : round_down_config_.entries) {
             if (!zero_flag[e.comp_idx]) continue;
             for (const auto& ct : e.cascades_to) {
-                ns[ct.f_idx] += ns[ct.h_idx] * ns[ct.host_idx];
+                ns[ct.f_idx] += ns[ct.h_idx];
                 zero_flag[ct.h_idx] = true;
             }
         }
