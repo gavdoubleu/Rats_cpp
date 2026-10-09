@@ -56,6 +56,10 @@ All fleas of one infection state in a node, free or hosted: fleas_f = F_f + H_{f
 Final stage after **Round-down**: when a node's R_I plus all exposed and infectious fleas (free and hosted) is below the infection extinction threshold and has decreased, R_I is zeroed (H_{S|I} cascades to F_S) and all exposed and infectious fleas are destroyed. Python only (`src/round_down.py`).
 _Avoid_: "fade-out" for this rule (fade-out is the epidemiological outcome, not the mechanism).
 
+**Numerical floor**:
+Numerical hygiene applied last, after **Infection extinction**: every compartment with |x| < floor rate × dt is zeroed unconditionally (no decreasing condition; catches tiny negatives). The floor rate (per day) is the largest inflow from zero it blocks, independent of dt. A floored **Flea host rats** class **Cascades** its hosted fleas first. Not an extinction rule. Python only (`src/round_down.py`).
+_Avoid_: calling it **Round-down**.
+
 **Seasonal disease-free state**:
 The state on the annual periodic orbit of the disease-free system (no infected rats or fleas), sampled at day-of-year 0. Used as the pre-seeding initial condition so compartments start where they would naturally sit in their yearly cycle.
 _Avoid_: "equilibrium", "steady state", "DFE" (only valid when all seasonal amplitudes are 0).

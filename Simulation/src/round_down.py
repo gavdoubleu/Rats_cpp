@@ -17,8 +17,16 @@ Optional final stage, infection extinction: when a node's infection mass
 threshold and has decreased, R_I is zeroed (its hosted susceptible fleas
 cascade to F_S) and all exposed and infectious fleas are destroyed.
 
-Flea state totals and infection extinction are Python-only; the C++ stepper
-does not yet implement them.
+Optional numerical floor, applied last: every compartment with |x| below
+numerical_floor_rate * dt is zeroed, whether or not it is decreasing.
+Numerical hygiene, not biological extinction: removes vanishing residues
+(e.g. ~1e-300 left after infection fade-out) and tiny negatives. Scaling by dt
+makes the largest inflow it blocks from zero numerical_floor_rate per day,
+independent of dt. A floored rat class cascades its hosted fleas to the free
+pool, as round-down does.
+
+Flea state totals, infection extinction and the numerical floor are
+Python-only; the C++ stepper does not yet implement them.
 
 Call src.compartments.setup() before building entries.
 """
@@ -122,11 +130,43 @@ def _apply_infection_extinction(state, state_before, threshold, zeroed_mask):
     return destroyed_fleas
 
 
+def _rat_class_cascades():
+    """(rat index, [(hosted index, free index), ...]) for each flea host rat class."""
+    single = _single_compartment_indices()
+    return [(single['R_' + rat], [_cascade_target(f'H_{flea}{rat}') for flea in 'SEI'])
+            for rat in 'SIR']
+
+
+def _apply_numerical_floor(state, floor, zeroed_mask):
+    """
+    In place: zero every compartment with 0 < |x| < floor, unconditionally.
+    A floored rat class first cascades its hosted fleas to the free pool; the
+    free pool is then judged on its post-cascade value. Returns fleas
+    destroyed per node.
+    """
+    for rat_idx, cascades in _rat_class_cascades():
+        flag = (state[:, rat_idx] != 0.0) & (np.abs(state[:, rat_idx]) < floor)
+        for hosted_idx, free_idx in cascades:
+            state[:, free_idx] += np.where(flag, state[:, hosted_idx], 0.0)
+            state[:, hosted_idx] = np.where(flag, 0.0, state[:, hosted_idx])
+            zeroed_mask[:, hosted_idx] |= flag
+
+    floor_mask = (state != 0.0) & (np.abs(state) < floor)
+    flea_idx = _flea_indices()
+    destroyed_fleas = np.where(floor_mask[:, flea_idx], state[:, flea_idx], 0.0).sum(axis=1)
+    state[floor_mask] = 0.0
+    zeroed_mask |= floor_mask
+    return destroyed_fleas
+
+
 def apply_round_down(state, state_before, entries, threshold,
-                     infection_extinction_threshold=None):
+                     infection_extinction_threshold=None,
+                     numerical_floor_rate=None, dt=None):
     """
     Apply round-down in place to state[N_NODES, N_COMPS], then infection
-    extinction if infection_extinction_threshold is not None.
+    extinction if infection_extinction_threshold is not None, then the
+    numerical floor (|x| < numerical_floor_rate * dt) if numerical_floor_rate
+    is not None; dt is then required.
 
     Returns (zeroed_mask, destroyed_fleas):
       zeroed_mask     bool[N_NODES, N_COMPS], compartments zeroed this step
@@ -163,4 +203,10 @@ def apply_round_down(state, state_before, entries, threshold,
     if infection_extinction_threshold is not None:
         destroyed_fleas += _apply_infection_extinction(
             state, state_before, infection_extinction_threshold, zeroed_mask)
+
+    # Phase 5: numerical floor, last of all.
+    if numerical_floor_rate is not None:
+        if dt is None:
+            raise ValueError("numerical_floor_rate requires dt")
+        destroyed_fleas += _apply_numerical_floor(state, numerical_floor_rate * dt, zeroed_mask)
     return zeroed_mask, destroyed_fleas
