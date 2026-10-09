@@ -92,9 +92,9 @@ TEST_CASE("IC generator: initial flea burden matches fleas_per_rat_init on susce
     auto state = generate_dfe_initial_state(2, p, ic);
     for (int n = 0; n < 2; ++n) {
         const float* ns = &state[n * N_COMPS];
-        CHECK(ns[hSS] == doctest::Approx(6.0f).epsilon(1e-7f));
+        CHECK(ns[HSS] == doctest::Approx(6.0f).epsilon(1e-7f));
         // Exposed/infected flea burdens start at zero (DFE)
-        CHECK(ns[hES] == doctest::Approx(0.0f).epsilon(1e-7f));
-        CHECK(ns[hIS] == doctest::Approx(0.0f).epsilon(1e-7f));
+        CHECK(ns[HES] == doctest::Approx(0.0f).epsilon(1e-7f));
+        CHECK(ns[HIS] == doctest::Approx(0.0f).epsilon(1e-7f));
     }
 }

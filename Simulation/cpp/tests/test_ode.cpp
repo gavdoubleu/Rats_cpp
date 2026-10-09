@@ -16,9 +16,9 @@ using namespace plague_rats;
 static void fill_regression_state(float* state) {
     std::memset(state, 0, N_COMPS * sizeof(float));
     state[RS]  = 20.0f;  state[RI]  = 2.0f;   state[RR]  = 1.0f;
-    state[hSS] = 3.0f;   state[hES] = 0.5f;   state[hIS] = 0.2f;
-    state[hSI] = 3.0f;   state[hEI] = 0.5f;   state[hII] = 0.1f;
-    state[hSR] = 2.5f;   state[hER] = 0.3f;   state[hIR] = 0.1f;
+    state[HSS] = 3.0f;   state[HES] = 0.5f;   state[HIS] = 0.2f;
+    state[HSI] = 3.0f;   state[HEI] = 0.5f;   state[HII] = 0.1f;
+    state[HSR] = 2.5f;   state[HER] = 0.3f;   state[HIR] = 0.1f;
     state[FS]  = 10.0f;  state[FE]  = 2.0f;   state[FI]  = 1.0f;
     for (int i = 0; i < N_JUV;  ++i) state[J_STAGE_0 + i] = 1.5f;
     for (int i = 0; i < N_LARV; ++i) state[L_STAGE_0 + i] = 5.0f;
@@ -43,7 +43,7 @@ static float regression_attach_flux_i() {
 // ── Slice 1.1: Rat SIR sub-terms ─────────────────────────────────────────────
 
 TEST_CASE("Slice 1.1: dRS sign and magnitude with no fleas and no infected rats") {
-    // In a plague-free state (RI=0, hIS=0) with waning=0:
+    // In a plague-free state (RI=0, HIS=0) with waning=0:
     //   dRS = -d_nat*RS + k*m*J[last] + waning*RR
     float state[N_COMPS] = {};
     state[RS] = 20.0f;
@@ -72,7 +72,7 @@ TEST_CASE("Slice 1.1: dRS + dRI + dRR accounts only for adult rat natural death"
     float state[N_COMPS] = {};
     state[RS] = 20.0f; state[RI] = 2.0f; state[RR] = 1.0f;
     for (int i = 0; i < N_JUV; ++i) state[J_STAGE_0 + i] = 1.0f;
-    state[hIS] = 0.5f;  // some infectious fleas on susceptibles
+    state[HIS] = 0.5f;  // some infectious fleas on susceptibles
 
     OdeParams p = no_seasonality_params();
     float rhs[N_COMPS] = {};
@@ -142,7 +142,7 @@ TEST_CASE("Slice 1.2: Last juvenile stage drains into RS") {
 TEST_CASE("Slice 1.3: dh_SS - attachment increases burden, detachment decreases it") {
     float state[N_COMPS] = {};
     state[RS] = 20.0f;
-    state[hSS] = 3.0f;
+    state[HSS] = 3.0f;
 
     OdeParams p = no_seasonality_params();
     float rhs[N_COMPS] = {};
@@ -151,32 +151,32 @@ TEST_CASE("Slice 1.3: dh_SS - attachment increases burden, detachment decreases 
 
     compute_node_rhs(state, p, attach_s, 0.0f, 0.0f, living, compute_seasonal_rates(p, 0.0f), 0.0f, rhs);
 
-    // rho_eff_s = detach + ir*(hSS+hES+hIS)
+    // rho_eff_s = detach + ir*(HSS+HES+HIS)
     const float rho_eff_s = p.flea_detachment_rate
                            + p.flea_immune_response_rate * (3.0f + 0.0f + 0.0f);
-    // dh_SS = -rho_eff_s*hSS + attach_rate*attach_flux_s  (no maturation/waning dilution: RS only, no RR or J)
+    // dh_SS = -rho_eff_s*HSS + attach_rate*attach_flux_s  (no maturation/waning dilution: RS only, no RR or J)
     const float expected = -rho_eff_s * 3.0f + p.flea_attachment_rate * attach_s;
-    CHECK(rhs[hSS] == doctest::Approx(expected).epsilon(1e-4f));
+    CHECK(rhs[HSS] == doctest::Approx(expected).epsilon(1e-4f));
 }
 
 TEST_CASE("Slice 1.3: dh_IS progression term") {
-    // hIS should increase from hES progression
+    // HIS should increase from HES progression
     float state[N_COMPS] = {};
     state[RS] = 20.0f;
-    state[hES] = 2.0f;
-    state[hIS] = 0.1f;
+    state[HES] = 2.0f;
+    state[HIS] = 0.1f;
 
     OdeParams p = no_seasonality_params();
     float rhs[N_COMPS] = {};
     const float living = 20.0f;
     compute_node_rhs(state, p, 0.0f, 0.0f, 0.0f, living, compute_seasonal_rates(p, 0.0f), 0.0f, rhs);
 
-    // rho_eff_s = detach_rate (no immune: hSS=hES=hIS=0 except hES=2, hIS=0.1)
+    // rho_eff_s = detach_rate (no immune: HSS=HES=HIS=0 except HES=2, HIS=0.1)
     const float rho_eff_s = p.flea_detachment_rate
                            + p.flea_immune_response_rate * (0.0f + 2.0f + 0.1f);
     const float expected = -(rho_eff_s + p.infectious_flea_death_rate) * 0.1f
                            + p.flea_progression_rate * 2.0f;
-    CHECK(rhs[hIS] == doctest::Approx(expected).epsilon(1e-4f));
+    CHECK(rhs[HIS] == doctest::Approx(expected).epsilon(1e-4f));
 }
 
 
@@ -187,7 +187,7 @@ TEST_CASE("Slice 1.4: Free flea + hosted flea total conserved when birth/death b
     // Only detachment ↔ attachment cycling should conserve total flea count.
     float state[N_COMPS] = {};
     state[RS]  = 20.0f;
-    state[hSS] = 5.0f;   // hosted susceptible fleas per susceptible rat = 5
+    state[HSS] = 5.0f;   // hosted susceptible fleas per susceptible rat = 5
     state[FS]  = 10.0f;  // free susceptible fleas
 
     OdeParams p = no_seasonality_params();
@@ -209,11 +209,11 @@ TEST_CASE("Slice 1.4: Free flea + hosted flea total conserved when birth/death b
     const float attach_s = state[FS] / (living + p.flea_attachment_half_saturation);
     compute_node_rhs(state, p, attach_s, 0.0f, 0.0f, living, compute_seasonal_rates(p, 0.0f), 0.0f, rhs);
 
-    // d(total_S_fleas)/dt = d(hSS * RS)/dt + dFS/dt
-    // d(hSS*RS)/dt ≈ dh_SS*RS + hSS*dRS
+    // d(total_S_fleas)/dt = d(HSS * RS)/dt + dFS/dt
+    // d(HSS*RS)/dt ≈ dh_SS*RS + HSS*dRS
     // With no birth/death, dRS ≈ 0 (only flea equations matter here)
     // Total = hosted + free.  Detachment → free; attachment → hosted. Should net to 0.
-    const float d_hosted_S = rhs[hSS] * state[RS];  // d(hSS*RS)/dt ≈ dh_SS * RS  (dRS≈0)
+    const float d_hosted_S = rhs[HSS] * state[RS];  // d(HSS*RS)/dt ≈ dh_SS * RS  (dRS≈0)
     const float d_free_S   = rhs[FS];
     CHECK(d_hosted_S + d_free_S == doctest::Approx(0.0f).epsilon(1e-3f));
 }
@@ -224,9 +224,9 @@ TEST_CASE("Slice 1.4: Free flea + hosted flea total conserved when birth/death b
 static void fill_all_classes_state(float* state, float juvenile_per_stage) {
     std::memset(state, 0, N_COMPS * sizeof(float));
     state[RS]  = 20.0f;  state[RI]  = 3.0f;   state[RR]  = 2.0f;
-    state[hSS] = 3.0f;   state[hES] = 0.5f;   state[hIS] = 0.2f;
-    state[hSI] = 3.0f;   state[hEI] = 0.5f;   state[hII] = 0.1f;
-    state[hSR] = 2.5f;   state[hER] = 0.3f;   state[hIR] = 0.1f;
+    state[HSS] = 3.0f;   state[HES] = 0.5f;   state[HIS] = 0.2f;
+    state[HSI] = 3.0f;   state[HEI] = 0.5f;   state[HII] = 0.1f;
+    state[HSR] = 2.5f;   state[HER] = 0.3f;   state[HIR] = 0.1f;
     state[FS]  = 10.0f;  state[FE]  = 2.0f;   state[FI]  = 1.0f;
     for (int i = 0; i < N_JUV; ++i) state[J_STAGE_0 + i] = juvenile_per_stage;
 }
@@ -284,7 +284,7 @@ TEST_CASE("Slice 1.4b: total fleas conserved across all classes, incl. maturatio
     REQUIRE(rhs[RS] != doctest::Approx(0.0f));
 
     const int host_of_burden_group[3] = {RS, RI, RR};
-    const int first_burden_of_group[3] = {hSS, hSI, hSR};
+    const int first_burden_of_group[3] = {HSS, HSI, HSR};
     float total_flea_rate = rhs[FS] + rhs[FE] + rhs[FI];
     for (int group = 0; group < 3; ++group) {
         const int host = host_of_burden_group[group];
@@ -302,7 +302,7 @@ TEST_CASE("Slice 1.4b: total fleas conserved across all classes, incl. maturatio
 TEST_CASE("Slice 1.5: Larval stage 0 receives flea birth flux, stage 1+ do not directly") {
     float state[N_COMPS] = {};
     state[RS]  = 20.0f;
-    state[hSS] = 3.0f;
+    state[HSS] = 3.0f;
     for (int i = 0; i < N_LARV; ++i) state[L_STAGE_0 + i] = 1.0f;
 
     OdeParams p = no_seasonality_params();
@@ -315,7 +315,7 @@ TEST_CASE("Slice 1.5: Larval stage 0 receives flea birth flux, stage 1+ do not d
     const float larval_cap    = p.fleas_per_rat * living;
     const float d_eff         = p.larval_death_rate
                                + p.larval_competition_rate * L_total / larval_cap;
-    const float hosted_total  = state[hSS] * state[RS]; // 60.0 hosted fleas
+    const float hosted_total  = state[HSS] * state[RS]; // 60.0 hosted fleas
     const float birth_flux    = p.flea_birth_rate * hosted_total;
 
     // L[1]: inflow = stage_rate*L[0], not birth_flux — only meaningful when N_LARV >= 2

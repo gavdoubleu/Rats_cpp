@@ -13,14 +13,24 @@ int compartment_index_from_name(const std::string& name) {
     // Fixed compartments
     static const std::unordered_map<std::string, int> fixed = {
         {"RS",  RS},  {"RI",  RI},  {"RR",  RR},
-        {"hSS", hSS}, {"hES", hES}, {"hIS", hIS},
-        {"hSI", hSI}, {"hEI", hEI}, {"hII", hII},
-        {"hSR", hSR}, {"hER", hER}, {"hIR", hIR},
+        {"HSS", HSS}, {"HES", HES}, {"HIS", HIS},
+        {"HSI", HSI}, {"HEI", HEI}, {"HII", HII},
+        {"HSR", HSR}, {"HER", HER}, {"HIR", HIR},
         {"FS",  FS},  {"FE",  FE},  {"FI",  FI},
     };
 
     auto it = fixed.find(name);
     if (it != fixed.end()) return it->second;
+
+    // Old per-rat burden names: reject loudly so per-rat values are not
+    // silently read as class totals.
+    if (name.size() == 3 && name[0] == 'h') {
+        const std::string renamed = "H" + name.substr(1);
+        if (fixed.count(renamed))
+            throw std::invalid_argument(
+                "Compartment '" + name + "' renamed to '" + renamed
+                + "'; hosted flea compartments now hold class totals, not per-rat burdens");
+    }
 
     // Juvenile sub-stages: "J0".."J<N_JUV-1>"
     // Note: stoi parses the full suffix, so "J10" would parse correctly,

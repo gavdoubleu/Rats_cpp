@@ -78,7 +78,7 @@ static void fill_ring5_initial_state(float* state) {
         float* ns = &state[n * N_COMPS];
         ns[RS] = 25.0f;
         for (int i = 0; i < N_JUV;  ++i) ns[J_STAGE_0 + i] = 1.0f;
-        ns[hSS] = 4.0f;
+        ns[HSS] = 4.0f;
         ns[FS]  = 40.0f;
         for (int i = 0; i < N_LARV; ++i) ns[L_STAGE_0 + i] = 8.0f;
     }
@@ -200,7 +200,7 @@ TEST_CASE("Slice 5.3: RI stays near zero for 200 steps when no infection seeded"
     for (int n = 0; n < N; ++n) {
         state[n * N_COMPS + RS] = 25.0f;
         for (int i = 0; i < N_JUV;  ++i) state[n * N_COMPS + J_STAGE_0 + i] = 1.0f;
-        state[n * N_COMPS + hSS] = 4.0f;
+        state[n * N_COMPS + HSS] = 4.0f;
         state[n * N_COMPS + FS]  = 40.0f;
         for (int i = 0; i < N_LARV; ++i) state[n * N_COMPS + L_STAGE_0 + i] = 8.0f;
     }

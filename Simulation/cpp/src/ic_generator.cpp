@@ -63,9 +63,9 @@ std::vector<float> generate_dfe_initial_state(int              n_nodes,
         const float j_per_stage = juv_per_node / N_JUV;
         for (int i = 0; i < N_JUV; ++i) ns[J_STAGE_0 + i] = j_per_stage;
 
-        ns[hSS] = ic.fleas_per_rat_init;
-        ns[hSR] = 0.0f;  // RR=0 everywhere initially
-        ns[hSI] = (n == ic.seed_node) ? ic.fleas_per_rat_init : 0.0f;
+        ns[HSS] = ic.fleas_per_rat_init;
+        ns[HSR] = 0.0f;  // RR=0 everywhere initially
+        ns[HSI] = (n == ic.seed_node) ? ic.fleas_per_rat_init : 0.0f;
 
         // Larvae distributed uniformly across sub-stages
         const float l_per_stage = L_star / N_LARV;

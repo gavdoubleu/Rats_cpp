@@ -13,9 +13,9 @@ to an on-host/off-host flea lifecycle with seasonal forcing and cross-node flea 
 | Block | Compartments | Description |
 |-------|-------------|-------------|
 | Rat SIR | `RS`, `RI`, `RR` | Susceptible, infected, recovered adult rats |
-| Hosted fleas — on susceptible rats | `hSS`, `hES`, `hIS` | S/E/I fleas on susceptible rats |
-| Hosted fleas — on infected rats | `hSI`, `hEI`, `hII` | S/E/I fleas on infected rats |
-| Hosted fleas — on recovered rats | `hSR`, `hER`, `hIR` | S/E/I fleas on recovered rats |
+| Hosted fleas — on susceptible rats | `HSS`, `HES`, `HIS` | S/E/I fleas on susceptible rats |
+| Hosted fleas — on infected rats | `HSI`, `HEI`, `HII` | S/E/I fleas on infected rats |
+| Hosted fleas — on recovered rats | `HSR`, `HER`, `HIR` | S/E/I fleas on recovered rats |
 | Free fleas | `FS`, `FE`, `FI` | S/E/I fleas off-host |
 | Juvenile rats | `J[0..N_JUV-1]` | Erlang chain (default 4 stages); carry no fleas |
 | Flea larvae | `L[0..N_LARV-1]` | Erlang chain (default 4 stages) |

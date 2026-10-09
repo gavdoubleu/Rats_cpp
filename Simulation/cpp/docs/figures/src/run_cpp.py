@@ -25,7 +25,7 @@ def read_erlang_stage_counts():
 
 
 N_JUV, N_LARV = read_erlang_stage_counts()
-names = ["RS", "RI", "RR", "hSS", "hES", "hIS", "hSI", "hEI", "hII", "hSR", "hER", "hIR",
+names = ["RS", "RI", "RR", "HSS", "HES", "HIS", "HSI", "HEI", "HII", "HSR", "HER", "HIR",
          "FS", "FE", "FI"] + [f"J{i}" for i in range(N_JUV)] + [f"L{i}" for i in range(N_LARV)]
 ix = {name: i for i, name in enumerate(names)}
 
@@ -36,9 +36,9 @@ NO_SEASONS = {f"{rate}_seasonality_amplitude": 0.0 for rate in (
 
 # Round-down rule as in configs/medieval_run/run.yaml.
 MEDIEVAL_ROUND_DOWN = [
-    {"name": "RS", "cascades_to": ["hSS", "hES", "hIS"]},
-    {"name": "RI", "cascades_to": ["hSI", "hEI", "hII"]},
-    {"name": "RR", "cascades_to": ["hSR", "hER", "hIR"]},
+    {"name": "RS", "cascades_to": ["HSS", "HES", "HIS"]},
+    {"name": "RI", "cascades_to": ["HSI", "HEI", "HII"]},
+    {"name": "RR", "cascades_to": ["HSR", "HER", "HIR"]},
     "FS", "FE", "FI",
     "J",
 ]
@@ -91,7 +91,7 @@ def disease_free_state(settle_days=3000):
     state = np.zeros(len(names))
     state[ix["RS"]] = 22.0
     state[ix["J0"]:ix["J0"] + N_JUV] = 3.0 / N_JUV
-    state[ix["hSS"]] = 4.0
+    state[ix["HSS"]] = 4.0
     state[ix["L0"]:ix["L0"] + N_LARV] = 10.0 / N_LARV
     _, states = run(state, settle_days, {"flea_bite_transmission_rate": 0.0,
                                          "flea_exposure_rate": 0.0},

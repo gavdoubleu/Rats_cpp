@@ -19,15 +19,15 @@ output:
     - FS
     - FE
     - FI
-    - hSS
-    - hSI
-    # - hSR
-    # - hIS
-    # - hII
-    # - hIR
-    # - hES
-    # - hEI
-    # - hER
+    - HSS
+    - HSI
+    # - HSR
+    # - HIS
+    # - HII
+    # - HIR
+    # - HES
+    # - HEI
+    # - HER
     # - J0
 
 # Round-down extinction: after each ODE step, zero a compartment when its
@@ -42,10 +42,10 @@ output:
 #     J, L                : Erlang chains, effective = sum over all stages
 #
 #   INTENSIVE (per-rat) compartments — effective = compartment value * host count
-#     hSS, hES, hIS  →  effective = h * RS   (fleas per susceptible rat × RS)
-#     hSI, hEI, hII  →  effective = h * RI   (fleas per infected rat × RI)
-#     hSR, hER, hIR  →  effective = h * RR   (fleas per recovered rat × RR)
-#   These h-compartments store fleas-per-rat, so hIS = 0.3 with RS = 30
+#     HSS, HES, HIS  →  effective = h * RS   (fleas per susceptible rat × RS)
+#     HSI, HEI, HII  →  effective = h * RI   (fleas per infected rat × RI)
+#     HSR, HER, HIR  →  effective = h * RR   (fleas per recovered rat × RR)
+#   These h-compartments store fleas-per-rat, so HIS = 0.3 with RS = 30
 #   represents 9 real fleas.  The threshold is applied to the total h*host,
 #   not to h alone.
 #
@@ -58,11 +58,11 @@ output:
 round_down_compartments:
   # --- Rat compartments: cascade-zero hosted fleas and release to free pool ---
   - name: RS
-    cascades_to: [hSS, hES, hIS]
+    cascades_to: [HSS, HES, HIS]
   - name: RI
-    cascades_to: [hSI, hEI, hII]
+    cascades_to: [HSI, HEI, HII]
   - name: RR
-    cascades_to: [hSR, hER, hIR]
+    cascades_to: [HSR, HER, HIR]
   # --- Free-flea compartments ---
   - FS
   - FE
@@ -72,15 +72,15 @@ round_down_compartments:
   # --- Flea larval chain (whole chain, by total) ---
 #   - L
   # --- Individual h-compartment entries are NOT needed: cascade handles them ---
-#   - hSS
-#   - hES
-#   - hIS
-  # - hSI
-  # - hEI
-  # - hII
-  # - hSR
-  # - hER
-  # - hIR
+#   - HSS
+#   - HES
+#   - HIS
+  # - HSI
+  # - HEI
+  # - HII
+  # - HSR
+  # - HER
+  # - HIR
 rounding_down_threshold: 0.5
 
 ode_params:

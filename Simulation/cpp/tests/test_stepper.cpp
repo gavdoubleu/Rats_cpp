@@ -34,7 +34,7 @@ static void fill_ring5_state(float* state) {
         float* ns = &state[n * N_COMPS];
         ns[RS] = 25.0f;
         for (int i = 0; i < N_JUV;  ++i) ns[J_STAGE_0 + i] = 1.0f;
-        ns[hSS] = 4.0f;
+        ns[HSS] = 4.0f;
         ns[FS]  = 40.0f;
         for (int i = 0; i < N_LARV; ++i) ns[L_STAGE_0 + i] = 8.0f;
     }
@@ -246,12 +246,12 @@ TEST_CASE("Slice 7.2: RI increasing through threshold is not zeroed") {
     std::vector<int> rp, ci;
     make_isolated_graph(rp, ci);
 
-    // RS=10, hIS=0.05 → foi = 0.70*0.05*10 = 0.35 > death terms on RI=0.5
+    // RS=10, HIS=0.05 → foi = 0.70*0.05*10 = 0.35 > death terms on RI=0.5
     // dRI/dt = 0.35 - 0.172*0.5 = +0.264  →  RI increases despite being below 1
     float state[N_COMPS] = {};
     state[RS]  = 10.0f;
     state[RI]  = 0.5f;
-    state[hIS] = 0.05f;
+    state[HIS] = 0.05f;
 
     OdeParams p = no_seasonality_params();
     RoundDownConfig rd = build_round_down_config({RI}, 1.0f);
@@ -283,41 +283,41 @@ TEST_CASE("Slice 7.3: RI above threshold is not zeroed even while decreasing") {
 
 // ── Slice 7.4: h-compartment total fleas below threshold → zeroed ─────────────
 
-TEST_CASE("Slice 7.4: hIS with hIS*RS < threshold and decreasing is zeroed") {
+TEST_CASE("Slice 7.4: HIS with HIS*RS < threshold and decreasing is zeroed") {
     std::vector<int> rp, ci;
     make_isolated_graph(rp, ci);
 
-    // hIS=0.3, RS=2 → effective=0.6 < 1.0; hIS decays rapidly via detachment
+    // HIS=0.3, RS=2 → effective=0.6 < 1.0; HIS decays rapidly via detachment
     float state[N_COMPS] = {};
     state[RS]  = 2.0f;
-    state[hIS] = 0.3f;
+    state[HIS] = 0.3f;
 
     OdeParams p = no_seasonality_params();
-    RoundDownConfig rd = build_round_down_config({hIS}, 1.0f);
+    RoundDownConfig rd = build_round_down_config({HIS}, 1.0f);
     Stepper stepper(1, 0, Stepper::Method::Euler, rd);
     stepper.step(state, rp.data(), ci.data(), p, 0.0f, 0.1f);
 
-    CHECK(state[hIS] == 0.0f);
+    CHECK(state[HIS] == 0.0f);
 }
 
 
 // ── Slice 7.5: h-compartment total fleas above threshold → NOT zeroed ─────────
 
-TEST_CASE("Slice 7.5: hIS with hIS*RS >= threshold is not zeroed") {
+TEST_CASE("Slice 7.5: HIS with HIS*RS >= threshold is not zeroed") {
     std::vector<int> rp, ci;
     make_isolated_graph(rp, ci);
 
-    // hIS=0.3, RS=5 → effective=1.5 > 1.0 → must not be zeroed
+    // HIS=0.3, RS=5 → effective=1.5 > 1.0 → must not be zeroed
     float state[N_COMPS] = {};
     state[RS]  = 5.0f;
-    state[hIS] = 0.3f;
+    state[HIS] = 0.3f;
 
     OdeParams p = no_seasonality_params();
-    RoundDownConfig rd = build_round_down_config({hIS}, 1.0f);
+    RoundDownConfig rd = build_round_down_config({HIS}, 1.0f);
     Stepper stepper(1, 0, Stepper::Method::Euler, rd);
     stepper.step(state, rp.data(), ci.data(), p, 0.0f, 0.1f);
 
-    CHECK(state[hIS] > 0.0f);
+    CHECK(state[HIS] > 0.0f);
 }
 
 

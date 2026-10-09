@@ -85,9 +85,9 @@ params = {
 def make_single_node_state():
     state = np.zeros((1, C.N_COMPS))
     state[0, C.RS]  = 20.0;  state[0, C.RI]  = 2.0;   state[0, C.RR]  = 1.0
-    state[0, C.hSS] = 3.0;   state[0, C.hES] = 0.5;   state[0, C.hIS] = 0.2
-    state[0, C.hSI] = 3.0;   state[0, C.hEI] = 0.5;   state[0, C.hII] = 0.1
-    state[0, C.hSR] = 2.5;   state[0, C.hER] = 0.3;   state[0, C.hIR] = 0.1
+    state[0, C.HSS] = 3.0;   state[0, C.HES] = 0.5;   state[0, C.HIS] = 0.2
+    state[0, C.HSI] = 3.0;   state[0, C.HEI] = 0.5;   state[0, C.HII] = 0.1
+    state[0, C.HSR] = 2.5;   state[0, C.HER] = 0.3;   state[0, C.HIR] = 0.1
     state[0, C.FS]  = 10.0;  state[0, C.FE]  = 2.0;   state[0, C.FI]  = 1.0
     for j_idx in C.J_stages: state[0, j_idx] = 1.5
     for l_idx in C.L_stages: state[0, l_idx] = 5.0
@@ -99,9 +99,9 @@ def make_ring3_state():
         state[node_idx, C.RS]  = 20.0 + node_idx * 2.0
         state[node_idx, C.RI]  = 2.0;   state[node_idx, C.RR]  = 1.0
         for j_idx in C.J_stages: state[node_idx, j_idx] = 1.5
-        state[node_idx, C.hSS] = 3.0;   state[node_idx, C.hES] = 0.5;  state[node_idx, C.hIS] = 0.2
-        state[node_idx, C.hSI] = 3.0;   state[node_idx, C.hEI] = 0.5;  state[node_idx, C.hII] = 0.1
-        state[node_idx, C.hSR] = 2.5;   state[node_idx, C.hER] = 0.3;  state[node_idx, C.hIR] = 0.1
+        state[node_idx, C.HSS] = 3.0;   state[node_idx, C.HES] = 0.5;  state[node_idx, C.HIS] = 0.2
+        state[node_idx, C.HSI] = 3.0;   state[node_idx, C.HEI] = 0.5;  state[node_idx, C.HII] = 0.1
+        state[node_idx, C.HSR] = 2.5;   state[node_idx, C.HER] = 0.3;  state[node_idx, C.HIR] = 0.1
         state[node_idx, C.FS]  = 10.0 + node_idx
         state[node_idx, C.FE]  = 2.0;   state[node_idx, C.FI]  = 1.0
         for l_idx in C.L_stages: state[node_idx, l_idx] = 5.0 + node_idx
@@ -120,9 +120,9 @@ ring3_after = ring3_state + EULER_DT * ring3_rhs
 # ── Compartment labels for comments ──────────────────────────────────────────
 def build_compartment_labels():
     labels = ['RS', 'RI', 'RR',
-              'hSS', 'hES', 'hIS',
-              'hSI', 'hEI', 'hII',
-              'hSR', 'hER', 'hIR',
+              'HSS', 'HES', 'HIS',
+              'HSI', 'HEI', 'HII',
+              'HSR', 'HER', 'HIR',
               'FS', 'FE', 'FI']
     labels += [f'J{i}' for i in range(n_juv)]
     labels += [f'L{i}' for i in range(n_larv)]

@@ -31,9 +31,9 @@ static void fill_ring3_state(float* state) {
         ns[RI]  = 2.0f;
         ns[RR]  = 1.0f;
         for (int i = 0; i < N_JUV;  ++i) ns[J_STAGE_0 + i] = 1.5f;
-        ns[hSS] = 3.0f;  ns[hES] = 0.5f;  ns[hIS] = 0.2f;
-        ns[hSI] = 3.0f;  ns[hEI] = 0.5f;  ns[hII] = 0.1f;
-        ns[hSR] = 2.5f;  ns[hER] = 0.3f;  ns[hIR] = 0.1f;
+        ns[HSS] = 3.0f;  ns[HES] = 0.5f;  ns[HIS] = 0.2f;
+        ns[HSI] = 3.0f;  ns[HEI] = 0.5f;  ns[HII] = 0.1f;
+        ns[HSR] = 2.5f;  ns[HER] = 0.3f;  ns[HIR] = 0.1f;
         ns[FS]  = 10.0f + n;  ns[FE] = 2.0f;  ns[FI] = 1.0f;
         for (int i = 0; i < N_LARV; ++i) ns[L_STAGE_0 + i] = 5.0f + n;
     }

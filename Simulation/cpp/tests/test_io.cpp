@@ -429,6 +429,17 @@ TEST_CASE("Juvenile flea-burden compartments no longer exist") {
     CHECK_THROWS_AS(compartment_index_from_name("hIJ"), std::invalid_argument);
 }
 
+TEST_CASE("Old per-rat hosted flea names are rejected with a migration message") {
+    CHECK(compartment_index_from_name("HSS") == HSS);
+    CHECK(compartment_index_from_name("HIR") == HIR);
+    CHECK_THROWS_WITH_AS(compartment_index_from_name("hSS"),
+                         doctest::Contains("renamed to 'HSS'"), std::invalid_argument);
+    CHECK_THROWS_WITH_AS(compartment_index_from_name("hIR"),
+                         doctest::Contains("class totals"), std::invalid_argument);
+    CHECK_THROWS_AS(load_sim_config(write_round_down_yaml(
+        "  - name: RS\n    cascades_to: [hSS]\n")), std::invalid_argument);
+}
+
 TEST_CASE("round_down_compartments: 'L' selects the whole larval chain") {
     const auto cfg = load_sim_config(write_round_down_yaml("  - L\n"));
     REQUIRE(cfg.round_down_cfg.entries.size() == 1);

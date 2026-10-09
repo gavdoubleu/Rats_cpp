@@ -8,5 +8,5 @@ seed_infected_frac: 0.0  # use seed_compartments below instead
 # to conserve the total adult rat count.
 seed_compartments:
   RI: 5.0
-  hII: 0.1   # susceptible fleas per infected rat (5 total / 5 rats)
+  HII: 0.1   # susceptible fleas per infected rat (5 total / 5 rats)
   FI: 5.0

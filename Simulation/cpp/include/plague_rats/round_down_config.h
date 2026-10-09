@@ -21,9 +21,9 @@ struct CascadeTarget {
 /// layout: within each hXY group, offset 0/1/2 maps to S/E/I flea type →
 /// FS/FE/FI.
 inline CascadeTarget make_cascade_target(int h_idx) {
-    if (h_idx >= hSS && h_idx <= hIS) return {h_idx, FS + (h_idx - hSS), RS};
-    if (h_idx >= hSI && h_idx <= hII) return {h_idx, FS + (h_idx - hSI), RI};
-    if (h_idx >= hSR && h_idx <= hIR) return {h_idx, FS + (h_idx - hSR), RR};
+    if (h_idx >= HSS && h_idx <= HIS) return {h_idx, FS + (h_idx - HSS), RS};
+    if (h_idx >= HSI && h_idx <= HII) return {h_idx, FS + (h_idx - HSI), RI};
+    if (h_idx >= HSR && h_idx <= HIR) return {h_idx, FS + (h_idx - HSR), RR};
     throw std::invalid_argument("not an h-compartment: " + std::to_string(h_idx));
 }
 
@@ -38,7 +38,7 @@ inline CascadeTarget make_cascade_target(int h_idx) {
 ///   All stages are zeroed together. The stages only shape the maturation-time
 ///   distribution, so the chain total is the biologically meaningful count.
 ///
-/// Intensive h-compartments on a single rat class (hSS..hIR):
+/// Intensive h-compartments on a single rat class (HSS..HIR):
 ///   effective_value = state[comp_idx] * state[host_idx]
 ///   (host_idx is RS, RI, or RR)
 struct RoundDownEntry {
@@ -79,11 +79,11 @@ inline RoundDownConfig build_round_down_config(
         e.stage_count     = 1;
         e.adj_threshold   = threshold;
 
-        if (idx >= hSS && idx <= hIS) {
+        if (idx >= HSS && idx <= HIS) {
             e.host_idx = RS;
-        } else if (idx >= hSI && idx <= hII) {
+        } else if (idx >= HSI && idx <= HII) {
             e.host_idx = RI;
-        } else if (idx >= hSR && idx <= hIR) {
+        } else if (idx >= HSR && idx <= HIR) {
             e.host_idx = RR;
         } else if (idx == J_STAGE_0) {
             e.host_idx    = -1;

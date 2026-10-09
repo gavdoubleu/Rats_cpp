@@ -7,7 +7,7 @@ constexpr int N_JUV  = 4;   // juvenile rat sub-stages
 constexpr int N_LARV = 4;   // flea larval sub-stages
 
 // ── Total compartments per node ──────────────────────────────────────────────
-// Layout: RS RI RR | hSS hES hIS | hSI hEI hII | hSR hER hIR | FS FE FI
+// Layout: RS RI RR | HSS HES HIS | HSI HEI HII | HSR HER HIR | FS FE FI
 //       | J[0..N_JUV-1] | L[0..N_LARV-1]
 // Juveniles carry no fleas, so there are no juvenile flea-burden compartments.
 constexpr int N_COMPS = 15 + N_JUV + N_LARV;  // 23 for (4,4)
@@ -17,17 +17,17 @@ constexpr int RS  = 0;
 constexpr int RI  = 1;
 constexpr int RR  = 2;
 
-constexpr int hSS = 3;
-constexpr int hES = 4;
-constexpr int hIS = 5;
+constexpr int HSS = 3;
+constexpr int HES = 4;
+constexpr int HIS = 5;
 
-constexpr int hSI = 6;
-constexpr int hEI = 7;
-constexpr int hII = 8;
+constexpr int HSI = 6;
+constexpr int HEI = 7;
+constexpr int HII = 8;
 
-constexpr int hSR = 9;
-constexpr int hER = 10;
-constexpr int hIR = 11;
+constexpr int HSR = 9;
+constexpr int HER = 10;
+constexpr int HIR = 11;
 
 constexpr int FS  = 12;
 constexpr int FE  = 13;
