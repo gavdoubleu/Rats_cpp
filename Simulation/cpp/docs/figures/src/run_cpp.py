@@ -86,27 +86,35 @@ def run(initial_state, t_end, ode_params=None, round_down=True, threshold=0.5,
     return times, states
 
 
-def disease_free_state(settle_days=3000):
+def disease_free_state(ode_params=None, settle_days=3000):
     """Settle 25 rats (4 fleas per adult) to the disease-free state, transmission off."""
     state = np.zeros(len(names))
     state[ix["RS"]] = 22.0
     state[ix["J0"]:ix["J0"] + N_JUV] = 3.0 / N_JUV
     state[ix["HSS"]] = 4.0 * state[ix["RS"]]
     state[ix["L0"]:ix["L0"] + N_LARV] = 10.0 / N_LARV
-    _, states = run(state, settle_days, {"flea_bite_transmission_rate": 0.0,
+    _, states = run(state, settle_days, {**(ode_params or {}),
+                                         "flea_bite_transmission_rate": 0.0,
                                          "flea_exposure_rate": 0.0},
                     round_down=False, snapshot_days=settle_days / 10)
     return states[-1].astype(float)
 
 
-def seeded(state, infected_rats):
-    """Move `infected_rats` from RS to RI, carrying their share of each hosted S-rat flea total."""
+def seeded(state, infected_rats, infectious_fleas=None):
+    """Move `infected_rats` from RS to RI, carrying their share of each hosted S-rat flea total.
+
+    If `infectious_fleas` is given, the infected rats instead carry only that many fleas, all in HII.
+    """
     state = state.copy()
     moved_fraction = infected_rats / state[ix["RS"]]
     for flea in "SEI":
         moved_fleas = moved_fraction * state[ix[f"H{flea}S"]]
         state[ix[f"H{flea}S"]] -= moved_fleas
         state[ix[f"H{flea}I"]] += moved_fleas
+    if infectious_fleas is not None:
+        for flea in "SEI":
+            state[ix[f"H{flea}I"]] = 0.0
+        state[ix["HII"]] = infectious_fleas
     state[ix["RS"]] -= infected_rats
     state[ix["RI"]] += infected_rats
     return state

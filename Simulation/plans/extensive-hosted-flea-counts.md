@@ -86,6 +86,8 @@ Single-node model in `cpp/docs/figures/src/single_node.py` uses extensive equati
 
 Scope extension: `run_cpp.py` (drives C++ binary for `dead_rat_cascade.svg`) also per-rat: `disease_free_state` seeds `HSS = 4 x RS`; `seeded` moves fraction `infected/RS` of each `HfS` into `HfI`. `gen_figures.py` indexes C++ output via `run_cpp.ix`, sums all juvenile stages.
 
+Cascade figure: at medieval params the disease-free load is ~0.5 fleas/rat and a lone nest cannot sustain plague (also true pre-branch, `dd8c124`). Figure-only overrides `flea_detachment_rate = 0.5`, `fleas_per_rat = 35` give ~2.5 fleas/rat; seed 1 infected rat carrying 2.5 infectious fleas (`HII`).
+
 ### Acceptance criteria
 
 - [x] Figure-script RHS uses totals, no dilution, no floors

@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
 from single_node import PARAMS  # noqa: E402
@@ -143,10 +144,20 @@ def attachment():
 
 
 # ── Figure 4: dead-rat cascade (real single-node run) ───────────────────────
+MEDIEVAL_RUN = Path(__file__).resolve().parents[3] / "configs" / "medieval_run" / "run.yaml"
+# Slower detachment and a larger larval cap give ~2.5 fleas per rat at the disease-free
+# state; with medieval defaults (~0.5 per rat) a lone nest cannot sustain plague.
+CASCADE_OVERRIDES = {"flea_detachment_rate": 0.5, "fleas_per_rat": 35.0}
+
+
 def cascade():
-    # Real C++ binary, one isolated node, medieval round-down rule on.
+    # Real C++ binary, one isolated node, medieval parameters and round-down rule, no seasons.
     t_end = 120
-    days, states = run_cpp.run(run_cpp.seeded(run_cpp.disease_free_state(), 1.0), t_end)
+    medieval = yaml.safe_load(MEDIEVAL_RUN.read_text())["ode_params"]
+    ode_params = {name: value for name, value in medieval.items() if "seasonality" not in name}
+    ode_params.update(CASCADE_OVERRIDES)
+    initial_state = run_cpp.seeded(run_cpp.disease_free_state(ode_params), 1.0, infectious_fleas=2.5)
+    days, states = run_cpp.run(initial_state, t_end, ode_params)
     series = states.T
     index = run_cpp.ix
     juvenile_start = index["J0"]
@@ -157,7 +168,7 @@ def cascade():
     peak = days[np.argmax(free_inf)]
     above = days[free_inf > 0.5 * free_inf.max()]
     top = Axes(80, 84, 590, 170, (0, t_end), (0, 35))
-    bottom = Axes(80, 324, 590, 140, (0, t_end), (0, 30))
+    bottom = Axes(80, 324, 590, 140, (0, t_end), (0, 20))
     body = ['<text class="title" x="24" y="32">When the rats die, the fleas go looking</text>',
             '<text class="sub" x="24" y="54">One nest after a single infected rat arrives (model output, no seasons)</text>']
     for ax in (top, bottom):
@@ -168,7 +179,7 @@ def cascade():
              f'<path class="line" stroke="var(--infectious)" d="{path(top.px(days), top.py(infected))}"/>',
              f'<text class="lab" x="{top.px(4):.1f}" y="{top.py(healthy[0]) - 8:.1f}" style="fill:var(--healthy)">Healthy rats</text>',
              f'<text class="lab" x="{top.px(31):.1f}" y="{top.py(infected.max()) - 6:.1f}" style="fill:var(--infectious)">Sick rats</text>',
-             bottom.frame(range(0, t_end + 1, 20), [0, 10, 20, 30]),
+             bottom.frame(range(0, t_end + 1, 20), [0, 10, 20]),
              f'<text class="lab" x="{bottom.left}" y="{bottom.top - 10}">Free infectious fleas, no host</text>',
              f'<path class="line" stroke="var(--infectious)" d="{path(bottom.px(days), bottom.py(free_inf))}"/>',
              f'<text class="lab" x="{bottom.px(above[-1]) + 8:.1f}" y="{bottom.py(free_inf.max()) + 4:.1f}">Peak risk to people, day {peak:.0f}</text>',
