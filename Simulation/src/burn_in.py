@@ -28,7 +28,8 @@ def _total_fleas(state):
             + state[:, compartments.L_stages].sum(axis=1))
 
 
-def run_burn_in(state_guess, params, adj, dt, n_years, round_down_entries, threshold):
+def run_burn_in(state_guess, params, adj, dt, n_years, round_down_entries, threshold,
+                infection_extinction_threshold=None):
     """
     Integrate from state_guess for n_years whole years (t = 0 to 365*n_years).
 
@@ -62,7 +63,8 @@ def run_burn_in(state_guess, params, adj, dt, n_years, round_down_entries, thres
         for step_idx in range(steps_per_year):
             time = (year_idx * steps_per_year + step_idx) * dt
             new_state = rk4_step(state, params, adj, dt, time)
-            zeroed_mask, _ = apply_round_down(new_state, state, round_down_entries, threshold)
+            zeroed_mask, _ = apply_round_down(new_state, state, round_down_entries, threshold,
+                                              infection_extinction_threshold)
             round_down_counts += zeroed_mask
             state = new_state
             if is_last_year:

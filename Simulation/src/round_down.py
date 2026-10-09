@@ -1,5 +1,5 @@
 """
-Round-down extinction rule, mirroring the C++ Stepper::apply_round_down
+Round-down extinction rule, based on the C++ Stepper::apply_round_down
 (cpp/src/stepper.cpp, cpp/include/plague_rats/round_down_config.h).
 
 After each full time step, a listed compartment is zeroed when its value is
@@ -7,6 +7,18 @@ below the threshold AND has decreased since the previous step. Erlang chains
 (J, L) are judged and zeroed as a whole by their total. When a rat class is
 zeroed, its listed hosted flea totals are cascade-zeroed and released
 unchanged to the matching free pool (H_{f|x} -> F_f).
+
+Flea state totals (fleas_S, fleas_E, fleas_I) are judged and zeroed as a whole
+regardless of location: fleas_f = F_f + H_{f|S} + H_{f|I} + H_{f|R}. A cascade
+moves fleas within a flea state total, so it never changes that total.
+
+Optional final stage, infection extinction: when a node's infection mass
+(R_I + all exposed and infectious fleas, free and hosted) is below its own
+threshold and has decreased, R_I is zeroed (its hosted susceptible fleas
+cascade to F_S) and all exposed and infectious fleas are destroyed.
+
+Flea state totals and infection extinction are Python-only; the C++ stepper
+does not yet implement them.
 
 Call src.compartments.setup() before building entries.
 """
@@ -24,16 +36,28 @@ def _single_compartment_indices():
     }
 
 
+def _flea_state_total_indices():
+    """Free + hosted indices for each flea state, keyed by round-down name."""
+    return {
+        'fleas_S': [compartments.FS, compartments.HSS, compartments.HSI, compartments.HSR],
+        'fleas_E': [compartments.FE, compartments.HES, compartments.HEI, compartments.HER],
+        'fleas_I': [compartments.FI, compartments.HIS, compartments.HII, compartments.HIR],
+    }
+
+
 def _compartment_indices(name):
-    """Indices summed for the effective population of a COMP key."""
+    """Indices summed for the effective population of a round-down name."""
     if name == 'J':
         return list(compartments.J_stages)
     if name == 'L':
         return list(compartments.L_stages)
+    flea_state_totals = _flea_state_total_indices()
+    if name in flea_state_totals:
+        return flea_state_totals[name]
     single = _single_compartment_indices()
     if name not in single:
         raise ValueError(f"Unknown round-down compartment '{name}'. "
-                         f"Valid keys: {sorted(single) + ['J', 'L']} "
+                         f"Valid keys: {sorted(single) + sorted(flea_state_totals) + ['J', 'L']} "
                          f"(per-stage J/L names are not allowed)")
     return [single[name]]
 
@@ -48,8 +72,8 @@ def _cascade_target(hosted_name):
 
 def build_round_down_entries(round_down_compartments):
     """
-    Resolve a config list of COMP keys or dicts {name, cascades_to} into
-    entries {name, indices, cascades: [(hosted_idx, free_idx), ...]}.
+    Resolve a config list of round-down names or dicts {name, cascades_to}
+    into entries {name, indices, cascades: [(hosted_idx, free_idx), ...]}.
     """
     entries = []
     for item in round_down_compartments:
@@ -64,19 +88,51 @@ def build_round_down_entries(round_down_compartments):
 
 
 def _flea_indices():
-    return ([compartments.FS, compartments.FE, compartments.FI]
+    """All flea compartments: hosted, free and larval."""
+    return (list(range(compartments.HSS, compartments.HIR + 1))
+            + [compartments.FS, compartments.FE, compartments.FI]
             + list(compartments.L_stages))
 
 
-def apply_round_down(state, state_before, entries, threshold):
+def _infection_indices():
+    """R_I plus every exposed and infectious flea compartment."""
+    flea_state_totals = _flea_state_total_indices()
+    return [compartments.RI] + flea_state_totals['fleas_E'] + flea_state_totals['fleas_I']
+
+
+def _apply_infection_extinction(state, state_before, threshold, zeroed_mask):
     """
-    Apply round-down in place to state[N_NODES, N_COMPS].
+    In place: clear infection in nodes whose infection mass is below threshold
+    and decreased. Returns fleas destroyed per node.
+    """
+    infection_idx = _infection_indices()
+    mass_after  = state[:, infection_idx].sum(axis=1)
+    mass_before = state_before[:, infection_idx].sum(axis=1)
+    flag = (mass_after > 0.0) & (mass_after < threshold) & (mass_after < mass_before)
+
+    # Susceptible fleas on the zeroed R_I class cascade to the free pool.
+    state[:, compartments.FS] += np.where(flag, state[:, compartments.HSI], 0.0)
+    state[:, compartments.HSI] = np.where(flag, 0.0, state[:, compartments.HSI])
+    zeroed_mask[:, compartments.HSI] |= flag
+
+    infected_flea_idx = infection_idx[1:]
+    destroyed_fleas = np.where(flag[:, None], state[:, infected_flea_idx], 0.0).sum(axis=1)
+    state[np.ix_(flag, infection_idx)] = 0.0
+    zeroed_mask[np.ix_(flag, infection_idx)] = True
+    return destroyed_fleas
+
+
+def apply_round_down(state, state_before, entries, threshold,
+                     infection_extinction_threshold=None):
+    """
+    Apply round-down in place to state[N_NODES, N_COMPS], then infection
+    extinction if infection_extinction_threshold is not None.
 
     Returns (zeroed_mask, destroyed_fleas):
       zeroed_mask     bool[N_NODES, N_COMPS], compartments zeroed this step
-      destroyed_fleas float[N_NODES], free/larval fleas removed by zeroing
-                      (cascaded hosted fleas are moved, not destroyed, unless
-                      their receiving free pool is also zeroed)
+      destroyed_fleas float[N_NODES], fleas removed by zeroing (cascaded
+                      hosted fleas are moved, not destroyed, unless their
+                      receiving free pool is also zeroed)
     """
     n_nodes, n_comps = state.shape
     zeroed_mask = np.zeros((n_nodes, n_comps), dtype=bool)
@@ -94,10 +150,17 @@ def apply_round_down(state, state_before, entries, threshold):
     for entry, flag in zip(entries, entry_flags):
         for hosted_idx, free_idx in entry['cascades']:
             state[:, free_idx] += np.where(flag, state[:, hosted_idx], 0.0)
+            state[:, hosted_idx] = np.where(flag, 0.0, state[:, hosted_idx])
             zeroed_mask[:, hosted_idx] |= flag
 
-    # Phase 3: zero flagged compartments.
+    # Phase 3: zero flagged compartments. Cascaded hosted fleas are already
+    # zero here, so only fleas actually removed are counted.
     flea_idx = _flea_indices()
     destroyed_fleas = np.where(zeroed_mask[:, flea_idx], state[:, flea_idx], 0.0).sum(axis=1)
     state[zeroed_mask] = 0.0
+
+    # Phase 4: infection extinction, judged on the post-round-down state.
+    if infection_extinction_threshold is not None:
+        destroyed_fleas += _apply_infection_extinction(
+            state, state_before, infection_extinction_threshold, zeroed_mask)
     return zeroed_mask, destroyed_fleas

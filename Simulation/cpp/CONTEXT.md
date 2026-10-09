@@ -47,7 +47,14 @@ Extinction rule applied once per full time step: a listed compartment is zeroed 
 _Avoid_: "rounding", "truncation", "flooring" (it never rounds to integers).
 
 **Cascade**:
-When **Round-down** zeroes a **Flea host rats** class, that class's **Hosted flea counts** are zeroed and released unchanged to the free pool of matching flea state (H_{f|x} → F_f). Conserves fleas; only zeroed free/larval compartments destroy fleas.
+When **Round-down** zeroes a **Flea host rats** class, that class's **Hosted flea counts** are zeroed and released unchanged to the free pool of matching flea state (H_{f|x} → F_f). Conserves fleas; only zeroed flea compartments destroy fleas.
+
+**Flea state total**:
+All fleas of one infection state in a node, free or hosted: fleas_f = F_f + H_{f|S} + H_{f|I} + H_{f|R}, for f ∈ {S, E, I}. **Round-down** judges and zeroes it as a whole; a **Cascade** moves fleas within it. Python only (`src/round_down.py`).
+
+**Infection extinction**:
+Final stage after **Round-down**: when a node's R_I plus all exposed and infectious fleas (free and hosted) is below the infection extinction threshold and has decreased, R_I is zeroed (H_{S|I} cascades to F_S) and all exposed and infectious fleas are destroyed. Python only (`src/round_down.py`).
+_Avoid_: "fade-out" for this rule (fade-out is the epidemiological outcome, not the mechanism).
 
 **Seasonal disease-free state**:
 The state on the annual periodic orbit of the disease-free system (no infected rats or fleas), sampled at day-of-year 0. Used as the pre-seeding initial condition so compartments start where they would naturally sit in their yearly cycle.
