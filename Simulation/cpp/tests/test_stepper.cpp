@@ -34,12 +34,13 @@ static void fill_ring5_state(float* state) {
         float* ns = &state[n * N_COMPS];
         ns[RS] = 25.0f;
         for (int i = 0; i < N_JUV;  ++i) ns[J_STAGE_0 + i] = 1.0f;
-        ns[HSS] = 4.0f;
         ns[FS]  = 40.0f;
         for (int i = 0; i < N_LARV; ++i) ns[L_STAGE_0 + i] = 8.0f;
     }
     state[0 * N_COMPS + RS] = 24.0f;
     state[0 * N_COMPS + RI] =  1.0f;
+    // Hosted flea class totals: 4 susceptible fleas per susceptible rat.
+    for (int n = 0; n < N; ++n) state[n * N_COMPS + HSS] = 4.0f * state[n * N_COMPS + RS];
 }
 
 
@@ -246,12 +247,12 @@ TEST_CASE("Slice 7.2: RI increasing through threshold is not zeroed") {
     std::vector<int> rp, ci;
     make_isolated_graph(rp, ci);
 
-    // RS=10, HIS=0.05 → foi = 0.70*0.05*10 = 0.35 > death terms on RI=0.5
+    // RS=10, HIS=0.5 (0.05 per rat) → foi = 0.70*0.05*10 = 0.35 > death terms on RI=0.5
     // dRI/dt = 0.35 - 0.172*0.5 = +0.264  →  RI increases despite being below 1
     float state[N_COMPS] = {};
     state[RS]  = 10.0f;
     state[RI]  = 0.5f;
-    state[HIS] = 0.05f;
+    state[HIS] = 0.5f;
 
     OdeParams p = no_seasonality_params();
     RoundDownConfig rd = build_round_down_config({RI}, 1.0f);

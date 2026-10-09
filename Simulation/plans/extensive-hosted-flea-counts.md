@@ -43,7 +43,7 @@ Pure rename, no physics change. C++ indices, name→index lookup, Python compart
 
 Per-node RHS in C++ and Python reference both switch to totals per equations in Architectural decisions. Delete all dilution terms. Hosted flea total for births/larval dynamics = `ΣHXY`. Death releases to free fleas as now. Python→C++ generated baseline gains a low-occupancy state (e.g. RS=0, RI=0.4, RR=0.5) beside the current one; both regenerated from new Python RHS.
 
-Full simulations temporarily inconsistent (IC/round-down still per-rat) until Phase 3; unit tests only.
+Full simulations temporarily inconsistent (IC/round-down still per-rat) until Phase 3. Test fixtures that set state directly (stepper, integration) converted to totals here; `test_integration` 5.2 trajectory (pure RHS) re-recorded here for (4,4) and (1,1), old→new in commit.
 
 ### Acceptance criteria
 
@@ -71,7 +71,7 @@ IC generator writes `HXY = fleas_per_rat_init × R_x`; IC config values for `HXY
 - [ ] Output contains `HXY` totals, no per-rat columns
 - [ ] No host multiply remains in round-down config
 - [ ] Shipped `initial_state.h5` regenerated; `medieval_run` and `sparse_run` configs run end to end
-- [ ] Regression baseline regenerated; old→new values in commit message
+- [ ] Any baseline still affected by IC/round-down changes regenerated; old→new values in commit message
 - [ ] Full test suite passes
 
 ---

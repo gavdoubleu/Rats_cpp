@@ -78,13 +78,14 @@ static void fill_ring5_initial_state(float* state) {
         float* ns = &state[n * N_COMPS];
         ns[RS] = 25.0f;
         for (int i = 0; i < N_JUV;  ++i) ns[J_STAGE_0 + i] = 1.0f;
-        ns[HSS] = 4.0f;
         ns[FS]  = 40.0f;
         for (int i = 0; i < N_LARV; ++i) ns[L_STAGE_0 + i] = 8.0f;
     }
     // Seed node 0
     state[0 * N_COMPS + RS] = 24.0f;
     state[0 * N_COMPS + RI] =  1.0f;
+    // Hosted flea class totals: 4 susceptible fleas per susceptible rat.
+    for (int n = 0; n < N; ++n) state[n * N_COMPS + HSS] = 4.0f * state[n * N_COMPS + RS];
 }
 
 // ── Slice 5.1: Binary-level integration (library calls, no subprocess) ────────
@@ -156,6 +157,10 @@ TEST_CASE("Slice 5.2: 5-node Euler trajectory regression (20 steps, dt=0.5, no s
     //   Node1 RS=24.633000 RI=0.018906
     // (4,4) values recorded 2026-10-08 when N_JUV = N_LARV = 4 became the default.
     // Both re-recorded 2026-10-08 after removing juvenile flea hosting (hSJ/hEJ/hIJ).
+    // Both re-recorded 2026-10-09 for extensive hosted flea counts (HXY totals, no
+    // dilution floors); node 0 RI < 1 here, where the old infection dilution was off.
+    //   (1,1) was 23.2757 0.48133 0.0789234 116.339 24.6295 0.0194185
+    //   (4,4) was 23.8431 0.479039 0.0789062 107.68 25.1973 0.0193622
 
     constexpr int N = 5;
     float state[N * N_COMPS];
@@ -174,8 +179,8 @@ TEST_CASE("Slice 5.2: 5-node Euler trajectory regression (20 steps, dt=0.5, no s
     static_assert((N_JUV == 1 && N_LARV == 1) || (N_JUV == 4 && N_LARV == 4),
                   "No 5-node trajectory baseline for these N_JUV/N_LARV; record one");
     constexpr TrajectoryBaseline expected = (N_JUV == 1)
-        ? TrajectoryBaseline{23.2757f, 0.48133f, 0.0789234f, 116.339f, 24.6295f, 0.0194185f}
-        : TrajectoryBaseline{23.8431f, 0.479039f, 0.0789062f, 107.68f, 25.1973f, 0.0193622f};
+        ? TrajectoryBaseline{23.2658f, 0.486044f, 0.0793838f, 116.227f, 24.6289f, 0.0197374f}
+        : TrajectoryBaseline{23.8328f, 0.484108f, 0.0793747f, 107.767f, 25.1967f, 0.0197037f};
 
     // Node 0
     CHECK(state[0 * N_COMPS + RS] == doctest::Approx(expected.node0_RS).epsilon(1e-4f));
@@ -200,7 +205,7 @@ TEST_CASE("Slice 5.3: RI stays near zero for 200 steps when no infection seeded"
     for (int n = 0; n < N; ++n) {
         state[n * N_COMPS + RS] = 25.0f;
         for (int i = 0; i < N_JUV;  ++i) state[n * N_COMPS + J_STAGE_0 + i] = 1.0f;
-        state[n * N_COMPS + HSS] = 4.0f;
+        state[n * N_COMPS + HSS] = 4.0f * 25.0f;  // 4 fleas per susceptible rat
         state[n * N_COMPS + FS]  = 40.0f;
         for (int i = 0; i < N_LARV; ++i) state[n * N_COMPS + L_STAGE_0 + i] = 8.0f;
     }

@@ -21,7 +21,7 @@ static std::vector<int> ring3_col_idx() { return {1, 2, 0, 2, 0, 1}; }
 static constexpr int    RING3_NODES = 3;
 
 // Build the 3-node flat state matching the Python regression baseline.
-// Node n: RS=20+2n, RI=2, RR=1, J[i]=1.5, flea burdens/free fleas as below.
+// Node n: RS=20+2n, RI=2, RR=1, J[i]=1.5, hosted flea totals/free fleas as below.
 // L stages differ per node: L[i]=5+n.
 static void fill_ring3_state(float* state) {
     std::memset(state, 0, RING3_NODES * N_COMPS * sizeof(float));
@@ -31,9 +31,10 @@ static void fill_ring3_state(float* state) {
         ns[RI]  = 2.0f;
         ns[RR]  = 1.0f;
         for (int i = 0; i < N_JUV;  ++i) ns[J_STAGE_0 + i] = 1.5f;
-        ns[HSS] = 3.0f;  ns[HES] = 0.5f;  ns[HIS] = 0.2f;
-        ns[HSI] = 3.0f;  ns[HEI] = 0.5f;  ns[HII] = 0.1f;
-        ns[HSR] = 2.5f;  ns[HER] = 0.3f;  ns[HIR] = 0.1f;
+        // Hosted flea class totals: per-rat burden × class size.
+        ns[HSS] = 3.0f * ns[RS];  ns[HES] = 0.5f * ns[RS];  ns[HIS] = 0.2f * ns[RS];
+        ns[HSI] = 3.0f * ns[RI];  ns[HEI] = 0.5f * ns[RI];  ns[HII] = 0.1f * ns[RI];
+        ns[HSR] = 2.5f * ns[RR];  ns[HER] = 0.3f * ns[RR];  ns[HIR] = 0.1f * ns[RR];
         ns[FS]  = 10.0f + n;  ns[FE] = 2.0f;  ns[FI] = 1.0f;
         for (int i = 0; i < N_LARV; ++i) ns[L_STAGE_0 + i] = 5.0f + n;
     }

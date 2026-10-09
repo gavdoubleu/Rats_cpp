@@ -107,27 +107,40 @@ void compute_node_rhs(
                       * (1.0f - living_rats / p.rat_carrying_capacity);
     if (birth_flux < 0.0f) birth_flux = 0.0f;
 
-    // ── Force of infection (juveniles carry no fleas, so are never infected) ──
-    const float beta          = p.flea_bite_transmission_rate;
-    const float foi_adult     = beta * ns[HIS] * ns[RS];
+    // ── Per-rat flea burden h = H / R, derived from class totals ──────────────
+    // Each burden divides by its own class only, so the guard just avoids 0/0:
+    // it can slow a flux out of a near-empty class but never creates fleas.
+    constexpr float empty_class_guard = 1e-6f;
+    const float susceptible_rats_guarded = std::max(ns[RS], empty_class_guard);
+    const float infected_rats_guarded    = std::max(ns[RI], empty_class_guard);
+    const float recovered_rats_guarded   = std::max(ns[RR], empty_class_guard);
 
-    // ── Dilution factors ──────────────────────────────────────────────────────
-    const float stage_rate = N_JUV * p.rat_maturation_rate;
-    const float infection_dilution  = ns[RI] < 1.0f ? 0.0f : foi_adult / ns[RI];
-    const float recovery_dilution   = p.rat_recovery_rate * ns[RI] / std::max(ns[RR], 1.0f);
-    const float maturation_dilution = stage_rate * ns[J_STAGE_0 + N_JUV - 1] / std::max(ns[RS], 1.0f);
-    const float waning_dilution     = p.rat_waning_immunity_rate * ns[RR] / std::max(ns[RS], 1.0f);
+    // ── Infection (juveniles carry no fleas, so are never infected) ───────────
+    // S rats and their fleas leave S at one shared per-capita rate.
+    const float beta           = p.flea_bite_transmission_rate;
+    const float infection_rate = beta * ns[HIS] / susceptible_rats_guarded;
+    const float foi_adult      = infection_rate * ns[RS];
+    const float stage_rate     = N_JUV * p.rat_maturation_rate;
+
+    // ── Per-capita class exit rates shared by rats and their fleas ───────────
+    // Maturing juveniles join RS flea-free, so maturation adds no fleas.
+    const float exit_rate_s = infection_rate + sr.rat_natural_death_rate;
+    const float exit_rate_i = p.rat_recovery_rate + p.rat_death_rate + sr.rat_natural_death_rate;
+    const float exit_rate_r = p.rat_waning_immunity_rate + sr.rat_natural_death_rate;
 
     // ── Effective detachment rates (density-dependent immune response) ────────
     const float ir        = p.flea_immune_response_rate;
-    const float rho_eff_s = p.flea_detachment_rate + ir * (ns[HSS] + ns[HES] + ns[HIS]);
-    const float rho_eff_i = p.flea_detachment_rate + ir * (ns[HSI] + ns[HEI] + ns[HII]);
-    const float rho_eff_r = p.flea_detachment_rate + ir * (ns[HSR] + ns[HER] + ns[HIR]);
+    const float rho_eff_s = p.flea_detachment_rate
+                          + ir * (ns[HSS] + ns[HES] + ns[HIS]) / susceptible_rats_guarded;
+    const float rho_eff_i = p.flea_detachment_rate
+                          + ir * (ns[HSI] + ns[HEI] + ns[HII]) / infected_rats_guarded;
+    const float rho_eff_r = p.flea_detachment_rate
+                          + ir * (ns[HSR] + ns[HER] + ns[HIR]) / recovered_rats_guarded;
 
     // ── Hosted-flea total and larval capacity ─────────────────────────────────
-    const float hosted_total = (ns[HSS] + ns[HES] + ns[HIS]) * ns[RS]
-                             + (ns[HSI] + ns[HEI] + ns[HII]) * ns[RI]
-                             + (ns[HSR] + ns[HER] + ns[HIR]) * ns[RR];
+    const float hosted_total = ns[HSS] + ns[HES] + ns[HIS]
+                             + ns[HSI] + ns[HEI] + ns[HII]
+                             + ns[HSR] + ns[HER] + ns[HIR];
     const float larval_cap = p.fleas_per_rat * std::max(living_rats, near_zero);
 
     // ── Larval total for density-dependent mortality ───────────────────────────
@@ -142,9 +155,9 @@ void compute_node_rhs(
     const float attach_rate_i = p.infectious_flea_attachment_rate * sat_factor;
 
     // ── Detach totals for free flea equations ─────────────────────────────────
-    const float detach_S = ns[HSS]*ns[RS] + ns[HSI]*ns[RI] + ns[HSR]*ns[RR];
-    const float detach_E = ns[HES]*ns[RS] + ns[HEI]*ns[RI] + ns[HER]*ns[RR];
-    const float detach_I = ns[HIS]*ns[RS] + ns[HII]*ns[RI] + ns[HIR]*ns[RR];
+    const float detach_S = ns[HSS] + ns[HSI] + ns[HSR];
+    const float detach_E = ns[HES] + ns[HEI] + ns[HER];
+    const float detach_I = ns[HIS] + ns[HII] + ns[HIR];
 
     const float nat_rel_S = sr.rat_natural_death_rate * detach_S;
     const float nat_rel_E = sr.rat_natural_death_rate * detach_E;
@@ -163,57 +176,54 @@ void compute_node_rhs(
             + p.rat_waning_immunity_rate * ns[RR];
 
     d[RI] = foi_adult
-            - (p.rat_recovery_rate + p.rat_death_rate + sr.rat_natural_death_rate) * ns[RI];
+            - exit_rate_i * ns[RI];
 
     d[RR] = p.rat_recovery_rate * ns[RI]
-            - (sr.rat_natural_death_rate + p.rat_waning_immunity_rate) * ns[RR];
+            - exit_rate_r * ns[RR];
 
-    // ── Flea burden on susceptible adults [HSS, HES, HIS] ────────────────────
-    // Maturing juveniles join RS flea-free, diluting the per-rat burden.
-    d[HSS] = -rho_eff_s * ns[HSS]
-             - maturation_dilution * ns[HSS]
-             + waning_dilution     * (ns[HSR] - ns[HSS])
-             + p.flea_attachment_rate * attach_s;
+    // ── Hosted fleas on susceptible adults [HSS, HES, HIS] ──────────────────
+    // Attachment gain scales with class size, so an empty class gains none.
+    d[HSS] = -(rho_eff_s + exit_rate_s) * ns[HSS]
+             + p.rat_waning_immunity_rate * ns[HSR]
+             + p.flea_attachment_rate * attach_s * ns[RS];
 
-    d[HES] = -(rho_eff_s + p.flea_progression_rate) * ns[HES]
-             - maturation_dilution * ns[HES]
-             + waning_dilution     * (ns[HER] - ns[HES])
-             + p.flea_attachment_rate * attach_e;
+    d[HES] = -(rho_eff_s + p.flea_progression_rate + exit_rate_s) * ns[HES]
+             + p.rat_waning_immunity_rate * ns[HER]
+             + p.flea_attachment_rate * attach_e * ns[RS];
 
-    d[HIS] = -(rho_eff_s + sr.infectious_flea_death_rate) * ns[HIS]
+    d[HIS] = -(rho_eff_s + sr.infectious_flea_death_rate + exit_rate_s) * ns[HIS]
              + p.flea_progression_rate * ns[HES]
-             - maturation_dilution * ns[HIS]
-             + waning_dilution     * (ns[HIR] - ns[HIS])
-             + p.infectious_flea_attachment_rate * attach_i;
+             + p.rat_waning_immunity_rate * ns[HIR]
+             + p.infectious_flea_attachment_rate * attach_i * ns[RS];
 
-    // ── Flea burden on infected adults [HSI, HEI, HII] ───────────────────────
-    d[HSI] = -(rho_eff_i + p.flea_exposure_rate) * ns[HSI]
-             + infection_dilution * (ns[HSS] - ns[HSI])
-             + p.flea_attachment_rate * attach_s;
+    // ── Hosted fleas on infected adults [HSI, HEI, HII] ─────────────────────
+    d[HSI] = -(rho_eff_i + p.flea_exposure_rate + exit_rate_i) * ns[HSI]
+             + infection_rate * ns[HSS]
+             + p.flea_attachment_rate * attach_s * ns[RI];
 
-    d[HEI] = -(rho_eff_i + p.flea_progression_rate) * ns[HEI]
+    d[HEI] = -(rho_eff_i + p.flea_progression_rate + exit_rate_i) * ns[HEI]
              + p.flea_exposure_rate * ns[HSI]
-             + infection_dilution * (ns[HES] - ns[HEI])
-             + p.flea_attachment_rate * attach_e;
+             + infection_rate * ns[HES]
+             + p.flea_attachment_rate * attach_e * ns[RI];
 
-    d[HII] = -(rho_eff_i + sr.infectious_flea_death_rate) * ns[HII]
+    d[HII] = -(rho_eff_i + sr.infectious_flea_death_rate + exit_rate_i) * ns[HII]
              + p.flea_progression_rate * ns[HEI]
-             + infection_dilution * (ns[HIS] - ns[HII])
-             + p.infectious_flea_attachment_rate * attach_i;
+             + infection_rate * ns[HIS]
+             + p.infectious_flea_attachment_rate * attach_i * ns[RI];
 
-    // ── Flea burden on recovered adults [HSR, HER, HIR] ─────────────────────
-    d[HSR] = -rho_eff_r * ns[HSR]
-             + recovery_dilution * (ns[HSI] - ns[HSR])
-             + p.flea_attachment_rate * attach_s;
+    // ── Hosted fleas on recovered adults [HSR, HER, HIR] ────────────────────
+    d[HSR] = -(rho_eff_r + exit_rate_r) * ns[HSR]
+             + p.rat_recovery_rate * ns[HSI]
+             + p.flea_attachment_rate * attach_s * ns[RR];
 
-    d[HER] = -(rho_eff_r + p.flea_progression_rate) * ns[HER]
-             + recovery_dilution * (ns[HEI] - ns[HER])
-             + p.flea_attachment_rate * attach_e;
+    d[HER] = -(rho_eff_r + p.flea_progression_rate + exit_rate_r) * ns[HER]
+             + p.rat_recovery_rate * ns[HEI]
+             + p.flea_attachment_rate * attach_e * ns[RR];
 
-    d[HIR] = -(rho_eff_r + sr.infectious_flea_death_rate) * ns[HIR]
+    d[HIR] = -(rho_eff_r + sr.infectious_flea_death_rate + exit_rate_r) * ns[HIR]
              + p.flea_progression_rate * ns[HER]
-             + recovery_dilution * (ns[HII] - ns[HIR])
-             + p.infectious_flea_attachment_rate * attach_i;
+             + p.rat_recovery_rate * ns[HII]
+             + p.infectious_flea_attachment_rate * attach_i * ns[RR];
 
     // ── Human-to-flea forcing (FS → FE) ──────────────────────────────────────
     // human_pressure already carries the rate (coupling_coeff × deposition_rate);
@@ -224,20 +234,20 @@ void compute_node_rhs(
 
     // ── Free fleas [FS, FE, FI] ───────────────────────────────────────────────
     d[FS] = p.flea_detachment_rate * detach_S
-            + p.rat_death_rate * ns[HSI] * ns[RI]
+            + p.rat_death_rate * ns[HSI]
             + nat_rel_S
             + larval_emergence
             - (attach_rate_s + sr.free_flea_death_rate) * ns[FS]
             - human_to_flea;
 
     d[FE] = p.flea_detachment_rate * detach_E
-            + p.rat_death_rate * ns[HEI] * ns[RI]
+            + p.rat_death_rate * ns[HEI]
             + nat_rel_E
             + human_to_flea
             - (p.flea_progression_rate + attach_rate_s + sr.free_flea_death_rate) * ns[FE];
 
     d[FI] = p.flea_detachment_rate * detach_I
-            + p.rat_death_rate * ns[HII] * ns[RI]
+            + p.rat_death_rate * ns[HII]
             + nat_rel_I
             + p.flea_progression_rate * ns[FE]
             - (attach_rate_i + sr.infectious_flea_death_rate) * ns[FI];

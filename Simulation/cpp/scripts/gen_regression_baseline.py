@@ -8,6 +8,7 @@ CMake invokes this whenever compartments.h changes:
 The script reads N_JUV and N_LARV from compartments.h, runs the Python ODE
 reference implementation, and writes a C++ header containing:
   - REGRESSION_NODE_RHS[N_COMPS]     — single isolated-node baseline (Slices 1.6, 1.7)
+  - REGRESSION_NODE_RHS_LOW_OCCUPANCY — same node with RS=0, RI=0.4, RR=0.5
   - REGRESSION_RING3_RHS_{0,1,2}[]  — 3-node ring baseline (Slice 2.3)
 """
 import sys
@@ -82,15 +83,33 @@ params = {
 }
 
 # ── State builders (mirror fill_regression_state / fill_ring3_state in tests) ─
+# Hosted flea compartments hold class totals: per-rat burden × class size.
+PER_RAT_BURDENS = {
+    'HSS': 3.0, 'HES': 0.5, 'HIS': 0.2,
+    'HSI': 3.0, 'HEI': 0.5, 'HII': 0.1,
+    'HSR': 2.5, 'HER': 0.3, 'HIR': 0.1,
+}
+HOST_CLASS_OF = {'S': 'RS', 'I': 'RI', 'R': 'RR'}
+
+def set_hosted_totals(node_state):
+    for name, burden in PER_RAT_BURDENS.items():
+        host_idx = getattr(C, HOST_CLASS_OF[name[2]])
+        node_state[getattr(C, name)] = burden * node_state[host_idx]
+
 def make_single_node_state():
     state = np.zeros((1, C.N_COMPS))
     state[0, C.RS]  = 20.0;  state[0, C.RI]  = 2.0;   state[0, C.RR]  = 1.0
-    state[0, C.HSS] = 3.0;   state[0, C.HES] = 0.5;   state[0, C.HIS] = 0.2
-    state[0, C.HSI] = 3.0;   state[0, C.HEI] = 0.5;   state[0, C.HII] = 0.1
-    state[0, C.HSR] = 2.5;   state[0, C.HER] = 0.3;   state[0, C.HIR] = 0.1
+    set_hosted_totals(state[0])
     state[0, C.FS]  = 10.0;  state[0, C.FE]  = 2.0;   state[0, C.FI]  = 1.0
     for j_idx in C.J_stages: state[0, j_idx] = 1.5
     for l_idx in C.L_stages: state[0, l_idx] = 5.0
+    return state
+
+def make_low_occupancy_state():
+    """Post-outbreak tail: no S adults, under one I and R rat, juveniles maturing."""
+    state = make_single_node_state()
+    state[0, C.RS] = 0.0;  state[0, C.RI] = 0.4;  state[0, C.RR] = 0.5
+    set_hosted_totals(state[0])
     return state
 
 def make_ring3_state():
@@ -99,9 +118,7 @@ def make_ring3_state():
         state[node_idx, C.RS]  = 20.0 + node_idx * 2.0
         state[node_idx, C.RI]  = 2.0;   state[node_idx, C.RR]  = 1.0
         for j_idx in C.J_stages: state[node_idx, j_idx] = 1.5
-        state[node_idx, C.HSS] = 3.0;   state[node_idx, C.HES] = 0.5;  state[node_idx, C.HIS] = 0.2
-        state[node_idx, C.HSI] = 3.0;   state[node_idx, C.HEI] = 0.5;  state[node_idx, C.HII] = 0.1
-        state[node_idx, C.HSR] = 2.5;   state[node_idx, C.HER] = 0.3;  state[node_idx, C.HIR] = 0.1
+        set_hosted_totals(state[node_idx])
         state[node_idx, C.FS]  = 10.0 + node_idx
         state[node_idx, C.FE]  = 2.0;   state[node_idx, C.FI]  = 1.0
         for l_idx in C.L_stages: state[node_idx, l_idx] = 5.0 + node_idx
@@ -110,6 +127,7 @@ def make_ring3_state():
 # ── Compute RHS ───────────────────────────────────────────────────────────────
 adj_ring3 = [[1, 2], [0, 2], [0, 1]]
 node_rhs  = ode.dydt(make_single_node_state(), params, adj=[[]], t=0.0)[0]
+low_occupancy_rhs = ode.dydt(make_low_occupancy_state(), params, adj=[[]], t=0.0)[0]
 ring3_state = make_ring3_state()
 ring3_rhs   = ode.dydt(ring3_state, params, adj=adj_ring3, t=0.0)
 
@@ -158,6 +176,9 @@ header_lines = [
     '',
     '// ── Single-node baseline (Slices 1.6 and 1.7) ───────────────────────────────',
     format_float_array('REGRESSION_NODE_RHS', node_rhs, labels),
+    '',
+    '// ── Single-node low-occupancy baseline: RS=0, RI=0.4, RR=0.5 ─────────────────',
+    format_float_array('REGRESSION_NODE_RHS_LOW_OCCUPANCY', low_occupancy_rhs, labels),
     '',
     '// ── 3-node ring RHS baseline (Slice 2.3) ────────────────────────────────────',
     format_float_array('REGRESSION_RING3_RHS_0', ring3_rhs[0], labels),
