@@ -26,6 +26,29 @@ A generic term for one entry along `state.bin`'s second axis — a **Node** in a
 Filtering **Output bins** to those within a radius (km, haversine great-circle) of a supplied lat/lon, then summing compartments across the surviving bins per snapshot — used by `plot_snapshot.py`'s `--lat/--lon/--radius-km` mode. Only valid for an **Aggregated run** (needs `bin_centroid_lat`/`bin_centroid_lon`); errors on a non-aggregated run or a radius matching zero bins, rather than silently plotting zeros. If `--radius-km` is omitted, falls back to the single nearest **Output bin** to the supplied lat/lon (no summing).
 _Avoid_: "filter", "catchment" (use "region query" so it's greppable alongside the other terms here).
 
+**Flea host rats**:
+The adult rats at a **Node** (R_S + R_I + R_R) — the only rats that carry fleas or catch plague. Sets the accessible-rat pool R_A for flea attachment and the initial hosted-flea load.
+_Avoid_: "rats", "living rats" when only hosts are meant.
+
+**Living rats**:
+All rats at a **Node** including juveniles (J + R_S + R_I + R_R). Drives logistic rat births and larval carrying capacity. Juveniles are living rats but never **Flea host rats**.
+_Avoid_: "total rats" (ambiguous with **Flea host rats** in per-rat flea ratios).
+
+**Hosted flea count**:
+The number of fleas of a given infection state (S/E/I) on all rats of a given **Flea host rats** class (S/I/R) at a **Node**, H_{f|x}. The model's state for hosted fleas. Moves with rats when rats change class, so rat transitions conserve fleas exactly.
+_Avoid_: "burden" (that is the per-rat quantity), "load" without qualification.
+
+**Flea burden**:
+Mean fleas per rat within one rat class, h_{f|x} = H_{f|x} / R_x. Derived from **Hosted flea count**, never stored. Used only where a per-rat quantity is meant (immune detachment, force of infection).
+_Avoid_: using "burden" for the class total.
+
+**Round-down**:
+Extinction rule applied once per full time step: a listed compartment is zeroed when its value is below the rounding-down threshold and has decreased since the previous step. An Erlang chain (J, L) is judged and zeroed as a whole by its total.
+_Avoid_: "rounding", "truncation", "flooring" (it never rounds to integers).
+
+**Cascade**:
+When **Round-down** zeroes a **Flea host rats** class, that class's **Hosted flea counts** are zeroed and released unchanged to the free pool of matching flea state (H_{f|x} → F_f). Conserves fleas; only zeroed free/larval compartments destroy fleas.
+
 ## Relationships
 
 - A **Node** is aggregated into exactly one **Output bin** (many-to-one), only in an **Aggregated run**.
