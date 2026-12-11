@@ -7,11 +7,54 @@
 #ifdef _OPENMP
 #include <omp.h>
 #endif
+#if defined(__x86_64__)
+#include <xmmintrin.h>
+#endif
 
 using Clock    = std::chrono::high_resolution_clock;
 using Seconds  = std::chrono::duration<double>;
 
 namespace plague_rats {
+
+namespace {
+
+// Infection spreading from seeded nodes leaves values below ~1e-38 (subnormals),
+// which are several times slower to compute with. Treats them as zero on every
+// OpenMP thread while in scope, then restores each thread's floating-point mode
+// so that a host process (JUNE2) is unaffected. No-op off x86-64.
+class FlushSubnormalsScope {
+public:
+    FlushSubnormalsScope() {
+#if defined(__x86_64__)
+        #pragma omp parallel
+        {
+            saved_mode_ = _mm_getcsr();
+            _mm_setcsr(saved_mode_ | FLUSH_TO_ZERO | DENORMALS_ARE_ZERO);
+        }
+#endif
+    }
+    ~FlushSubnormalsScope() {
+#if defined(__x86_64__)
+        #pragma omp parallel
+        _mm_setcsr(saved_mode_);
+#endif
+    }
+    FlushSubnormalsScope(const FlushSubnormalsScope&) = delete;
+    FlushSubnormalsScope& operator=(const FlushSubnormalsScope&) = delete;
+
+private:
+#if defined(__x86_64__)
+    static constexpr unsigned FLUSH_TO_ZERO      = 0x8000;
+    static constexpr unsigned DENORMALS_ARE_ZERO = 0x0040;
+    static thread_local unsigned saved_mode_;
+#endif
+};
+
+#if defined(__x86_64__)
+thread_local unsigned FlushSubnormalsScope::saved_mode_ = 0;
+#endif
+
+}  // namespace
 
 Stepper::Stepper(int n_local_nodes, int n_ghost_nodes, Method method,
                  RoundDownConfig round_down_cfg)
@@ -220,6 +263,7 @@ void Stepper::step(
         const float*     human_pressure_buf,
         HaloExchangeFn   halo_fn)
 {
+    const FlushSubnormalsScope flush_subnormals;
     human_pressure_buf_ = human_pressure_buf;
 
     if (stochastic_flea_infection_ && human_pressure_buf) {

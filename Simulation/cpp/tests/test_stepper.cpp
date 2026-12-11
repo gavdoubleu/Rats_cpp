@@ -526,3 +526,35 @@ TEST_CASE("Slice 6.6: state_temp and k_accum allocated for RK4, empty for Euler"
     CHECK(rk4_stepper.scratch_state_temp_capacity() > 0);
     CHECK(rk4_stepper.scratch_k_accum_capacity()    > 0);
 }
+
+
+// ── Subnormal flushing ────────────────────────────────────────────────────────
+
+TEST_CASE("Stepper zeroes subnormals and restores every thread's floating-point mode") {
+    // Enough isolated nodes that every OpenMP thread owns some.
+    const int n_nodes = 256;
+    std::vector<int>   row_ptr(n_nodes + 1, 0);
+    std::vector<float> state(n_nodes * N_COMPS, 0.0f);
+    const float subnormal = 1e-40f;
+    for (int n = 0; n < n_nodes; ++n) state[n * N_COMPS + RI] = subnormal;
+
+    const OdeParams params;
+    for (auto method : {Stepper::Method::Euler, Stepper::Method::RK4}) {
+        std::vector<float> stepped = state;
+        Stepper(n_nodes, 0, method).step(stepped.data(), row_ptr.data(), nullptr,
+                                         params, 0.0f, 0.1f);
+        int non_zero = 0;
+        for (int n = 0; n < n_nodes; ++n) non_zero += stepped[n * N_COMPS + RI] != 0.0f;
+        CHECK(non_zero == 0);
+    }
+
+    // Subnormal arithmetic must work again on all threads after the step.
+    int flushing_threads = 0;
+    #pragma omp parallel reduction(+:flushing_threads)
+    {
+        volatile float value = subnormal;
+        volatile float halved = value * 0.5f;
+        flushing_threads += (halved == 0.0f);
+    }
+    CHECK(flushing_threads == 0);
+}
