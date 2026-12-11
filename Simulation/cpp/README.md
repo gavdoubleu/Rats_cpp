@@ -96,6 +96,7 @@ Binaries land in `build/`:
 - `gen_initial_state` — initial condition generator
 - `benchmark` — throughput measurement
 - `test_ode`, `test_network`, `test_io`, `test_integration`, `test_stepper`, `test_ic_generator` — test suites
+- `test_plugin` — plugin test suite, built only when `JUNE2_INCLUDE_DIR` is set
 
 ---
 

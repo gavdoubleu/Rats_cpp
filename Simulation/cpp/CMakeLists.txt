@@ -181,6 +181,15 @@ if(DEFINED JUNE2_INCLUDE_DIR)
         ${CMAKE_CURRENT_SOURCE_DIR}/include
         ${JUNE2_INCLUDE_DIR})
     target_link_libraries(plague_rats_june_plugin PRIVATE plague_rats)
+
+    # Test binary: test_plugin (plugin driven through JUNE2's interface)
+    if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+        add_executable(test_plugin tests/test_plugin.cpp)
+        target_include_directories(test_plugin PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests
+            ${JUNE2_INCLUDE_DIR})
+        target_link_libraries(test_plugin PRIVATE plague_rats_june_plugin plague_rats)
+    endif()
     message(STATUS "plague_rats_june_plugin: enabled (JUNE2_INCLUDE_DIR=${JUNE2_INCLUDE_DIR})")
 else()
     message(STATUS "plague_rats_june_plugin: skipped (set -DJUNE2_INCLUDE_DIR=<june2/include>)")

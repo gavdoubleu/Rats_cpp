@@ -8,6 +8,7 @@
 #include "simulation/compartmental_model_plugin.h"
 
 #include <algorithm>
+#include <iostream>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -30,7 +31,17 @@ public:
         owned_node_indices_ = partition.owned_node_indices;
         human_pressure_buf_.assign(graph_.n_nodes, 0.0f);
 
-        stepper_ = std::make_unique<Stepper>(graph_.n_nodes, 0, Stepper::Method::Euler);
+        // Logged so a config whose round-down list is missing is noticed.
+        std::cout << "[plague_rats] round-down: ";
+        if (cfg.round_down_cfg.enabled)
+            std::cout << "on, " << cfg.round_down_cfg.entries.size()
+                      << " compartments, threshold "
+                      << cfg.round_down_cfg.entries.front().adj_threshold << std::endl;
+        else
+            std::cout << "off" << std::endl;
+
+        stepper_ = std::make_unique<Stepper>(graph_.n_nodes, 0, Stepper::Method::Euler,
+                                             cfg.round_down_cfg);
 
         const uint64_t rank_offset = owned_node_indices_.empty()
             ? 0ULL : static_cast<uint64_t>(owned_node_indices_[0]);
