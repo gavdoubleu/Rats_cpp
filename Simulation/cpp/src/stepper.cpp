@@ -21,6 +21,7 @@ Stepper::Stepper(int n_local_nodes, int n_ghost_nodes, Method method,
     , round_down_config_(std::move(round_down_cfg))
     , all_flea_host_rats_(n_local_nodes + n_ghost_nodes, 0.0f)
     , accessible_rats_(n_local_nodes, 0.0f)
+    , neighbour_flux_contributions_(static_cast<size_t>(n_local_nodes) * N_FLEA_STATES, 0.0f)
     , rhs_(static_cast<size_t>(n_local_nodes) * N_COMPS, 0.0f)
     , state_before_(round_down_config_.enabled
                         ? static_cast<size_t>(n_local_nodes) * N_COMPS
@@ -58,8 +59,13 @@ void Stepper::eval_rhs_internal(
     compute_accessible_rats(all_flea_host_rats_.data(), row_ptr, col_idx, n_local_,
                             params.modifier_cross_node, accessible_rats_.data());
     auto t2 = Clock::now();
+    compute_neighbour_flux_contributions(state, accessible_rats_.data(), n_local_,
+                                         params.modifier_cross_node,
+                                         params.flea_attachment_half_saturation,
+                                         neighbour_flux_contributions_.data());
     compute_rhs(state, row_ptr, col_idx, n_local_, params, t,
-                accessible_rats_.data(), rhs_.data(), human_pressure_buf_,
+                accessible_rats_.data(), neighbour_flux_contributions_.data(),
+                rhs_.data(), human_pressure_buf_,
                 human_to_flea_override_buf);
     auto t3 = Clock::now();
 

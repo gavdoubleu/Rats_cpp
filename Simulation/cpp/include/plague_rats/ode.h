@@ -57,6 +57,17 @@ void compute_attachment_flux(
     float*       flux_out              // [n_nodes]
 );
 
+/// Compute what each node adds to every neighbour's attachment flux, per flea state:
+/// modifier * F_f[n] / (R_A[n] + half_saturation), for f in S, E, I.
+void compute_neighbour_flux_contributions(
+    const float* state,                // [n_nodes * N_COMPS]
+    const float* accessible_rats,      // [n_nodes]
+    int          n_nodes,
+    float        modifier_cross_node,
+    float        flea_attachment_half_saturation,
+    float*       neighbour_flux_contributions_out  // [n_nodes * N_FLEA_STATES]
+);
+
 /// Compute RHS for a single node.
 /// attach_flux_{s,e,i} and accessible_rats_n are precomputed network quantities.
 /// sr must be pre-computed via compute_seasonal_rates(params, t) — hoisted outside
@@ -75,7 +86,7 @@ void compute_node_rhs(
 );
 
 /// Compute RHS for all nodes (OpenMP parallel, two-phase).
-/// Allocates flea_host_rats and accessible_rats internally — convenient but allocates each call.
+/// Allocates scratch buffers internally — convenient but allocates each call.
 /// human_pressure_buf: optional [n_nodes] external forcing from june deposition (nullptr = zero).
 void compute_rhs(
     const float*     state,            // [n_nodes * N_COMPS]
@@ -88,7 +99,8 @@ void compute_rhs(
     const float*     human_pressure_buf = nullptr
 );
 
-/// Compute RHS given pre-computed accessible_rats — no heap allocation.
+/// Compute RHS given pre-computed accessible_rats and neighbour_flux_contributions
+/// — no heap allocation.
 /// Use from Stepper to avoid per-step allocations.
 /// human_pressure_buf: optional [n_nodes] external forcing from june deposition (nullptr = zero).
 /// human_to_flea_override_buf: optional [n_nodes] pre-computed FS→FE flux overrides (nullptr = auto).
@@ -100,6 +112,7 @@ void compute_rhs(
     const OdeParams& params,
     float            t,
     const float*     accessible_rats,  // [n_nodes], pre-computed
+    const float*     neighbour_flux_contributions,  // [n_nodes * N_FLEA_STATES], pre-computed
     float*           rhs_out,          // [n_nodes * N_COMPS]
     const float*     human_pressure_buf          = nullptr,
     const float*     human_to_flea_override_buf  = nullptr

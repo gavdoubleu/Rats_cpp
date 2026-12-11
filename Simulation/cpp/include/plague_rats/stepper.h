@@ -79,7 +79,8 @@ public:
     size_t scratch_k_accum_capacity()    const { return k_accum_.capacity(); }
 
 private:
-    /// Compute flea_host_rats → halo_fn → accessible_rats → rhs_ (no alloc).
+    /// Compute flea_host_rats → halo_fn → accessible_rats → neighbour flux
+    /// contributions → rhs_ (no alloc).
     void eval_rhs_internal(const float* state, const int* row_ptr, const int* col_idx,
                            const OdeParams& params, float t, HaloExchangeFn& halo_fn,
                            const float* human_to_flea_override_buf = nullptr);
@@ -110,6 +111,7 @@ private:
     // filled by halo_fn), [n_local] for accessible_rats, [n_local*N_COMPS] for rhs.
     std::vector<float> all_flea_host_rats_;   // [n_local + n_ghost]
     std::vector<float> accessible_rats_;   // [n_local]
+    std::vector<float> neighbour_flux_contributions_;  // [n_local * N_FLEA_STATES]
     std::vector<float> rhs_;              // [n_local * N_COMPS]
     std::vector<float> state_before_;     // [n_local * N_COMPS] — pre-step snapshot for rounding
 

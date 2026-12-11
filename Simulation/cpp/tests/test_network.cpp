@@ -129,6 +129,35 @@ TEST_CASE("Slice 2.2: attachment flux with modifier=0 equals isolated-node flux"
     }
 }
 
+TEST_CASE("Slice 2.2: summed neighbour contributions reproduce the attachment flux exactly") {
+    float state[RING3_NODES * N_COMPS];
+    fill_ring3_state(state);
+
+    const float accessible[RING3_NODES] = {30.28f, 32.24f, 34.20f};
+    auto rp = ring3_row_ptr();
+    auto ci = ring3_col_idx();
+    const OdeParams p = no_seasonality_params();
+
+    float contributions[RING3_NODES * N_FLEA_STATES] = {};
+    compute_neighbour_flux_contributions(state, accessible, RING3_NODES, p.modifier_cross_node,
+                                         p.flea_attachment_half_saturation, contributions);
+
+    const int flea_compartments[N_FLEA_STATES] = {FS, FE, FI};
+    for (int flea_state = 0; flea_state < N_FLEA_STATES; ++flea_state) {
+        float expected[RING3_NODES] = {};
+        compute_attachment_flux(state, flea_compartments[flea_state], accessible,
+                                rp.data(), ci.data(), RING3_NODES, p.modifier_cross_node,
+                                p.flea_attachment_half_saturation, expected);
+        for (int n = 0; n < RING3_NODES; ++n) {
+            float flux = state[n * N_COMPS + flea_compartments[flea_state]]
+                       / (accessible[n] + p.flea_attachment_half_saturation);
+            for (int e = rp[n]; e < rp[n + 1]; ++e)
+                flux += contributions[ci[e] * N_FLEA_STATES + flea_state];
+            CHECK(flux == expected[n]);
+        }
+    }
+}
+
 
 // ── Slice 2.3: Full compute_rhs regression on 3-node ring ────────────────────
 

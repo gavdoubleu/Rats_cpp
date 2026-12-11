@@ -79,6 +79,26 @@ void compute_attachment_flux(
     }
 }
 
+// Dividing here, once per node, spares compute_rhs a division per edge.
+void compute_neighbour_flux_contributions(
+        const float* state,
+        const float* accessible_rats,
+        int          n_nodes,
+        float        modifier_cross_node,
+        float        flea_attachment_half_saturation,
+        float*       neighbour_flux_contributions_out)
+{
+    #pragma omp parallel for schedule(static)
+    for (int node = 0; node < n_nodes; ++node) {
+        const float* ns    = &state[node * N_COMPS];
+        const float  denom = accessible_rats[node] + flea_attachment_half_saturation;
+        float* contributions = &neighbour_flux_contributions_out[node * N_FLEA_STATES];
+        contributions[0] = modifier_cross_node * ns[FS] / denom;
+        contributions[1] = modifier_cross_node * ns[FE] / denom;
+        contributions[2] = modifier_cross_node * ns[FI] / denom;
+    }
+}
+
 // ── Per-node ODE ──────────────────────────────────────────────────────────────
 
 void compute_node_rhs(
@@ -273,7 +293,8 @@ void compute_node_rhs(
 
 // ── Full network RHS ──────────────────────────────────────────────────────────
 
-// Phase 2 inner loop — requires pre-computed accessible_rats, no heap alloc.
+// Phase 2 inner loop — requires pre-computed accessible_rats and
+// neighbour_flux_contributions, no heap alloc.
 void compute_rhs(
         const float*     state,
         const int*       row_ptr,
@@ -282,6 +303,7 @@ void compute_rhs(
         const OdeParams& params,
         float            t,
         const float*     accessible_rats,
+        const float*     neighbour_flux_contributions,
         float*           rhs_out,
         const float*     human_pressure_buf,
         const float*     human_to_flea_override_buf)
@@ -292,31 +314,27 @@ void compute_rhs(
     for (int n = 0; n < n_nodes; ++n) {
         const float* ns    = &state[n * N_COMPS];
         const float  R_A   = accessible_rats[n];
-        const float  R_h   = params.flea_attachment_half_saturation;
-        const float  mod   = params.modifier_cross_node;
-        const float  denom_n = R_A + R_h;
+        const float  denom_n = R_A + params.flea_attachment_half_saturation;
 
-        auto attach_flux_for = [&](int flea_idx) -> float {
-            float flux = ns[flea_idx] / denom_n;
-            for (int e = row_ptr[n]; e < row_ptr[n + 1]; ++e) {
-                const int   m       = col_idx[e];
-                const float denom_m = accessible_rats[m] + R_h;
-                flux += mod * state[m * N_COMPS + flea_idx] / denom_m;
-            }
-            return flux;
-        };
+        float attach_s = ns[FS] / denom_n;
+        float attach_e = ns[FE] / denom_n;
+        float attach_i = ns[FI] / denom_n;
+        for (int e = row_ptr[n]; e < row_ptr[n + 1]; ++e) {
+            const float* contributions = &neighbour_flux_contributions[col_idx[e] * N_FLEA_STATES];
+            attach_s += contributions[0];
+            attach_e += contributions[1];
+            attach_i += contributions[2];
+        }
 
         const float hp       = human_pressure_buf         ? human_pressure_buf[n]         : 0.0f;
         const float htf_ovrd = human_to_flea_override_buf ? human_to_flea_override_buf[n] : -1.0f;
         compute_node_rhs(ns, params,
-                         attach_flux_for(FS),
-                         attach_flux_for(FE),
-                         attach_flux_for(FI),
+                         attach_s, attach_e, attach_i,
                          R_A, sr, hp, &rhs_out[n * N_COMPS], htf_ovrd);
     }
 }
 
-// Convenience wrapper: allocates flea_host_rats and accessible_rats internally.
+// Convenience wrapper: allocates all scratch buffers internally.
 void compute_rhs(
         const float*     state,
         const int*       row_ptr,
@@ -334,8 +352,14 @@ void compute_rhs(
     compute_accessible_rats(flea_host_rats.data(), row_ptr, col_idx, n_nodes,
                             params.modifier_cross_node, accessible_rats.data());
 
-    compute_rhs(state, row_ptr, col_idx, n_nodes, params, t,
-                accessible_rats.data(), rhs_out, human_pressure_buf);
+    std::vector<float> neighbour_flux_contributions(static_cast<size_t>(n_nodes) * N_FLEA_STATES);
+    compute_neighbour_flux_contributions(state, accessible_rats.data(), n_nodes,
+                                         params.modifier_cross_node,
+                                         params.flea_attachment_half_saturation,
+                                         neighbour_flux_contributions.data());
+
+    compute_rhs(state, row_ptr, col_idx, n_nodes, params, t, accessible_rats.data(),
+                neighbour_flux_contributions.data(), rhs_out, human_pressure_buf);
 }
 
 // ── Euler step ────────────────────────────────────────────────────────────────

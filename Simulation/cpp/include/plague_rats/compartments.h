@@ -33,6 +33,8 @@ constexpr int FS  = 12;
 constexpr int FE  = 13;
 constexpr int FI  = 14;
 
+constexpr int N_FLEA_STATES = 3;  // S, E, I
+
 // ── Dynamic block base indices ────────────────────────────────────────────────
 constexpr int J_STAGE_0 = 15;                  // J[i] = J_STAGE_0 + i
 constexpr int L_STAGE_0 = J_STAGE_0 + N_JUV;  // L[i] = L_STAGE_0 + i  (19)
