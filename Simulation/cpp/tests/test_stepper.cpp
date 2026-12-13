@@ -558,3 +558,20 @@ TEST_CASE("Stepper zeroes subnormals and restores every thread's floating-point 
     }
     CHECK(flushing_threads == 0);
 }
+
+
+// ── Negligible values ─────────────────────────────────────────────────────────
+
+TEST_CASE("Stepper zeroes state values below 1e-30 and keeps larger ones") {
+    const std::vector<int> row_ptr = {0, 0, 0};
+    const OdeParams params;
+    for (auto method : {Stepper::Method::Euler, Stepper::Method::RK4}) {
+        std::vector<float> state(2 * N_COMPS, 0.0f);
+        state[RI]           = 1e-36f;  // normal float: not caught by the subnormal flush
+        state[N_COMPS + RI] = 1e-28f;
+        Stepper(2, 0, method).step(state.data(), row_ptr.data(), nullptr,
+                                   params, 0.0f, 0.1f);
+        CHECK(state[RI] == 0.0f);
+        CHECK(state[N_COMPS + RI] > 0.0f);
+    }
+}

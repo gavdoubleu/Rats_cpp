@@ -3,6 +3,7 @@
 #include "plague_rats/compartments.h"
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <random>
 #ifdef _OPENMP
 #include <omp.h>
@@ -53,6 +54,16 @@ private:
 #if defined(__x86_64__)
 thread_local unsigned FlushSubnormalsScope::saved_mode_ = 0;
 #endif
+
+// State values smaller than this are set to zero after every step. Without it,
+// infection that has died out stalls near 1e-37: its per-step change is
+// subnormal and so is flushed, leaving the value neither falling (Round-down
+// only acts on falling values) nor zero.
+constexpr float SMALLEST_NONZERO_STATE = 1e-30f;
+
+inline float zero_if_negligible(float value) {
+    return std::fabs(value) < SMALLEST_NONZERO_STATE ? 0.0f : value;
+}
 
 }  // namespace
 
@@ -184,7 +195,7 @@ void Stepper::euler_step_internal(
     auto t_upd0 = Clock::now();
     #pragma omp parallel for schedule(static)
     for (int i = 0; i < total; ++i)
-        state[i] += dt * rhs_[i];
+        state[i] = zero_if_negligible(state[i] + dt * rhs_[i]);
     diagnostics_.state_update_seconds += Seconds(Clock::now() - t_upd0).count();
 
     apply_round_down(state);
@@ -246,7 +257,7 @@ void Stepper::rk4_step_internal(
     #pragma omp parallel for schedule(static)
     for (int i = 0; i < total; ++i) {
         k_accum_[i] += rhs_[i];                           // k_accum = k1 + 2k2 + 2k3 + k4
-        state[i]    += (dt / 6.0f) * k_accum_[i];
+        state[i]     = zero_if_negligible(state[i] + (dt / 6.0f) * k_accum_[i]);
     }
     diagnostics_.state_update_seconds += Seconds(Clock::now() - t_upd).count();
 
