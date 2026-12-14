@@ -61,7 +61,7 @@ Numerical hygiene applied last, after **Infection extinction**: every compartmen
 _Avoid_: calling it **Round-down**.
 
 **Seasonal disease-free state**:
-The state on the annual periodic orbit of the disease-free system (no infected rats or fleas), sampled at day-of-year 0. Used as the pre-seeding initial condition so compartments start where they would naturally sit in their yearly cycle.
+The state on the annual periodic orbit of the disease-free system (no infected rats or fleas), sampled at t = 0 of the seasonality: the run start (under JUNE2, the simulation's first day), not 1 January. Used as the pre-seeding initial condition so compartments start where they would naturally sit in their yearly cycle.
 _Avoid_: "equilibrium", "steady state", "DFE" (only valid when all seasonal amplitudes are 0).
 
 **Burn-in**:

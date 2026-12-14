@@ -36,8 +36,11 @@ struct OdeParams {
     // ── Cross-node dispersal ─────────────────────────────────────────────────
     float modifier_cross_node             = 0.02f;
 
-    // ── Seasonality: 1 + A*sin(2π*(t-phase)/365), t = calendar day-of-year ──
-    // (t=0 == Jan 1). Birth-driven rates peak at the summer solstice (day
+    // ── Seasonality: 1 + A*sin(2π*(t-phase)/365), t = days since the run ────
+    // start, not the calendar day-of-year: phases are relative to the run's
+    // first day. Under JUNE2 that is the simulation's start date (the plague
+    // template's phases are set for 1 June). These defaults assume a run that
+    // starts on 1 Jan: birth-driven rates peak at the summer solstice (day
     // 172, phase = 80.75); death-driven rates peak at the winter solstice
     // (day 355, phase = 263.75). peak day = phase + 91.25 (mod 365).
     float rat_birth_seasonality_amplitude              = 0.3f;
