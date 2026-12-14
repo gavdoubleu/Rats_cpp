@@ -74,6 +74,14 @@ void PlagueRatsJunePlugin::initialise(const june::NodePartition& partition,
     if (n_ranks_ > 1)
         check_one_venue_per_node(cfg.graph_h5);
 
+    // Every rank reads the same config, so a bad seed throws on all of them alike.
+    if (cfg.rat_seed) {
+        validate_rat_seed(*cfg.rat_seed, graph_.n_nodes);
+        check_rat_seed_day(*cfg.rat_seed, cfg.t_end);
+    }
+    pending_seed_ = PendingRatSeed(cfg.rat_seed);
+    cfg_rat_seed_ = cfg.rat_seed;
+
     owned_pressure_.assign(graph_.n_nodes, 0.0f);
     human_pressure_.assign(graph_.n_nodes, 0.0f);
 
@@ -88,6 +96,9 @@ void PlagueRatsJunePlugin::initialise(const june::NodePartition& partition,
             std::cout << "off" << std::endl;
         std::cout << "[plague_rats] " << n_ranks_ << " rank(s), each stepping all "
                   << graph_.n_nodes << " nodes" << std::endl;
+        std::cout << "[plague_rats] rat seed: "
+                  << (cfg.rat_seed ? describe_rat_seed(*cfg.rat_seed) : std::string("none"))
+                  << std::endl;
     }
 
     stepper_ = std::make_unique<Stepper>(graph_.n_nodes, 0, Stepper::Method::Euler,
@@ -231,6 +242,9 @@ void PlagueRatsJunePlugin::advance(float dt_days, float current_time_days)
     float remaining = dt_days;
     float t = current_time_days;
     while (remaining > 1e-6f) {
+        if (pending_seed_.apply_if_due(state_.data(), graph_.n_nodes, t) && rank_ == 0)
+            std::cout << "[plague_rats] rat seed landed at t=" << t << ": "
+                      << describe_rat_seed(*cfg_rat_seed_) << std::endl;
         const float dt = std::min(sub_step_dt_, remaining);
         stepper_->step(state_.data(),
                        graph_.row_ptr.data(), graph_.col_idx.data(),

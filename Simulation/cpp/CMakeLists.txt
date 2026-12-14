@@ -35,6 +35,8 @@ add_library(plague_rats STATIC
     src/output_writer.cpp
     src/spatial_binning.cpp
     src/ic_generator.cpp
+    src/rat_seed.cpp
+    src/burn_in.cpp
     src/stepper.cpp)
 
 set_target_properties(plague_rats PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -145,6 +147,34 @@ target_include_directories(test_ic_generator PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/tests)
 
 target_link_libraries(test_ic_generator PRIVATE plague_rats)
+
+# ---------------------------------------------------------------------------
+# Test binary: test_rat_seed (Rat seed: what it adds and what it rejects)
+# ---------------------------------------------------------------------------
+add_executable(test_rat_seed
+    tests/test_rat_seed.cpp)
+
+target_include_directories(test_rat_seed PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+
+target_link_libraries(test_rat_seed PRIVATE plague_rats)
+
+# ---------------------------------------------------------------------------
+# Test binary: test_burn_in (Burn-in: convergence, failure, refusing infection)
+# ---------------------------------------------------------------------------
+add_executable(test_burn_in
+    tests/test_burn_in.cpp)
+
+target_include_directories(test_burn_in PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+
+target_link_libraries(test_burn_in PRIVATE plague_rats)
+
+# ---------------------------------------------------------------------------
+# Tool: burn_in (writes the Seasonal disease-free state)
+# ---------------------------------------------------------------------------
+add_executable(burn_in tools/burn_in.cpp)
+target_link_libraries(burn_in PRIVATE plague_rats)
 
 # ---------------------------------------------------------------------------
 # Tool: gen_initial_state

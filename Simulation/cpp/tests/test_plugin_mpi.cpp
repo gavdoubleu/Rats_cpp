@@ -94,7 +94,7 @@ struct Fixture {
     fs::path    directory;
     std::string config_path;
 
-    explicit Fixture(const std::vector<int>& venues_per_node)
+    explicit Fixture(const std::vector<int>& venues_per_node, const std::string& extra_yaml = "")
     {
         char name[4096] = {0};
         if (world_rank() == 0) {
@@ -119,7 +119,8 @@ struct Fixture {
                 << "  - name: RI\n    cascades_to: [HSI, HEI, HII]\n"
                 << "  - name: RR\n    cascades_to: [HSR, HER, HIR]\n"
                 << "  - FS\n  - FE\n  - FI\n  - J\n"
-                << "rounding_down_threshold: 0.5\n";
+                << "rounding_down_threshold: 0.5\n"
+                << extra_yaml;
         }
         MPI_Bcast(name, sizeof name, MPI_CHAR, 0, MPI_COMM_WORLD);
         directory   = name;
@@ -217,6 +218,18 @@ TEST_CASE("replicated rat network over all ranks matches one rank bit for bit") 
     for (int node = 1; node < N_NODES; ++node)
         if (final_state[node * N_COMPS + RI] > 0.0f) ++nodes_with_infected_rats;
     CHECK(nodes_with_infected_rats > 0);
+}
+
+TEST_CASE("a Rat seed lands identically on every rank across its day") {
+    // Mid-day (no slot starts at 2.3), on nodes held by different ranks.
+    const std::string seed_yaml =
+        "rat_seed:\n  day: 2.3\n  nodes: [3, 11, 17]\n  infected_rats: 4\n"
+        "  hosted_infectious_fleas: 1\n  free_infectious_fleas: 2\n";
+    Fixture seeded(std::vector<int>(N_NODES, 1), seed_yaml);
+    const std::vector<float> seeded_state = run_against_reference(seeded.config_path, N_NODES, 6);
+    Fixture unseeded(std::vector<int>(N_NODES, 1));
+    const std::vector<float> unseeded_state = run_against_reference(unseeded.config_path, N_NODES, 6);
+    CHECK(seeded_state != unseeded_state);  // the seed did land
 }
 
 TEST_CASE("open-land nodes without venues are fine under several ranks") {

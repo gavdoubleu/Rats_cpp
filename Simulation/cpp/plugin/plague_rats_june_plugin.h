@@ -2,6 +2,7 @@
 #include "plague_rats/network.h"
 #include "plague_rats/ode_params.h"
 #include "plague_rats/output_writer.h"
+#include "plague_rats/rat_seed.h"
 #include "plague_rats/stepper.h"
 #include "simulation/compartmental_model_plugin.h"
 
@@ -32,6 +33,10 @@ uint64_t hash_state(const std::vector<float>& state);
 ///   - under several ranks, no node may have more than one venue (JUNE2 couples only
 ///     the venues held by the owning rank, so the rest would silently drop out);
 ///   - under several ranks, once per simulated day the state hashes must agree.
+///
+/// An optional Rat seed (`rat_seed:` in the YAML) is checked in initialise on every
+/// rank and added in advance before the first sub-step whose start time is >= its
+/// day, identically on every rank.
 class PlagueRatsJunePlugin : public june::ICompartmentalModel {
 public:
     /// Uses MPI_COMM_WORLD when MPI is initialised (and the plugin built with MPI),
@@ -67,6 +72,8 @@ private:
     std::vector<int> owned_node_indices_;
     std::unique_ptr<Stepper> stepper_;
     std::unique_ptr<SnapshotWriter> snapshot_writer_;
+    PendingRatSeed pending_seed_{std::nullopt};
+    std::optional<RatSeed> cfg_rat_seed_;  // for the log line when it lands
 
     std::vector<float> owned_pressure_;  // [n_nodes] this rank's owned inputs, zero elsewhere
     std::vector<float> human_pressure_;  // [n_nodes] summed over ranks, fed to the Stepper

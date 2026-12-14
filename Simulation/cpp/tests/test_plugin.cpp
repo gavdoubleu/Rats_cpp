@@ -1,9 +1,11 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include "doctest.h"
 #include "plague_rats/network.h"
+#include "plague_rats/rat_seed.h"
 #include "plague_rats/state_io.h"
 #include "plague_rats/stepper.h"
 #include "simulation/compartmental_model_plugin.h"
+#include "plague_rats_june_plugin.h"
 #include <H5Cpp.h>
 #include <algorithm>
 #include <filesystem>
@@ -85,7 +87,8 @@ struct PluginFixture {
     fs::path    directory;
     std::string config_path;
 
-    explicit PluginFixture(const std::string& round_down_yaml) {
+    explicit PluginFixture(const std::string& round_down_yaml,
+                           const std::string& extra_yaml = "") {
         std::string name_template =
             (fs::temp_directory_path() / "plague_rats_plugin_XXXXXX").string();
         REQUIRE(mkdtemp(name_template.data()) != nullptr);
@@ -102,7 +105,8 @@ struct PluginFixture {
             << "input:\n"
             << "  graph_h5: " << graph_path << "\n"
             << "  initial_state_h5: " << state_path << "\n"
-            << round_down_yaml;
+            << round_down_yaml
+            << extra_yaml;
     }
     ~PluginFixture() { fs::remove_all(directory); }
 
@@ -191,4 +195,103 @@ TEST_CASE("Slice 10.1: plugin on one rank refuses a partition that leaves nodes 
     partition.owned_node_indices = {1};
     CHECK_THROWS_WITH_AS(plugin->initialise(partition, fixture.config_path),
                          doctest::Contains("1 of 2 nodes unowned"), std::runtime_error);
+}
+
+// ── Rat seed in the plugin ────────────────────────────────────────────────────
+
+// Lands mid-slot: with slots of 1, 8, 4, 11 hours and 0.25-day sub-steps, no slot
+// starts at day 1.1, so the plugin must apply it between sub-steps.
+constexpr float SEED_DAY = 1.1f;
+static const std::string SEED_YAML =
+    "rat_seed:\n"
+    "  day: 1.1\n"
+    "  nodes: [1]\n"
+    "  infected_rats: 5\n"
+    "  hosted_infectious_fleas: 2\n"
+    "  free_infectious_fleas: 3\n";
+
+static const std::vector<float>& plugin_state(const june::ICompartmentalModel& plugin) {
+    return dynamic_cast<const PlagueRatsJunePlugin&>(plugin).state();
+}
+
+TEST_CASE("Rat seed: plugin adds the seed once, at the first sub-step starting on or after its day") {
+    PluginFixture seeded_fixture(SMOKE_ROUND_DOWN, SEED_YAML);
+    PluginFixture unseeded_fixture(SMOKE_ROUND_DOWN);
+    PluginPtr seeded   = seeded_fixture.make_plugin();
+    PluginPtr unseeded = unseeded_fixture.make_plugin();
+
+    // Reference: a directly driven Stepper, seeded by hand before the first
+    // sub-step whose start time is >= SEED_DAY.
+    const SimConfig config = load_sim_config(seeded_fixture.config_path);
+    REQUIRE(config.rat_seed.has_value());
+    const GraphData graph  = load_graph_from_hdf5(config.graph_h5);
+    std::vector<float> state = make_initial_state();
+    Stepper stepper(N_NODES, 0, Stepper::Method::Euler, config.round_down_cfg);
+    bool reference_seeded = false;
+
+    const std::vector<float> human_pressure = {0.0f, 0.001f};
+    seeded->setCouplingInputs(human_pressure.data(), N_NODES);
+    unseeded->setCouplingInputs(human_pressure.data(), N_NODES);
+
+    const std::vector<float> slot_hours = {1.0f, 8.0f, 4.0f, 11.0f};
+    constexpr int N_DAYS = 10;
+    float time_days = 0.0f;
+    int slots_before = 0, slots_after = 0;
+    for (int day = 0; day < N_DAYS; ++day) {
+        for (float hours : slot_hours) {
+            const float slot_days = hours / 24.0f;
+            seeded->advance(slot_days, time_days);
+            unseeded->advance(slot_days, time_days);
+
+            float sub_time = time_days;
+            float remaining = slot_days;
+            while (remaining > 1e-6f) {
+                if (!reference_seeded && sub_time >= SEED_DAY) {
+                    apply_rat_seed(*config.rat_seed, state.data(), N_NODES);
+                    reference_seeded = true;
+                }
+                const float dt = std::min(SUB_STEP_DAYS, remaining);
+                stepper.step(state.data(), graph.row_ptr.data(), graph.col_idx.data(),
+                             config.params, sub_time, dt, human_pressure.data());
+                sub_time  += dt;
+                remaining -= dt;
+            }
+            time_days += slot_days;
+
+            INFO("t = ", time_days);
+            // Applied exactly once: a missing or repeated seed would leave the reference.
+            REQUIRE(plugin_state(*seeded) == state);
+            if (reference_seeded) {
+                CHECK(plugin_state(*seeded) != plugin_state(*unseeded));
+                ++slots_after;
+            } else {
+                CHECK(plugin_state(*seeded) == plugin_state(*unseeded));
+                ++slots_before;
+            }
+        }
+    }
+    CHECK(slots_before > 0);
+    CHECK(slots_after > 0);
+}
+
+TEST_CASE("Rat seed: plugin refuses a seed day after t_end") {
+    PluginFixture fixture(NO_ROUND_DOWN,
+                          "rat_seed:\n  day: 400\n  nodes: [1]\n  infected_rats: 5\n"
+                          "  hosted_infectious_fleas: 2\n  free_infectious_fleas: 3\n");
+    PluginPtr plugin(create_compartmental_model(), &destroy_compartmental_model);
+    june::NodePartition partition;
+    partition.owned_node_indices = {0, 1};
+    CHECK_THROWS_WITH_AS(plugin->initialise(partition, fixture.config_path),
+                         doctest::Contains("after t_end"), std::invalid_argument);
+}
+
+TEST_CASE("Rat seed: plugin refuses a seed node outside the network") {
+    PluginFixture fixture(NO_ROUND_DOWN,
+                          "rat_seed:\n  day: 1\n  nodes: [2]\n  infected_rats: 5\n"
+                          "  hosted_infectious_fleas: 2\n  free_infectious_fleas: 3\n");
+    PluginPtr plugin(create_compartmental_model(), &destroy_compartmental_model);
+    june::NodePartition partition;
+    partition.owned_node_indices = {0, 1};
+    CHECK_THROWS_WITH_AS(plugin->initialise(partition, fixture.config_path),
+                         doctest::Contains("outside the network"), std::invalid_argument);
 }

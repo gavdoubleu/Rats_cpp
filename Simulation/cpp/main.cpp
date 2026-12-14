@@ -3,6 +3,7 @@
 #include "plague_rats/ode.h"
 #include "plague_rats/stepper.h"
 #include "plague_rats/output_writer.h"
+#include "plague_rats/rat_seed.h"
 #include <stdexcept>
 #include <cmath>
 #include <filesystem>
@@ -74,6 +75,14 @@ int main(int argc, char* argv[]) {
 
         plague_rats::Stepper stepper(graph.n_nodes, 0, method, cfg.round_down_cfg);
 
+        // Rat seed: checked now, added once before the first step starting at or after its day.
+        if (cfg.rat_seed) {
+            plague_rats::validate_rat_seed(*cfg.rat_seed, graph.n_nodes);
+            plague_rats::check_rat_seed_day(*cfg.rat_seed, cfg.t_end);
+            std::cout << "Rat seed: " << plague_rats::describe_rat_seed(*cfg.rat_seed) << "\n";
+        }
+        plague_rats::PendingRatSeed pending_seed(cfg.rat_seed);
+
         t_mark = std::chrono::high_resolution_clock::now();	
 	std::cout << "Full setup took " << std::chrono::duration<double>(t_mark - t_start).count() << " s\n";	
 
@@ -81,6 +90,8 @@ int main(int argc, char* argv[]) {
         double writer_seconds = 0.0;
         for (int step = 0; step <= n_steps; ++step) {
             const float t = step * cfg.dt;
+            if (pending_seed.apply_if_due(state.data(), graph.n_nodes, t))
+                std::cout << "Rat seed landed at t=" << t << "\n";
             {
                 auto tw0 = std::chrono::high_resolution_clock::now();
                 writer.maybe_record(state.data(), t);

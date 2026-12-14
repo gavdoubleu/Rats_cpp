@@ -451,3 +451,61 @@ TEST_CASE("round_down_compartments: per-stage names are rejected") {
     CHECK_THROWS_AS(load_sim_config(write_round_down_yaml("  - J0\n")), std::invalid_argument);
     CHECK_THROWS_AS(load_sim_config(write_round_down_yaml("  - name: L0\n")), std::invalid_argument);
 }
+
+
+// ── Rat seed block ────────────────────────────────────────────────────────────
+
+static std::string write_rat_seed_yaml(const std::string& rat_seed_block) {
+    const std::string path = tmp_path("rat_seed.yaml");
+    std::ofstream f(path);
+    f << "simulation:\n  t_end: 30.0\n" << rat_seed_block;
+    return path;
+}
+
+TEST_CASE("rat_seed: the block's values load into the config") {
+    const auto cfg = load_sim_config(write_rat_seed_yaml(
+        "rat_seed:\n"
+        "  day: 12\n"
+        "  nodes: [360638, 360658, 4]\n"
+        "  infected_rats: 10\n"
+        "  hosted_infectious_fleas: 1.5\n"
+        "  free_infectious_fleas: 10\n"));
+    REQUIRE(cfg.rat_seed.has_value());
+    CHECK(cfg.rat_seed->day == 12.0f);
+    CHECK(cfg.rat_seed->nodes == std::vector<int>{360638, 360658, 4});
+    CHECK(cfg.rat_seed->infected_rats == 10.0f);
+    CHECK(cfg.rat_seed->hosted_infectious_fleas == 1.5f);
+    CHECK(cfg.rat_seed->free_infectious_fleas == 10.0f);
+}
+
+TEST_CASE("rat_seed: a config with no block has no seed") {
+    const auto cfg = load_sim_config(write_rat_seed_yaml(""));
+    CHECK_FALSE(cfg.rat_seed.has_value());
+}
+
+TEST_CASE("rat_seed: an incomplete block is rejected, naming the missing field") {
+    const std::vector<std::string> fields = {
+        "day: 12", "nodes: [1, 2]", "infected_rats: 10",
+        "hosted_infectious_fleas: 1", "free_infectious_fleas: 10"};
+    for (std::size_t missing = 0; missing < fields.size(); ++missing) {
+        std::string block = "rat_seed:\n";
+        for (std::size_t i = 0; i < fields.size(); ++i)
+            if (i != missing) block += "  " + fields[i] + "\n";
+        const std::string name = fields[missing].substr(0, fields[missing].find(':'));
+        CAPTURE(name);
+        CHECK_THROWS_WITH_AS(load_sim_config(write_rat_seed_yaml(block)),
+                             doctest::Contains(name.c_str()), std::invalid_argument);
+    }
+}
+
+TEST_CASE("rat_seed: an unknown field is rejected, so a typo can't go unnoticed") {
+    CHECK_THROWS_WITH_AS(load_sim_config(write_rat_seed_yaml(
+        "rat_seed:\n"
+        "  day: 12\n"
+        "  nodes: [1]\n"
+        "  infected_rats: 10\n"
+        "  hosted_infectious_fleas: 1\n"
+        "  free_infectious_fleas: 10\n"
+        "  free_infectous_fleas: 3\n")),
+        doctest::Contains("free_infectous_fleas"), std::invalid_argument);
+}

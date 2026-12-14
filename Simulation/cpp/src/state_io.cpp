@@ -3,6 +3,8 @@
 #include <yaml-cpp/yaml.h>
 #include <stdexcept>
 #include <string>
+#include <algorithm>
+#include <iterator>
 #include <unordered_map>
 
 namespace plague_rats {
@@ -178,6 +180,29 @@ SimConfig load_sim_config(const std::string& yaml_path) {
             indices.push_back(idx);
         }
         cfg.round_down_cfg = build_round_down_config(indices, threshold, cascade_map);
+    }
+
+    // Rat seed
+    if (root["rat_seed"]) {
+        // All-or-nothing: every field required, no defaults, no unknown keys.
+        const auto& r = root["rat_seed"];
+        static const char* const fields[] = {
+            "day", "nodes", "infected_rats", "hosted_infectious_fleas", "free_infectious_fleas"};
+        for (const auto& kv : r) {
+            const std::string key = kv.first.as<std::string>();
+            if (std::find(std::begin(fields), std::end(fields), key) == std::end(fields))
+                throw std::invalid_argument("rat_seed: unknown field '" + key + "'");
+        }
+        for (const char* f : fields)
+            if (!r[f])
+                throw std::invalid_argument(std::string("rat_seed: missing field '") + f + "'");
+        RatSeed seed;
+        seed.day                     = r["day"].as<float>();
+        seed.nodes                   = r["nodes"].as<std::vector<int>>();
+        seed.infected_rats           = r["infected_rats"].as<float>();
+        seed.hosted_infectious_fleas = r["hosted_infectious_fleas"].as<float>();
+        seed.free_infectious_fleas   = r["free_infectious_fleas"].as<float>();
+        cfg.rat_seed = seed;
     }
 
     return cfg;

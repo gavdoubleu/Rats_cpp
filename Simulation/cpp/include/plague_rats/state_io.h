@@ -2,7 +2,9 @@
 #include "plague_rats/ode_params.h"
 #include "plague_rats/compartments.h"
 #include "plague_rats/round_down_config.h"
+#include "plague_rats/rat_seed.h"
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -40,6 +42,9 @@ struct SimConfig {
     // Stochastic FS→FE contact process (tau-leaping; disabled by default)
     bool     stochastic_flea_infection = false;
     uint64_t rng_seed                  = 42;
+
+    // Rat seed (optional `rat_seed:` block, all fields required when present)
+    std::optional<RatSeed> rat_seed;
 };
 
 /// Map a compartment name string to its flat index.

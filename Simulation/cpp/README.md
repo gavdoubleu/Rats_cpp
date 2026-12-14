@@ -123,8 +123,9 @@ Writes to the `input.initial_state_h5` path given in `<config.yaml>`.
 Binaries land in `build/`:
 - `plague_rats_cpp` — main simulation runner
 - `gen_initial_state` — initial condition generator
+- `burn_in` — Burn-in to the Seasonal disease-free state
 - `benchmark` — throughput measurement
-- `test_ode`, `test_network`, `test_io`, `test_integration`, `test_stepper`, `test_ic_generator` — test suites
+- `test_ode`, `test_network`, `test_io`, `test_integration`, `test_stepper`, `test_ic_generator`, `test_rat_seed`, `test_burn_in` — test suites
 - `test_plugin` — plugin test suite, built only when `JUNE2_INCLUDE_DIR` is set
 
 ---
@@ -156,6 +157,38 @@ Writes the result to `input.initial_state_h5` from the config.
 | `--seed-frac F` | 0.01 | Fraction of adult rats infected at seed node |
 | `--rats-per-node R` | 25.0 | Initial adult rat count per node |
 | `--fleas-per-rat F` | 4.0 | Initial susceptible flea burden per rat |
+
+### `burn_in`
+
+```
+burn_in <rats_config.yaml> --start <plague_free.h5> --out <seasonal.h5>
+        [--min-years N] [--max-years N] [--tolerance X] [--floor X]
+```
+
+Runs a plague-free state forward whole seasonal years (365 days, the seasonality clock restarting
+at 0 each year) and writes the **Seasonal disease-free state**: the state at t = 0 of a run, on its
+yearly orbit. It reads the graph, `ode_params`, round-down and `dt` from the rats config, as the
+JUNE2 plugin does, and steps the whole network with the plugin's Stepper (Euler, whatever
+`integrator` says), no human pressure and no stochastic infection. The config's
+`initial_state_h5`, output, `rat_seed` and stochastic settings are not used.
+
+After each year it prints the year-on-year change, max over nodes and compartments of
+|Δ| / max(|previous|, floor). It stops at the first year from `--min-years` on whose change is below
+`--tolerance`, writes through the initial-state HDF5 writer, and prints the years run and the final
+change. It fails, writing nothing, if `--max-years` pass first. It refuses a starting state with any
+RI, RR or exposed or infectious flea (HES, HIS, HEI, HII, HER, HIR, FE, FI), and an `--out` that
+already exists. `dt` must divide 365 days into whole steps.
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--start PATH` | required | Plague-free starting state (`/initial_state`) |
+| `--out PATH` | required | Output state; must not exist |
+| `--min-years N` | 3 | Run at least N years |
+| `--max-years N` | 20 | Fail after N years without convergence |
+| `--tolerance X` | 1e-4 | Year-on-year change to stop below |
+| `--floor X` | 1.0 | Absolute floor (animals) under the relative change, so zeros and round-down give no infinities |
+
+Pass the limits explicitly in any documented run, so the record does not depend on the defaults.
 
 ### `benchmark`
 
@@ -253,6 +286,35 @@ ode_params:
 
 All `ode_params` keys are optional; omitted keys take the defaults shown above.
 
+### `rat_seed:` (optional)
+
+Adds plague to chosen nodes on a chosen day of the run. With no block, nothing is seeded and the run
+is unchanged. If the block is present, every field is required and unknown fields are rejected when the config
+loads.
+
+```yaml
+rat_seed:
+  day: 0                         # days since the run start (the seasonality's clock, t = 0)
+  nodes: [360638, 360658]        # node indices, each in [0, n_nodes)
+  infected_rats: 10              # added to RI at each node
+  hosted_infectious_fleas: 1     # added to HII at each node
+  free_infectious_fleas: 10      # added to FI at each node
+```
+
+The seed only adds and takes nothing from other compartments. At each listed node, RI, HII and FI rise by the
+amounts given. HSI rises by `infected_rats × HSS/RS` at that moment, which is the susceptible flea burden the new rats
+carry (0 if RS = 0). Every other compartment and node is left exactly as it was. The seed is added once, before the
+first step whose start time is ≥ `day`, so the snapshot at that time already includes it. A node outside the
+network, a negative amount, or a `day` after `t_end` stops the run at start-up. `plague_rats_cpp` logs the seed at
+start-up and again when it lands (`Rat seed landed at t=...`).
+
+The JUNE2 plugin reads the same block from its `rats_plugin.yaml`, with the same semantics. JUNE2 calls `advance` once
+per time slot, and the plugin sub-steps each slot at `simulation.dt`. The seed lands before the first **sub-step** whose
+start time is ≥ `day`, which can fall inside a slot. The plugin checks the block in `initialise` on every rank, so a bad
+seed stops all of them alike (`t_end` there is only an upper bound, since JUNE2 sets the real end, but the check still
+applies). Under several MPI ranks every rank adds the seed at the same sub-step, so the copies stay bit-identical. Rank 0
+logs `[plague_rats] rat seed: ...` at start-up (`none` without a block) and `[plague_rats] rat seed landed at t=...: ...`, each with day, nodes and amounts.
+
 ---
 
 ## Graph HDF5 format
@@ -318,6 +380,8 @@ cd build
 ./test_integration  # end-to-end run + Python Euler regression (3 tests)
 ./test_stepper      # Stepper class: Euler/RK4, halo callback, scratch stability (6 tests)
 ./test_ic_generator # DFE initial condition generator (5 tests)
+./test_rat_seed     # Rat seed: what it adds, what it rejects, when it lands
+./test_burn_in      # Burn-in: convergence, failure at max years, refusing infection
 ```
 
 With `-DPLAGUE_RATS_MPI=ON`, `test_plugin_mpi` checks the replicated network
