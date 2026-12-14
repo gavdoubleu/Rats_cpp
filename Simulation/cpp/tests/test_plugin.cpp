@@ -180,3 +180,15 @@ TEST_CASE("Slice 9.3: plugin over uneven slots matches a directly driven Stepper
     }
     CHECK(saw_infectious_fleas);
 }
+
+// ── Slice 10: several ranks ───────────────────────────────────────────────────
+
+TEST_CASE("Slice 10.1: plugin on one rank refuses a partition that leaves nodes unowned") {
+    // What a plugin sees under several ranks without MPI: only its own share of nodes.
+    PluginFixture fixture(NO_ROUND_DOWN);
+    PluginPtr plugin(create_compartmental_model(), &destroy_compartmental_model);
+    june::NodePartition partition;
+    partition.owned_node_indices = {1};
+    CHECK_THROWS_WITH_AS(plugin->initialise(partition, fixture.config_path),
+                         doctest::Contains("1 of 2 nodes unowned"), std::runtime_error);
+}

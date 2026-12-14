@@ -82,6 +82,35 @@ cmake --build build -j$(nproc) --target plague_rats_june_plugin
 against the same HDF5 that machine's `disease_sim` links (see caveat above),
 not just any HDF5 on the system.
 
+### Running the JUNE2 plugin over several MPI ranks
+
+Build with `-DPLAGUE_RATS_MPI=ON`, against the same MPI as `disease_sim`
+(on NCC: system OpenMPI, so configure and build on a compute node; the login
+node has no MPI):
+
+```bash
+cmake -B build-mpi -DCMAKE_BUILD_TYPE=Release -DPLAGUE_RATS_MPI=ON \
+      -DJUNE2_INCLUDE_DIR=/path/to/june2/include
+cmake --build build-mpi -j$(nproc) --target plague_rats_june_plugin test_plugin_mpi
+```
+
+Every rank then steps the **whole** rat network: before each `advance` the
+ranks sum their owned human pressure into one full-length vector
+(`MPI_Allreduce`, exact because each node has one owner), and all ranks use
+the same RNG seed, so every copy stays bit-identical. A rank reads `FI` only for
+the nodes it owns. The rat model costs the same on every rank as on one; only
+the human side is split. The plugin throws (on every rank alike) when:
+
+- a node is owned by no rank or by several. A plugin built **without** MPI must
+  own every node, so one loaded under several ranks refuses to start instead
+  of stepping a diverging copy;
+- under several ranks, a graph node has more than one venue. JUNE2 couples a
+  node only to the venues held by the rank that owns it, so venues on other
+  ranks would silently drop out of the coupling;
+- under several ranks, the state hashes differ at a simulated-day boundary.
+
+Rat snapshots are written by rank 0 only.
+
 ### Rebuilding the initial state HDF5
 
 ```bash
@@ -291,6 +320,15 @@ cd build
 ./test_ic_generator # DFE initial condition generator (5 tests)
 ```
 
+With `-DPLAGUE_RATS_MPI=ON`, `test_plugin_mpi` checks the replicated network
+over several ranks bit for bit against a one-rank reference, and the guards:
+
+```bash
+for n in 1 2 4; do mpiexec -n $n ./test_plugin_mpi; done
+# Same comparison on a real graph, for PLAGUE_RATS_MPI_DAYS simulated days:
+PLAGUE_RATS_MPI_CONFIG=rats_plugin.yaml PLAGUE_RATS_MPI_DAYS=2 mpiexec -n 4 ./test_plugin_mpi
+```
+
 To run all (excluding `test_io` which needs a data file):
 
 ```bash
@@ -320,6 +358,10 @@ Expected throughput on a modern 8-core CPU with OpenMP:
 ---
 
 ## MPI roadmap
+
+The JUNE2 plugin does not use this path: it replicates the whole network on
+every rank instead (see "Running the JUNE2 plugin over several MPI ranks"),
+since the rats are a small share of a coupled run's cost.
 
 The `Stepper` class is designed to accept an MPI halo exchange without internal MPI calls:
 

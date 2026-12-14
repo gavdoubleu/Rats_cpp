@@ -175,12 +175,24 @@ endif()  # CMAKE_SOURCE_DIR == CMAKE_CURRENT_SOURCE_DIR
 # June plugin: plague_rats_june_plugin.so
 # Requires JUNE2_INCLUDE_DIR pointing to june2/include (set at configure time).
 # ---------------------------------------------------------------------------
+# PLAGUE_RATS_MPI=ON lets the plugin run under several MPI ranks (each rank steps
+# the whole rat network; see plugin/plague_rats_june_plugin.h). Build it with the
+# same MPI as disease_sim, as for HDF5. OFF: the plugin refuses to start unless it
+# owns every node, i.e. on one rank.
+option(PLAGUE_RATS_MPI "Build the JUNE2 plugin with MPI (several ranks per run)" OFF)
+
 if(DEFINED JUNE2_INCLUDE_DIR)
     add_library(plague_rats_june_plugin SHARED plugin/plague_rats_june_plugin.cpp)
-    target_include_directories(plague_rats_june_plugin PRIVATE
+    target_include_directories(plague_rats_june_plugin PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/plugin
         ${JUNE2_INCLUDE_DIR})
     target_link_libraries(plague_rats_june_plugin PRIVATE plague_rats)
+    if(PLAGUE_RATS_MPI)
+        find_package(MPI REQUIRED COMPONENTS CXX)
+        target_link_libraries(plague_rats_june_plugin PUBLIC MPI::MPI_CXX)
+        target_compile_definitions(plague_rats_june_plugin PUBLIC PLAGUE_RATS_WITH_MPI)
+    endif()
 
     # Test binary: test_plugin (plugin driven through JUNE2's interface)
     if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
@@ -189,8 +201,17 @@ if(DEFINED JUNE2_INCLUDE_DIR)
             ${CMAKE_CURRENT_SOURCE_DIR}/tests
             ${JUNE2_INCLUDE_DIR})
         target_link_libraries(test_plugin PRIVATE plague_rats_june_plugin plague_rats)
+
+        # Test binary: test_plugin_mpi (run under mpiexec -n 1, 2, 4: the rat state
+        # over several ranks must be bit-identical to one rank's)
+        if(PLAGUE_RATS_MPI)
+            add_executable(test_plugin_mpi tests/test_plugin_mpi.cpp)
+            target_include_directories(test_plugin_mpi PRIVATE
+                ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+            target_link_libraries(test_plugin_mpi PRIVATE plague_rats_june_plugin plague_rats)
+        endif()
     endif()
-    message(STATUS "plague_rats_june_plugin: enabled (JUNE2_INCLUDE_DIR=${JUNE2_INCLUDE_DIR})")
+    message(STATUS "plague_rats_june_plugin: enabled (JUNE2_INCLUDE_DIR=${JUNE2_INCLUDE_DIR}, MPI=${PLAGUE_RATS_MPI})")
 else()
     message(STATUS "plague_rats_june_plugin: skipped (set -DJUNE2_INCLUDE_DIR=<june2/include>)")
 endif()
